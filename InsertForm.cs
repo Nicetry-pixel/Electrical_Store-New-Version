@@ -15,6 +15,9 @@ namespace Electrical_Store
             _entityType = entityType;
             _id = id;
 
+            this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
+            this.txtUserFIO.TextChanged += new EventHandler(this.txtUserFIO_TextChanged);
+
             panelUser.Visible = false;
             panelProduct.Visible = false;
             panelStock.Visible = false;
@@ -85,6 +88,10 @@ namespace Electrical_Store
                 txtUserFIO.Text = r["full_name"].ToString(); txtUserLogin.Text = r["login"].ToString();
                 txtUserPass.Text = r["password"].ToString(); txtUserEmail.Text = r["email"].ToString();
                 maskedTextBox1.Text = r["phone"].ToString(); cmbUserRole.SelectedValue = r["role_id"];
+                if (r["hire_date"] != DBNull.Value)
+                    dateTimePicker1.Value = Convert.ToDateTime(r["hire_date"]);
+
+                checkBox1.Checked = Convert.ToInt32(r["is_active"]) == 1;
             }
         }
 
@@ -133,7 +140,7 @@ namespace Electrical_Store
         }
 
         private void btnSave_Click(object sender, EventArgs e)
-        {
+        { 
             // Обязательно добавьте проверку на статус заказа, чтобы не менять завершенные
             if (_entityType == "Order" && (cmbOrdStatus.Text == "delivered" || cmbOrdStatus.Text == "cancelled"))
             {
@@ -146,6 +153,33 @@ namespace Electrical_Store
 
             try
             {
+                if (_entityType == "User")
+                {
+                    // --- ДОБАВИТЬ ПРОВЕРКУ ДАТЫ ---
+                    if (dateTimePicker1.Value.Date > DateTime.Now.Date)
+                    {
+                        MessageBox.Show("Дата приема на работу не может быть в будущем!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    // -------------------------------
+
+                    int isActive = checkBox1.Checked ? 1 : 0;
+                    string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
+
+                    // Обновленный SQL-запрос (добавлены hire_date и is_active)
+                    string query = $@"UPDATE users SET 
+                                login='{txtUserLogin.Text}', 
+                                password='{txtUserPass.Text}', 
+                                full_name='{txtUserFIO.Text}', 
+                                email='{txtUserEmail.Text}', 
+                                phone='{maskedTextBox1.Text}', 
+                                role_id={cmbUserRole.SelectedValue},
+                                hire_date='{hireDate}',
+                                is_active={isActive}
+                              WHERE id={_id}";
+
+                    DbHelper.ExecuteNonQuery(query);
+                }
                 // Логика UPDATE для каждой сущности... (аналогично CreateForm, но с WHERE id = {_id})
                 if (_entityType == "User")
                 {
@@ -165,5 +199,34 @@ namespace Electrical_Store
         }
 
         private void btnExit_Click(object sender, EventArgs e) { this.DialogResult = DialogResult.Cancel; this.Close(); }
+        private void txtUserFIO_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // 1. Разрешаем управляющие клавиши (Backspace, Delete, стрелки и т.д.)
+            if (char.IsControl(e.KeyChar)) return;
+
+            // 2. Разрешаем пробел и дефис
+            if (e.KeyChar == ' ' || e.KeyChar == '-') return;
+
+            // 3. Блокируем всё, что не является русской буквой (кириллицей)
+            // Диапазон 'А' - 'я' (включая Ё и ё)
+            if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё'))
+            {
+                e.Handled = true; // Отменяем ввод символа
+            }
+        }
+        private void txtUserFIO_TextChanged(object sender, EventArgs e)
+        {
+            // Проверка, чтобы не вызвать бесконечный цикл, если текст не менялся
+            if (string.IsNullOrEmpty(txtUserFIO.Text)) return;
+
+            int cursorPosition = txtUserFIO.SelectionStart; // Запоминаем позицию курсора
+
+            // Автоматически делаем первую букву каждого слова заглавной
+            System.Globalization.TextInfo textInfo = new System.Globalization.CultureInfo("ru-RU", false).TextInfo;
+            txtUserFIO.Text = textInfo.ToTitleCase(txtUserFIO.Text.ToLower());
+
+            // Возвращаем курсор на место, чтобы он не прыгал в конец
+            txtUserFIO.SelectionStart = cursorPosition;
+        }
     }
 }

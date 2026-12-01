@@ -42,6 +42,8 @@ namespace Electrical_Store
             this.btnSearch = new System.Windows.Forms.Button();
             this.label3 = new System.Windows.Forms.Label();
             this.cmbSort = new System.Windows.Forms.ComboBox();
+            this.btnExportCsv = new System.Windows.Forms.Button();
+            this.btnReportExcel = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -74,7 +76,7 @@ namespace Electrical_Store
             this.buttonExit.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.buttonExit.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.buttonExit.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.buttonExit.Location = new System.Drawing.Point(324, 585);
+            this.buttonExit.Location = new System.Drawing.Point(618, 585);
             this.buttonExit.Name = "buttonExit";
             this.buttonExit.Size = new System.Drawing.Size(170, 40);
             this.buttonExit.TabIndex = 1;
@@ -182,12 +184,41 @@ namespace Electrical_Store
             this.cmbSort.Size = new System.Drawing.Size(292, 26);
             this.cmbSort.TabIndex = 19;
             // 
+            // btnExportCsv
+            // 
+            this.btnExportCsv.BackColor = System.Drawing.Color.Black;
+            this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnExportCsv.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnExportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnExportCsv.Location = new System.Drawing.Point(17, 587);
+            this.btnExportCsv.Name = "btnExportCsv";
+            this.btnExportCsv.Size = new System.Drawing.Size(173, 44);
+            this.btnExportCsv.TabIndex = 27;
+            this.btnExportCsv.Text = "Импорт CSV";
+            this.btnExportCsv.UseVisualStyleBackColor = false;
+            // 
+            // btnReportExcel
+            // 
+            this.btnReportExcel.BackColor = System.Drawing.Color.Black;
+            this.btnReportExcel.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnReportExcel.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnReportExcel.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnReportExcel.Location = new System.Drawing.Point(249, 589);
+            this.btnReportExcel.Name = "btnReportExcel";
+            this.btnReportExcel.Size = new System.Drawing.Size(170, 40);
+            this.btnReportExcel.TabIndex = 28;
+            this.btnReportExcel.Text = "Отчет в Excel";
+            this.btnReportExcel.UseVisualStyleBackColor = false;
+            this.btnReportExcel.Click += new System.EventHandler(this.btnReportExcel_Click);
+            // 
             // StockForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(800, 637);
+            this.Controls.Add(this.btnReportExcel);
+            this.Controls.Add(this.btnExportCsv);
             this.Controls.Add(this.cmbSort);
             this.Controls.Add(this.txtSearch);
             this.Controls.Add(this.btnSearch);
@@ -220,5 +251,7 @@ namespace Electrical_Store
         private Button btnSearch;
         private Label label3;
         private ComboBox cmbSort;
+        private Button btnExportCsv;
+        private Button btnReportExcel;
     }
 }

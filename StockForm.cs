@@ -17,6 +17,7 @@ namespace Electrical_Store
         public StockForm()
         {
             InitializeComponent();
+            this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click);
 
             this.btnSearch.Click += (s, e) => {
                 searchTerm = txtSearch.Text.Trim();
@@ -210,6 +211,159 @@ namespace Electrical_Store
                         MessageBox.Show("Ошибка: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
+            }
+        }
+        private void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.Rows.Count == 0)
+            {
+                MessageBox.Show("Нет данных для экспорта!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "CSV файлы (*.csv)|*.csv";
+            sfd.FileName = "Экспорт_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        // 1. Записываем заголовки (русские, как на экране)
+                        string[] headers = new string[dataGridView1.Columns.Count];
+                        for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                        {
+                            headers[i] = dataGridView1.Columns[i].HeaderText;
+                        }
+                        sw.WriteLine(string.Join(";", headers));
+
+                        // 2. Записываем данные
+                        foreach (DataGridViewRow row in dataGridView1.Rows)
+                        {
+                            string[] cells = new string[dataGridView1.Columns.Count];
+                            for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                            {
+                                // Если ячейка пустая, пишем пустоту
+                                cells[i] = row.Cells[i].Value != null ? row.Cells[i].Value.ToString() : "";
+
+                                // Если в тексте есть точка с запятой, оборачиваем в кавычки (чтобы не съехали колонки)
+                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
+                            }
+                            sw.WriteLine(string.Join(";", cells));
+                        }
+                    }
+                    MessageBox.Show("Данные успешно экспортированы в CSV!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void btnReportExcel_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "Excel файлы (*.xlsx)|*.xlsx";
+            sfd.FileName = $"Отчет_Склад_{DateTime.Now:yyyyMMdd}.xlsx";
+
+            if (sfd.ShowDialog() != DialogResult.OK) return;
+
+            try
+            {
+                // 1. Формируем SQL-запрос (с учетом поиска, если он введен)
+                string whereClause = string.IsNullOrEmpty(searchTerm)
+                    ? " "
+                    : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
+
+                string query = $@"SELECT p.name AS 'Товар', 
+                                 p.sku AS 'Артикул', 
+                                 s.quantity AS 'Кол-во', 
+                                 s.reserved_quantity AS 'В резерве', 
+                                 s.min_stock_level AS 'Мин. остаток', 
+                                 s.location AS 'Ячейка'
+                          FROM stock s 
+                          JOIN products p ON s.product_id = p.id 
+                          {whereClause}
+                          ORDER BY p.name ASC";
+
+                DataTable dt = DbHelper.ExecuteQuery(query);
+
+                if (dt.Rows.Count == 0)
+                {
+                    MessageBox.Show("Нет данных для отчета!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // 2. Работа с Excel через dynamic (обход ошибок Interop)
+                dynamic excelApp = null;
+                dynamic workbook = null;
+                dynamic worksheet = null;
+
+                try
+                {
+                    Type excelType = Type.GetTypeFromProgID("Excel.Application");
+                    excelApp = Activator.CreateInstance(excelType);
+
+                    excelApp.Visible = true;
+                    workbook = excelApp.Workbooks.Add();
+                    worksheet = workbook.Sheets[1];
+
+                    // 3. Заголовок
+                    worksheet.Cells[1, 1] = "Отчет по остаткам на складе";
+                    worksheet.Cells[1, 1].Font.Bold = true;
+                    worksheet.Cells[1, 1].Font.Size = 14;
+
+                    worksheet.Cells[2, 1] = $"Дата формирования: {DateTime.Now:dd.MM.yyyy HH:mm}";
+
+                    // 4. Шапка таблицы
+                    worksheet.Cells[4, 1] = "Товар";
+                    worksheet.Cells[4, 2] = "Артикул";
+                    worksheet.Cells[4, 3] = "Кол-во";
+                    worksheet.Cells[4, 4] = "В резерве";
+                    worksheet.Cells[4, 5] = "Мин. остаток";
+                    worksheet.Cells[4, 6] = "Ячейка";
+
+                    // Делаем шапку жирной
+                    for (int i = 1; i <= 6; i++)
+                        worksheet.Cells[4, i].Font.Bold = true;
+
+                    // 5. Заполнение данными
+                    int rowIndex = 5;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        worksheet.Cells[rowIndex, 1] = row["Товар"].ToString();
+                        worksheet.Cells[rowIndex, 2] = row["Артикул"].ToString();
+                        worksheet.Cells[rowIndex, 3] = Convert.ToInt32(row["Кол-во"]);
+                        worksheet.Cells[rowIndex, 4] = Convert.ToInt32(row["В резерве"]);
+                        worksheet.Cells[rowIndex, 5] = Convert.ToInt32(row["Мин. остаток"]);
+                        worksheet.Cells[rowIndex, 6] = row["Ячейка"].ToString();
+                        rowIndex++;
+                    }
+
+                    // 6. Автоширина колонок
+                    worksheet.Columns.AutoFit();
+
+                    // 7. Сохранение
+                    workbook.SaveAs(sfd.FileName);
+                    MessageBox.Show("Отчет успешно создан!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    // Освобождение ресурсов
+                    if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
+                    if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при запросе к БД: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

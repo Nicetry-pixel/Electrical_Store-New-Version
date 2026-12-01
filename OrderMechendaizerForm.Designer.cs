@@ -42,6 +42,7 @@ namespace Electrical_Store
             this.cmbSort = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
             this.lblCount = new System.Windows.Forms.Label();
+            this.btnResetFilter = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -164,12 +165,26 @@ namespace Electrical_Store
             this.lblCount.Size = new System.Drawing.Size(0, 25);
             this.lblCount.TabIndex = 21;
             // 
+            // btnResetFilter
+            // 
+            this.btnResetFilter.BackColor = System.Drawing.Color.Black;
+            this.btnResetFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnResetFilter.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnResetFilter.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnResetFilter.Location = new System.Drawing.Point(687, 108);
+            this.btnResetFilter.Name = "btnResetFilter";
+            this.btnResetFilter.Size = new System.Drawing.Size(50, 41);
+            this.btnResetFilter.TabIndex = 22;
+            this.btnResetFilter.Text = "F5";
+            this.btnResetFilter.UseVisualStyleBackColor = false;
+            // 
             // OrderMechendaizerForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(19F, 32F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(846, 740);
+            this.Controls.Add(this.btnResetFilter);
             this.Controls.Add(this.lblCount);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.cmbSort);
@@ -204,5 +219,6 @@ namespace Electrical_Store
         private ComboBox cmbSort;
         private Label label2;
         private Label lblCount;
+        private Button btnResetFilter;
     }
 }

@@ -2,7 +2,7 @@
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-
+using Excel = Microsoft.Office.Interop.Excel;
 namespace Electrical_Store
 {
     public partial class OrderForm : Form
@@ -39,7 +39,17 @@ namespace Electrical_Store
             }
             catch { }
 
-            LoadOrders();
+            cmbSort.Items.Clear();
+            cmbSort.Items.AddRange(new object[] { "Все заказы", "new", "processing", "shipped", "delivered", "cancelled" });
+            cmbSort.SelectedIndex = 0;
+
+            cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
+            btnResetFilter.Click += (s, e) =>
+            {
+                cmbSort.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1;
+
+                LoadOrders();
+            };
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
@@ -53,18 +63,23 @@ namespace Electrical_Store
         {
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? ""
-                    : $"WHERE o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%'";
+                string whereClause = "";
 
-                string orderBy = "ORDER BY o.created_at DESC";
-                try
+                if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
+                    whereClause += $"AND (o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%') ";
                 }
-                catch { }
+
+                // Фильтр по статусу
+                if (cmbSort.SelectedIndex > 0) // Если выбран не "Все заказы"
+                {
+                    whereClause += $"AND (o.status = '{cmbSort.Text}') ";
+                }
+
+                if (!string.IsNullOrEmpty(whereClause))
+                {
+                    whereClause = "WHERE " + whereClause.Substring(4);
+                }
 
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM orders o {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
@@ -75,7 +90,6 @@ namespace Electrical_Store
                           FROM orders o 
                           LEFT JOIN users u ON o.seller_id = u.id 
                           {whereClause}
-                          {orderBy}
                           LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
@@ -201,5 +215,137 @@ namespace Electrical_Store
                 }
             }
         }
+        private void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.Rows.Count == 0)
+            {
+                MessageBox.Show("Нет данных для экспорта!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "CSV файлы (*.csv)|*.csv";
+            sfd.FileName = "Экспорт_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        // 1. Записываем заголовки (русские, как на экране)
+                        string[] headers = new string[dataGridView1.Columns.Count];
+                        for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                        {
+                            headers[i] = dataGridView1.Columns[i].HeaderText;
+                        }
+                        sw.WriteLine(string.Join(";", headers));
+
+                        // 2. Записываем данные
+                        foreach (DataGridViewRow row in dataGridView1.Rows)
+                        {
+                            string[] cells = new string[dataGridView1.Columns.Count];
+                            for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                            {
+                                // Если ячейка пустая, пишем пустоту
+                                cells[i] = row.Cells[i].Value != null ? row.Cells[i].Value.ToString() : "";
+
+                                // Если в тексте есть точка с запятой, оборачиваем в кавычки (чтобы не съехали колонки)
+                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
+                            }
+                            sw.WriteLine(string.Join(";", cells));
+                        }
+                    }
+                    MessageBox.Show("Данные успешно экспортированы в CSV!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+
+            }
+        }
+        private void btnReportExcel_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "Excel файлы (*.xlsx)|*.xlsx";
+            sfd.FileName = $"Отчет_Заказы_{DateTime.Now:yyyyMMdd}.xlsx";
+
+            if (sfd.ShowDialog() != DialogResult.OK) return;
+
+            // Получаем данные из БД
+            string query = @"SELECT o.order_number, o.customer_name, o.status, o.total_amount, o.created_at 
+                     FROM orders o ORDER BY o.created_at DESC";
+            DataTable dt = DbHelper.ExecuteQuery(query);
+
+            if (dt.Rows.Count == 0)
+            {
+                MessageBox.Show("Нет данных для отчета.");
+                return;
+            }
+
+            // --- РАБОТА С EXCEL ---
+            dynamic excelApp = null;
+            dynamic workbook = null;
+            dynamic worksheet = null;
+            // -------------------------
+
+            try
+            {
+                // Создаем приложение через ProgID (позднее связывание)
+                Type excelType = Type.GetTypeFromProgID("Excel.Application");
+                excelApp = Activator.CreateInstance(excelType);
+
+                excelApp.Visible = true; // Теперь это свойство будет найдено
+                workbook = excelApp.Workbooks.Add();
+                worksheet = workbook.Sheets[1];
+
+                // 1. Заголовок
+                worksheet.Cells[1, 1] = "Отчет по заказам магазина «Электрика»";
+                // Для работы с Range через dynamic нужно использовать .GetType().InvokeMember 
+                // или просто обращаться к ячейкам напрямую, чтобы не усложнять код.
+                worksheet.Cells[1, 1].Font.Bold = true;
+                worksheet.Cells[1, 1].Font.Size = 14;
+
+                // 2. Шапка таблицы
+                worksheet.Cells[3, 1] = "Номер заказа";
+                worksheet.Cells[3, 2] = "Клиент";
+                worksheet.Cells[3, 3] = "Статус";
+                worksheet.Cells[3, 4] = "Сумма";
+                worksheet.Cells[3, 5] = "Дата";
+
+                // ... (заполнение данными через цикл как у вас было, 
+                // но уберите типы Excel.Range, используйте просто dynamic или переменные)
+
+                // 3. Заполнение данными (пример)
+                int rowIndex = 4;
+                foreach (DataRow row in dt.Rows)
+                {
+                    worksheet.Cells[rowIndex, 1] = row["order_number"].ToString();
+                    worksheet.Cells[rowIndex, 2] = row["customer_name"].ToString();
+                    worksheet.Cells[rowIndex, 3] = row["status"].ToString();
+                    worksheet.Cells[rowIndex, 4] = Convert.ToDecimal(row["total_amount"]);
+                    worksheet.Cells[rowIndex, 5] = Convert.ToDateTime(row["created_at"]).ToString("dd.MM.yyyy");
+                    rowIndex++;
+                }
+
+                // Автоширина
+                worksheet.Columns.AutoFit();
+
+                // Сохраняем
+                workbook.SaveAs(sfd.FileName);
+                MessageBox.Show("Отчет успешно создан!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // Освобождение ресурсов (опционально, но полезно)
+                if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
+                if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
+            }
+        } 
     }
 }

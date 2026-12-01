@@ -56,6 +56,22 @@ namespace Electrical_Store
                 if (button5 != null) button5.Visible = true;
             }
 
+            try
+            {
+                // Загружаем категории для фильтра
+                DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
+                cmbSort.DataSource = dtCat;
+                cmbSort.DisplayMember = "name";
+                cmbSort.ValueMember = "id";
+                cmbSort.SelectedIndex = -1; // По умолчанию ничего не выбрано
+                cmbSort.Text = "Все категории";
+
+                // Привязка событий фильтра и сброса
+                cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
+                btnResetFilter.Click += (s, e) => { cmbSort.SelectedIndex = -1; cmbSort.Text = "Все категории"; txtSearch.Clear(); currentPage = 1; LoadProducts(); };
+            }
+            catch { }
+
             LoadProducts();
         }
 
@@ -70,20 +86,26 @@ namespace Electrical_Store
         {
             try
             {
-                // 1. Поиск
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? " "
-                    : $"WHERE p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%'";
+                // ИЗМЕНИТЬ В МЕТОДЕ LoadProducts:
+                string whereClause = "";
 
-                // 2. Сортировка (определяем по индексу выбранного пункта в ComboBox)
-                string orderBy = "ORDER BY p.name ASC"; // По умолчанию (по алфавиту)
-                try
+                // Поиск
+                if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC"; // Сначала старые/Я-А
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price DESC"; // Сумма по убыванию
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY p.retail_price ASC"; // Сумма по возрастанию
+                    whereClause += $"AND (p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%') ";
                 }
-                catch { }
+
+                // Фильтр по категории (если выбрана)
+                if (cmbSort.SelectedValue != null && cmbSort.SelectedIndex != -1)
+                {
+                    whereClause += $"AND (p.category_id = {cmbSort.SelectedValue}) ";
+                }
+
+                // Заменяем первое AND на WHERE (если whereClause не пустой)
+                if (!string.IsNullOrEmpty(whereClause))
+                {
+                    whereClause = "WHERE " + whereClause.Substring(4);
+                }
 
                 // 3. Подсчет общего количества
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM products p {whereClause}");
@@ -95,7 +117,6 @@ namespace Electrical_Store
                           FROM products p 
                           LEFT JOIN categories c ON p.category_id = c.id 
                           {whereClause} 
-                          {orderBy} 
                           LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
@@ -333,6 +354,96 @@ namespace Electrical_Store
         {
             currentPage = 1;
             LoadProducts();
+        }
+        private void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "CSV файлы (*.csv)|*.csv";
+            sfd.FileName = "Экспорт_Товары_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // 1. Формируем запрос (точно такой же, как в LoadProducts, но без LIMIT и OFFSET, чтобы выгрузить ВСЁ)
+                    string whereClause = "";
+
+                    if (!string.IsNullOrEmpty(searchTerm))
+                    {
+                        whereClause += $"AND (p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%') ";
+                    }
+
+                    if (cmbSort.SelectedValue != null && cmbSort.SelectedIndex != -1)
+                    {
+                        whereClause += $"AND (p.category_id = {cmbSort.SelectedValue}) ";
+                    }
+
+                    if (!string.IsNullOrEmpty(whereClause))
+                    {
+                        whereClause = "WHERE " + whereClause.Substring(4);
+                    }
+
+                    // Сортировка
+                    string orderBy = "ORDER BY p.name ASC";
+                    try
+                    {
+                        if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
+                        if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price DESC";
+                        if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY p.retail_price ASC";
+                    }
+                    catch { }
+
+                    // Запрашиваем ВСЕ данные по текущему фильтру
+                    string query = $@"SELECT p.sku AS 'Артикул', p.name AS 'Наименование', c.name AS 'Категория', 
+                                     p.brand AS 'Бренд', p.purchase_price AS 'Закупочная цена', 
+                                     p.retail_price AS 'Розничная цена', p.warranty_months AS 'Гарантия (мес.)'
+                              FROM products p 
+                              LEFT JOIN categories c ON p.category_id = c.id 
+                              {whereClause} 
+                              {orderBy}";
+
+                    DataTable dt = DbHelper.ExecuteQuery(query);
+
+                    if (dt.Rows.Count == 0)
+                    {
+                        MessageBox.Show("Нет данных для экспорта по текущим фильтрам!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // 2. Записываем в файл
+                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        // Записываем заголовки (из DataTable)
+                        string[] headers = new string[dt.Columns.Count];
+                        for (int i = 0; i < dt.Columns.Count; i++)
+                        {
+                            headers[i] = dt.Columns[i].ColumnName; // Используем алиасы из SQL
+                        }
+                        sw.WriteLine(string.Join(";", headers));
+
+                        // Записываем строки
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            string[] cells = new string[dt.Columns.Count];
+                            for (int i = 0; i < dt.Columns.Count; i++)
+                            {
+                                cells[i] = row[i].ToString();
+                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
+                            }
+                            sw.WriteLine(string.Join(";", cells));
+                        }
+                    }
+
+                    // Открываем файл автоматически (по желанию)
+                    System.Diagnostics.Process.Start(sfd.FileName);
+
+                    MessageBox.Show("Данные успешно экспортированы!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
     }
 

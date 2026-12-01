@@ -42,6 +42,9 @@ namespace Electrical_Store
             this.btnSearch = new System.Windows.Forms.Button();
             this.label3 = new System.Windows.Forms.Label();
             this.cmbSort = new System.Windows.Forms.ComboBox();
+            this.btnResetFilter = new System.Windows.Forms.Button();
+            this.btnExportCsv = new System.Windows.Forms.Button();
+            this.btnReportExcel = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -78,7 +81,7 @@ namespace Electrical_Store
             this.button2.BackColor = System.Drawing.Color.Black;
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button2.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button2.Location = new System.Drawing.Point(415, 585);
+            this.button2.Location = new System.Drawing.Point(300, 585);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(260, 44);
             this.button2.TabIndex = 7;
@@ -166,10 +169,47 @@ namespace Electrical_Store
             this.cmbSort.Font = new System.Drawing.Font("Verdana", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.cmbSort.ForeColor = System.Drawing.Color.White;
             this.cmbSort.FormattingEnabled = true;
-            this.cmbSort.Location = new System.Drawing.Point(208, 36);
+            this.cmbSort.Location = new System.Drawing.Point(140, 33);
             this.cmbSort.Name = "cmbSort";
             this.cmbSort.Size = new System.Drawing.Size(237, 31);
             this.cmbSort.TabIndex = 22;
+            // 
+            // btnResetFilter
+            // 
+            this.btnResetFilter.BackColor = System.Drawing.Color.Black;
+            this.btnResetFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnResetFilter.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnResetFilter.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnResetFilter.Location = new System.Drawing.Point(395, 25);
+            this.btnResetFilter.Name = "btnResetFilter";
+            this.btnResetFilter.Size = new System.Drawing.Size(51, 44);
+            this.btnResetFilter.TabIndex = 24;
+            this.btnResetFilter.Text = "F5";
+            this.btnResetFilter.UseVisualStyleBackColor = false;
+            // 
+            // btnExportCsv
+            // 
+            this.btnExportCsv.BackColor = System.Drawing.Color.Black;
+            this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnExportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnExportCsv.Location = new System.Drawing.Point(599, 585);
+            this.btnExportCsv.Name = "btnExportCsv";
+            this.btnExportCsv.Size = new System.Drawing.Size(213, 44);
+            this.btnExportCsv.TabIndex = 25;
+            this.btnExportCsv.Text = "Импорт CSV";
+            this.btnExportCsv.UseVisualStyleBackColor = false;
+            // 
+            // btnReportExcel
+            // 
+            this.btnReportExcel.BackColor = System.Drawing.Color.Black;
+            this.btnReportExcel.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnReportExcel.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnReportExcel.Location = new System.Drawing.Point(599, 531);
+            this.btnReportExcel.Name = "btnReportExcel";
+            this.btnReportExcel.Size = new System.Drawing.Size(213, 44);
+            this.btnReportExcel.TabIndex = 26;
+            this.btnReportExcel.Text = "Отчёт Excel";
+            this.btnReportExcel.UseVisualStyleBackColor = false;
             // 
             // OrderForm
             // 
@@ -177,6 +217,9 @@ namespace Electrical_Store
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(1017, 641);
+            this.Controls.Add(this.btnReportExcel);
+            this.Controls.Add(this.btnExportCsv);
+            this.Controls.Add(this.btnResetFilter);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.cmbSort);
             this.Controls.Add(this.txtSearch);
@@ -212,5 +255,8 @@ namespace Electrical_Store
         private Button btnSearch;
         private Label label3;
         private ComboBox cmbSort;
+        private Button btnResetFilter;
+        private Button btnExportCsv;
+        private Button btnReportExcel;
     }
 }

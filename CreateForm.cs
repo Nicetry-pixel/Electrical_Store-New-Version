@@ -13,6 +13,9 @@ namespace Electrical_Store
             InitializeComponent();
             _entityType = entityType;
 
+            this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
+            this.txtUserFIO.TextChanged += new EventHandler(this.txtUserFIO_TextChanged);
+
             // Скрываем все панели по умолчанию
             panelUser.Visible = false;
             panelProduct.Visible = false;
@@ -78,6 +81,13 @@ namespace Electrical_Store
             {
                 if (_entityType == "User")
                 {
+                    if (dateTimePicker1.Value.Date > DateTime.Now.Date)
+                    {
+                        MessageBox.Show("Дата приема на работу не может быть в будущем! Выберите корректную дату.",
+                                        "Ошибка ввода даты", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return; // Прерываем сохранение
+                    }
+
                     // 1. ВАЛИДАЦИЯ
                     if (string.IsNullOrWhiteSpace(txtUserFIO.Text) || string.IsNullOrWhiteSpace(txtUserLogin.Text))
                     {
@@ -138,5 +148,34 @@ namespace Electrical_Store
         }
 
         private void btnExit_Click(object sender, EventArgs e) { this.DialogResult = DialogResult.Cancel; this.Close(); }
+        private void txtUserFIO_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // 1. Разрешаем управляющие клавиши (Backspace, Delete, стрелки и т.д.)
+            if (char.IsControl(e.KeyChar)) return;
+
+            // 2. Разрешаем пробел и дефис
+            if (e.KeyChar == ' ' || e.KeyChar == '-') return;
+
+            // 3. Блокируем всё, что не является русской буквой (кириллицей)
+            // Диапазон 'А' - 'я' (включая Ё и ё)
+            if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё'))
+            {
+                e.Handled = true; // Отменяем ввод символа
+            }
+        }
+        private void txtUserFIO_TextChanged(object sender, EventArgs e)
+        {
+            // Проверка, чтобы не вызвать бесконечный цикл, если текст не менялся
+            if (string.IsNullOrEmpty(txtUserFIO.Text)) return;
+
+            int cursorPosition = txtUserFIO.SelectionStart; // Запоминаем позицию курсора
+
+            // Автоматически делаем первую букву каждого слова заглавной
+            System.Globalization.TextInfo textInfo = new System.Globalization.CultureInfo("ru-RU", false).TextInfo;
+            txtUserFIO.Text = textInfo.ToTitleCase(txtUserFIO.Text.ToLower());
+
+            // Возвращаем курсор на место, чтобы он не прыгал в конец
+            txtUserFIO.SelectionStart = cursorPosition;
+        }
     }
 }

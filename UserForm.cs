@@ -60,7 +60,17 @@ namespace Electrical_Store
             cmbPageSize.Items.AddRange(new object[] { "5", "10", "20", "50" });
             cmbPageSize.SelectedItem = pageSize.ToString();
 
-            LoadUsers();
+            DataTable dtRoles = DbHelper.ExecuteQuery("SELECT id, name FROM roles");
+            DataRow row = dtRoles.NewRow();
+            row["id"] = 0; row["name"] = "Все роли";
+            dtRoles.Rows.InsertAt(row, 0);
+
+            cmbSort.DataSource = dtRoles;
+            cmbSort.DisplayMember = "name";
+            cmbSort.ValueMember = "id";
+
+            cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadUsers(); };
+            btnResetFilter.Click += (s, e) => { cmbSort.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1; LoadUsers(); };
         }
 
 
@@ -71,19 +81,21 @@ namespace Electrical_Store
         {
             try
             {
-                // 1. Поиск (по ФИО или логину)
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? ""
-                    : $"WHERE u.full_name LIKE '%{searchTerm}%' OR u.login LIKE '%{searchTerm}%'";
-
-                // 2. Сортировка
-                string orderBy = "ORDER BY u.full_name ASC";
-                try
+                string whereClause = "";
+                if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY u.full_name DESC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY u.is_active DESC";
+                    whereClause += $"AND (u.full_name LIKE '%{searchTerm}%' OR u.login LIKE '%{searchTerm}%') ";
                 }
-                catch { }
+
+                if (cmbSort.SelectedValue != null && Convert.ToInt32(cmbSort.SelectedValue) > 0)
+                {
+                    whereClause += $"AND (u.role_id = {cmbSort.SelectedValue}) ";
+                }
+
+                if (!string.IsNullOrEmpty(whereClause))
+                {
+                    whereClause = "WHERE " + whereClause.Substring(4);
+                }
 
                 // 3. Подсчет
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM users u {whereClause}");
@@ -95,7 +107,6 @@ namespace Electrical_Store
                           FROM users u 
                           JOIN roles r ON u.role_id = r.id 
                           {whereClause}
-                          {orderBy}
                           LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
@@ -277,6 +288,55 @@ namespace Electrical_Store
             {
                 currentPage++;
                 LoadUsers();
+            }
+        }
+        private void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.Rows.Count == 0)
+            {
+                MessageBox.Show("Нет данных для экспорта!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "CSV файлы (*.csv)|*.csv";
+            sfd.FileName = "Экспорт_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        // 1. Записываем заголовки (русские, как на экране)
+                        string[] headers = new string[dataGridView1.Columns.Count];
+                        for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                        {
+                            headers[i] = dataGridView1.Columns[i].HeaderText;
+                        }
+                        sw.WriteLine(string.Join(";", headers));
+
+                        // 2. Записываем данные
+                        foreach (DataGridViewRow row in dataGridView1.Rows)
+                        {
+                            string[] cells = new string[dataGridView1.Columns.Count];
+                            for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                            {
+                                // Если ячейка пустая, пишем пустоту
+                                cells[i] = row.Cells[i].Value != null ? row.Cells[i].Value.ToString() : "";
+
+                                // Если в тексте есть точка с запятой, оборачиваем в кавычки (чтобы не съехали колонки)
+                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
+                            }
+                            sw.WriteLine(string.Join(";", cells));
+                        }
+                    }
+                    MessageBox.Show("Данные успешно экспортированы в CSV!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

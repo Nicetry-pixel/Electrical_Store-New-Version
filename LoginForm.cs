@@ -90,6 +90,8 @@ namespace Electrical_Store
                 int roleId = Convert.ToInt32(dt.Rows[0]["role_id"]);
                 Session.CurrentUserRoleId = roleId; // Запоминаем роль из БД
 
+                SessionManager.StartTracking();
+
                 if (roleId == 1) { new AdminForm().Show(); }
                 else if (roleId == 2) { new MechendaizerForm().Show(); }
                 else if (roleId == 4) { new BuyerForm().Show(); }

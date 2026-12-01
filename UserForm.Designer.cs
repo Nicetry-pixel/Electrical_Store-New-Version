@@ -44,6 +44,8 @@ namespace Electrical_Store
             this.cmbPageSize = new System.Windows.Forms.ComboBox();
             this.btnNext = new System.Windows.Forms.Button();
             this.btnPrev = new System.Windows.Forms.Button();
+            this.btnResetFilter = new System.Windows.Forms.Button();
+            this.btnExportCsv = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -87,7 +89,7 @@ namespace Electrical_Store
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button2.Font = new System.Drawing.Font("Verdana", 20.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button2.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button2.Location = new System.Drawing.Point(407, 697);
+            this.button2.Location = new System.Drawing.Point(278, 697);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(260, 43);
             this.button2.TabIndex = 6;
@@ -226,12 +228,41 @@ namespace Electrical_Store
             this.btnPrev.UseVisualStyleBackColor = false;
             this.btnPrev.Click += new System.EventHandler(this.btnPrev_Click);
             // 
+            // btnResetFilter
+            // 
+            this.btnResetFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnResetFilter.BackColor = System.Drawing.Color.Black;
+            this.btnResetFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnResetFilter.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnResetFilter.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnResetFilter.Location = new System.Drawing.Point(543, 3);
+            this.btnResetFilter.Name = "btnResetFilter";
+            this.btnResetFilter.Size = new System.Drawing.Size(78, 36);
+            this.btnResetFilter.TabIndex = 26;
+            this.btnResetFilter.Text = "F5";
+            this.btnResetFilter.UseVisualStyleBackColor = false;
+            // 
+            // btnExportCsv
+            // 
+            this.btnExportCsv.BackColor = System.Drawing.Color.Black;
+            this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnExportCsv.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnExportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnExportCsv.Location = new System.Drawing.Point(559, 697);
+            this.btnExportCsv.Name = "btnExportCsv";
+            this.btnExportCsv.Size = new System.Drawing.Size(173, 44);
+            this.btnExportCsv.TabIndex = 27;
+            this.btnExportCsv.Text = "Импорт CSV";
+            this.btnExportCsv.UseVisualStyleBackColor = false;
+            // 
             // UserForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(894, 749);
+            this.Controls.Add(this.btnExportCsv);
+            this.Controls.Add(this.btnResetFilter);
             this.Controls.Add(this.btnPrev);
             this.Controls.Add(this.btnNext);
             this.Controls.Add(this.cmbPageSize);
@@ -270,5 +301,7 @@ namespace Electrical_Store
         private System.Windows.Forms.ComboBox cmbPageSize;
         private System.Windows.Forms.Button btnNext;
         private System.Windows.Forms.Button btnPrev;
+        private System.Windows.Forms.Button btnResetFilter;
+        private System.Windows.Forms.Button btnExportCsv;
     }
 }

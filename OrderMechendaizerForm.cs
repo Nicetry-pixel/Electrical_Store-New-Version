@@ -59,6 +59,14 @@ namespace Electrical_Store
 
             this.dataGridView1.DataBindingComplete += new DataGridViewBindingCompleteEventHandler(this.DataGridView1_DataBindingComplete);
 
+            // ДОБАВИТЬ В КОНСТРУКТОР:
+            cmbSort.Items.Clear();
+            cmbSort.Items.AddRange(new object[] { "Все заказы", "new", "processing", "shipped", "delivered", "cancelled" });
+            cmbSort.SelectedIndex = 0;
+
+            cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
+            btnResetFilter.Click += (s, e) => { cmbSort.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1; LoadOrders(); };
+
             LoadOrders();
         }
 
@@ -107,18 +115,23 @@ namespace Electrical_Store
         {
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? ""
-                    : $"WHERE o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%'";
+                string whereClause = "";
 
-                string orderBy = "ORDER BY o.created_at DESC";
-                try
+                if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
+                    whereClause += $"AND (o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%') ";
                 }
-                catch { }
+
+                // Фильтр по статусу
+                if (cmbSort.SelectedIndex > 0) // Если выбран не "Все заказы"
+                {
+                    whereClause += $"AND (o.status = '{cmbSort.Text}') ";
+                }
+
+                if (!string.IsNullOrEmpty(whereClause))
+                {
+                    whereClause = "WHERE " + whereClause.Substring(4);
+                }
 
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM orders o {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
@@ -131,7 +144,6 @@ namespace Electrical_Store
                                  o.total_amount, o.created_at
                           FROM orders o 
                           {whereClause}
-                          {orderBy}
                           LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);

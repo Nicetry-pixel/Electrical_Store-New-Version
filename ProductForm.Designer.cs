@@ -44,6 +44,8 @@ namespace Electrical_Store
             this.cmbSort = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
             this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnResetFilter = new System.Windows.Forms.Button();
+            this.btnExportCsv = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // button1
@@ -65,7 +67,7 @@ namespace Electrical_Store
             this.button2.BackColor = System.Drawing.Color.Black;
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button2.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button2.Location = new System.Drawing.Point(279, 607);
+            this.button2.Location = new System.Drawing.Point(219, 604);
             this.button2.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(205, 36);
@@ -119,7 +121,7 @@ namespace Electrical_Store
             this.button4.BackColor = System.Drawing.Color.Black;
             this.button4.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button4.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button4.Location = new System.Drawing.Point(649, 607);
+            this.button4.Location = new System.Drawing.Point(527, 602);
             this.button4.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.button4.Name = "button4";
             this.button4.Size = new System.Drawing.Size(75, 38);
@@ -133,7 +135,7 @@ namespace Electrical_Store
             this.button6.BackColor = System.Drawing.Color.Black;
             this.button6.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button6.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button6.Location = new System.Drawing.Point(543, 607);
+            this.button6.Location = new System.Drawing.Point(428, 603);
             this.button6.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.button6.Name = "button6";
             this.button6.Size = new System.Drawing.Size(75, 38);
@@ -158,7 +160,7 @@ namespace Electrical_Store
             this.button5.BackColor = System.Drawing.Color.Black;
             this.button5.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button5.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button5.Location = new System.Drawing.Point(753, 606);
+            this.button5.Location = new System.Drawing.Point(785, 607);
             this.button5.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.button5.Name = "button5";
             this.button5.Size = new System.Drawing.Size(133, 38);
@@ -205,12 +207,39 @@ namespace Electrical_Store
             this.flowLayoutPanel1.Size = new System.Drawing.Size(1034, 479);
             this.flowLayoutPanel1.TabIndex = 22;
             // 
+            // btnResetFilter
+            // 
+            this.btnResetFilter.BackColor = System.Drawing.Color.Black;
+            this.btnResetFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnResetFilter.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnResetFilter.Location = new System.Drawing.Point(481, 77);
+            this.btnResetFilter.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
+            this.btnResetFilter.Name = "btnResetFilter";
+            this.btnResetFilter.Size = new System.Drawing.Size(53, 38);
+            this.btnResetFilter.TabIndex = 23;
+            this.btnResetFilter.Text = "F5";
+            this.btnResetFilter.UseVisualStyleBackColor = false;
+            // 
+            // btnExportCsv
+            // 
+            this.btnExportCsv.BackColor = System.Drawing.Color.Black;
+            this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnExportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnExportCsv.Location = new System.Drawing.Point(607, 603);
+            this.btnExportCsv.Name = "btnExportCsv";
+            this.btnExportCsv.Size = new System.Drawing.Size(173, 44);
+            this.btnExportCsv.TabIndex = 26;
+            this.btnExportCsv.Text = "Импорт CSV";
+            this.btnExportCsv.UseVisualStyleBackColor = false;
+            // 
             // ProductForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(15F, 29F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(1057, 653);
+            this.Controls.Add(this.btnExportCsv);
+            this.Controls.Add(this.btnResetFilter);
             this.Controls.Add(this.flowLayoutPanel1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.cmbSort);
@@ -247,5 +276,7 @@ namespace Electrical_Store
         private ComboBox cmbSort;
         private Label label2;
         private FlowLayoutPanel flowLayoutPanel1;
+        private Button btnResetFilter;
+        private Button btnExportCsv;
     }
 }
