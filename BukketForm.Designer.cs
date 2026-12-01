@@ -38,6 +38,9 @@
             this.btnRemove = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
+            this.button1 = new System.Windows.Forms.Button();
+            this.label3 = new System.Windows.Forms.Label();
+            this.txtClientName = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCart)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numQuantity)).BeginInit();
             this.SuspendLayout();
@@ -52,13 +55,13 @@
             this.dgvCart.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvCart.BackgroundColor = System.Drawing.Color.WhiteSmoke;
             this.dgvCart.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvCart.Location = new System.Drawing.Point(15, 56);
+            this.dgvCart.Location = new System.Drawing.Point(18, 76);
             this.dgvCart.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.dgvCart.MultiSelect = false;
             this.dgvCart.Name = "dgvCart";
             this.dgvCart.ReadOnly = true;
             this.dgvCart.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCart.Size = new System.Drawing.Size(976, 361);
+            this.dgvCart.Size = new System.Drawing.Size(976, 373);
             this.dgvCart.TabIndex = 0;
             // 
             // cmbProducts
@@ -67,17 +70,17 @@
             this.cmbProducts.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbProducts.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.cmbProducts.FormattingEnabled = true;
-            this.cmbProducts.Location = new System.Drawing.Point(109, 17);
+            this.cmbProducts.Location = new System.Drawing.Point(179, 17);
             this.cmbProducts.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.cmbProducts.Name = "cmbProducts";
-            this.cmbProducts.Size = new System.Drawing.Size(449, 24);
+            this.cmbProducts.Size = new System.Drawing.Size(415, 24);
             this.cmbProducts.TabIndex = 1;
             // 
             // numQuantity
             // 
             this.numQuantity.BackColor = System.Drawing.Color.Black;
             this.numQuantity.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.numQuantity.Location = new System.Drawing.Point(669, 20);
+            this.numQuantity.Location = new System.Drawing.Point(711, 18);
             this.numQuantity.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.numQuantity.Maximum = new decimal(new int[] {
             1000,
@@ -102,10 +105,10 @@
             // 
             this.btnAdd.BackColor = System.Drawing.Color.Black;
             this.btnAdd.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnAdd.Location = new System.Drawing.Point(759, 17);
+            this.btnAdd.Location = new System.Drawing.Point(796, 17);
             this.btnAdd.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(234, 28);
+            this.btnAdd.Size = new System.Drawing.Size(198, 28);
             this.btnAdd.TabIndex = 3;
             this.btnAdd.Text = "Добавить в корзину";
             this.btnAdd.UseVisualStyleBackColor = false;
@@ -118,12 +121,12 @@
             this.lblTotal.BackColor = System.Drawing.Color.Black;
             this.lblTotal.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.lblTotal.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.lblTotal.Location = new System.Drawing.Point(15, 436);
+            this.lblTotal.Location = new System.Drawing.Point(15, 20);
             this.lblTotal.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTotal.Name = "lblTotal";
-            this.lblTotal.Size = new System.Drawing.Size(152, 18);
+            this.lblTotal.Size = new System.Drawing.Size(64, 18);
             this.lblTotal.TabIndex = 4;
-            this.lblTotal.Text = "Итого: 0.00 руб.";
+            this.lblTotal.Text = "Товар";
             // 
             // btnCheckout
             // 
@@ -132,7 +135,7 @@
             this.btnCheckout.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.btnCheckout.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnCheckout.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnCheckout.Location = new System.Drawing.Point(796, 426);
+            this.btnCheckout.Location = new System.Drawing.Point(677, 455);
             this.btnCheckout.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.btnCheckout.Name = "btnCheckout";
             this.btnCheckout.Size = new System.Drawing.Size(195, 38);
@@ -147,7 +150,7 @@
             this.btnRemove.BackColor = System.Drawing.Color.Black;
             this.btnRemove.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.btnRemove.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnRemove.Location = new System.Drawing.Point(577, 426);
+            this.btnRemove.Location = new System.Drawing.Point(453, 455);
             this.btnRemove.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.btnRemove.Name = "btnRemove";
             this.btnRemove.Size = new System.Drawing.Size(193, 38);
@@ -161,31 +164,69 @@
             this.label1.AutoSize = true;
             this.label1.BackColor = System.Drawing.Color.Black;
             this.label1.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.label1.Location = new System.Drawing.Point(15, 22);
+            this.label1.Location = new System.Drawing.Point(25, 466);
             this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(56, 16);
+            this.label1.Size = new System.Drawing.Size(0, 16);
             this.label1.TabIndex = 7;
-            this.label1.Text = "Товар:";
+            this.label1.Click += new System.EventHandler(this.label1_Click);
             // 
             // label2
             // 
             this.label2.AutoSize = true;
             this.label2.BackColor = System.Drawing.Color.Black;
             this.label2.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.label2.Location = new System.Drawing.Point(566, 23);
+            this.label2.Location = new System.Drawing.Point(602, 20);
             this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(100, 16);
+            this.label2.Size = new System.Drawing.Size(101, 16);
             this.label2.TabIndex = 8;
             this.label2.Text = "Количество:";
+            // 
+            // button1
+            // 
+            this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.button1.BackColor = System.Drawing.Color.Black;
+            this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.button1.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button1.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.button1.Location = new System.Drawing.Point(914, 455);
+            this.button1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(77, 38);
+            this.button1.TabIndex = 9;
+            this.button1.Text = "Выход";
+            this.button1.UseVisualStyleBackColor = false;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.BackColor = System.Drawing.Color.Black;
+            this.label3.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.label3.Location = new System.Drawing.Point(15, 49);
+            this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(110, 16);
+            this.label3.TabIndex = 11;
+            this.label3.Text = "ФИО клиента:";
+            // 
+            // txtClientName
+            // 
+            this.txtClientName.Location = new System.Drawing.Point(179, 50);
+            this.txtClientName.Name = "txtClientName";
+            this.txtClientName.Size = new System.Drawing.Size(415, 23);
+            this.txtClientName.TabIndex = 12;
             // 
             // BukketForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.ClientSize = new System.Drawing.Size(1007, 484);
+            this.ClientSize = new System.Drawing.Size(1007, 512);
+            this.Controls.Add(this.txtClientName);
+            this.Controls.Add(this.label3);
+            this.Controls.Add(this.button1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.btnRemove);
@@ -220,5 +261,8 @@
         private System.Windows.Forms.Button btnRemove;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.TextBox txtClientName;
     }
 }

@@ -82,6 +82,12 @@ namespace Electrical_Store
         {
             if (cart.Count == 0) { MessageBox.Show("Корзина пуста!"); return; }
 
+            if (txtClientName.SelectedText == null)
+            {
+                MessageBox.Show("Плжалуйста, выберите клиента из списка!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (MessageBox.Show("Оформить заказ?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
@@ -103,8 +109,10 @@ namespace Electrical_Store
                 decimal discountAmount = total * (discountPercent / 100);
                 decimal finalAmount = total - discountAmount;
 
+                string clientName = txtClientName.Text;
+
                 string queryOrder = $@"INSERT INTO orders (order_number, customer_name, seller_id, status, total_amount, discount_amount) 
-                       VALUES ('{orderNumber}', 'Розничный клиент', {sellerId}, 'new', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {discountAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
+                       VALUES ('{orderNumber}', '{clientName}', {sellerId}, 'new', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {discountAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
 
                 DbHelper.ExecuteNonQuery(queryOrder);
 
@@ -124,15 +132,41 @@ namespace Electrical_Store
 
                 MessageBox.Show($"Заказ №{orderNumber} успешно оформлен!");
 
+                CheakForm check = new CheakForm(clientName, orderNumber, cart, total);
+                check.ShowDialog();
+
+                txtClientName.Clear();
+                this.DialogResult = DialogResult.OK;
                 // Очищаем корзину
                 cart.Clear();
                 UpdateGrid();
-                this.Close(); // Закрываем корзину, возвращаемся к товарам
+                this.Hide();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка при оформлении заказа: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if (Session.CurrentUserRoleId == 1)
+            {
+                AdminForm admin = new AdminForm();
+                admin.Show();
+            }
+            else if (Session.CurrentUserRoleId == 4)
+            {
+                BuyerForm buyer = new BuyerForm();
+                buyer.Show();
+            }
+
+            this.Close();
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
