@@ -194,7 +194,16 @@ namespace Electrical_Store
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка при обновлении БД!\n" + ex.Message, "Ошибка SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (ex.Message.Contains("Duplicate entry"))
+                {
+                    MessageBox.Show("Товар с таким артикулом (SKU) уже существует в базе данных!\nПожалуйста, введите уникальный артикул.",
+                                    "Ошибка дублирования", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show("Ошибка базы данных:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+               // MessageBox.Show("Ошибка при обновлении БД!\n" + ex.Message, "Ошибка SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -16,7 +16,14 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            if (Session.CurrentUserRoleId == 4)
+            {
+                if (button1 != null) button1.Visible = true;
+                if (button2 != null) button2.Visible = true;
+                if (btnReportExcel != null) btnReportExcel.Visible = true;
+                if (btnExportCsv != null) btnExportCsv.Visible = true;
+            }
+                dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.MultiSelect = false;
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
