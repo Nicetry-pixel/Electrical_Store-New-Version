@@ -231,6 +231,7 @@ namespace Electrical_Store
             this.btnExportCsv.TabIndex = 26;
             this.btnExportCsv.Text = "Импорт CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
+            this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
             // 
             // ProductForm
             // 

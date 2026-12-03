@@ -307,7 +307,7 @@ namespace Electrical_Store
                     Type excelType = Type.GetTypeFromProgID("Excel.Application");
                     excelApp = Activator.CreateInstance(excelType);
 
-                    excelApp.Visible = true;
+                    excelApp.Visible = false;
                     workbook = excelApp.Workbooks.Add();
                     worksheet = workbook.Sheets[1];
 
@@ -356,9 +356,22 @@ namespace Electrical_Store
                 }
                 finally
                 {
-                    // Освобождение ресурсов
-                    if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
-                    if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
+                    try
+                    {
+                       // if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    try
+                    {
+                        if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
             }
             catch (Exception ex)

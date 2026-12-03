@@ -104,7 +104,7 @@ namespace Electrical_Store
 
         private void button4_Click(object sender, EventArgs e)
         {
-            OrderMechendaizerForm order = new OrderMechendaizerForm();
+            OrderForm order = new OrderForm();
             order.Show();
             this.Close();
         }

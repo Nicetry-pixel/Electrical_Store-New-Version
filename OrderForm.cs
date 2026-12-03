@@ -2,7 +2,7 @@
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using Excel = Microsoft.Office.Interop.Excel;
+
 namespace Electrical_Store
 {
     public partial class OrderForm : Form
@@ -16,92 +16,171 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
-            if (Session.CurrentUserRoleId == 4)
-            {
-                if (button1 != null) button1.Visible = true;
-                if (button2 != null) button2.Visible = true;
-                if (btnReportExcel != null) btnReportExcel.Visible = true;
-                if (btnExportCsv != null) btnExportCsv.Visible = true;
-            }
-                dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            // --- НАСТРОЙКА DataGridView (ПО ВАШИМ ТРЕБОВАНИЯМ) ---
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.MultiSelect = false;
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
-            // Привязываем событие маскировки ОДИН РАЗ при создании формы
-            dataGridView1.CellFormatting += new DataGridViewCellFormattingEventHandler(DataGridView1_CellFormatting);
+            // Строго заданный шрифт: Verdana, 16, обычный (не жирный)
+            Font customFont = new Font("Verdana", 16F, FontStyle.Regular);
+            dataGridView1.DefaultCellStyle.Font = customFont;
+            dataGridView1.ColumnHeadersDefaultCellStyle.Font = customFont;
 
-            try
+            dataGridView1.RowTemplate.Height = 35; // Увеличиваем высоту строки под крупный шрифт
+
+            // --- НАСТРОЙКА ПРАВ ДОСТУПА ---
+            ApplyPermissions();
+
+            // --- ПРИВЯЗКА СОБЫТИЙ ---
+            // Поиск
+            if (btnSearch != null) btnSearch.Click += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadOrders(); };
+
+            // Сортировка
+            if (cmbSort != null)
             {
                 cmbSort.Items.Clear();
-                cmbSort.Items.AddRange(new object[] {
-                    "Сначала новые",
-                    "Сначала старые",
-                    "Сумма (по убыванию)",
-                    "Сумма (по возрастанию)"
-                });
+                cmbSort.Items.AddRange(new object[] { "Сначала новые", "Сначала старые", "Сумма (убыв.)", "Сумма (возр.)" });
                 cmbSort.SelectedIndex = 0;
                 cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
             }
-            catch { }
 
-            cmbSort.Items.Clear();
-            cmbSort.Items.AddRange(new object[] { "Все заказы", "new", "processing", "shipped", "delivered", "cancelled" });
-            cmbSort.SelectedIndex = 0;
-
-            cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
-            btnResetFilter.Click += (s, e) =>
+            if (btnResetFilter != null)
             {
-                cmbSort.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1;
+                btnResetFilter.Click += (s, e) =>
+                {
+                    currentPage = 1;
+                    LoadOrders();
+                    MessageBox.Show("Данные добавлены!", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                };
+            }
 
-                LoadOrders();
-            };
+            if (btnImportCsv != null)
+            {
+                btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click);
+            }
+
+            // Окно поиска (Enter)
+            if (txtSearch != null)
+            {
+                txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch.PerformClick(); } };
+            }
+
+            LoadOrders();
         }
 
-        private void btnSearch_Click(object sender, EventArgs e)
+        private void btnImportCsv_Click(object sender, EventArgs e)
         {
-            searchTerm = txtSearch.Text.Trim();
-            currentPage = 1;
-            LoadOrders();
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "CSV файлы (*.csv)|*.csv";
+            sfd.FileName = $"Заказы_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // Запрашиваем ВСЕ данные с учетом текущих фильтров/поиска (без пагинации)
+                    string whereClause = string.IsNullOrEmpty(searchTerm)
+                        ? " "
+                        : $"WHERE o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%'";
+
+                    string query = $@"SELECT o.order_number AS 'Номер', 
+                                     o.customer_name AS 'Клиент', 
+                                     o.customer_phone AS 'Телефон', 
+                                     o.status AS 'Статус', 
+                                     o.total_amount AS 'Сумма', 
+                                     o.created_at AS 'Дата'
+                              FROM orders o 
+                              {whereClause} 
+                              ORDER BY o.created_at DESC";
+
+                    DataTable dt = DbHelper.ExecuteQuery(query);
+
+                    if (dt.Rows.Count == 0)
+                    {
+                        MessageBox.Show("Нет данных для экспорта.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        // Записываем заголовки
+                        string[] headers = new string[dt.Columns.Count];
+                        for (int i = 0; i < dt.Columns.Count; i++) headers[i] = dt.Columns[i].ColumnName;
+                        sw.WriteLine(string.Join(";", headers));
+
+                        // Записываем строки
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            string[] cells = new string[dt.Columns.Count];
+                            for (int i = 0; i < dt.Columns.Count; i++)
+                            {
+                                cells[i] = row[i].ToString();
+                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
+                            }
+                            sw.WriteLine(string.Join(";", cells));
+                        }
+                    }
+
+                    MessageBox.Show("Данные успешно экспортированы в CSV!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        // Метод для разграничения прав (Скрываем лишнее у Продавца)
+        private void ApplyPermissions()
+        {
+            // В сессии 1 = Админ, 4 = Продавец (Покупатель)
+            if (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3)
+            {
+                if (btnImportCsv != null) btnImportCsv.Visible = false;
+                if (btnResetFilter != null) btnResetFilter.Visible = false;
+                // Если есть кнопка удаления, скрываем её, но у нас удаление по двойному клику
+            }
         }
 
         private void LoadOrders()
         {
             try
             {
-                string whereClause = "";
+                // 1. Поиск
+                string whereClause = string.IsNullOrEmpty(searchTerm)
+                    ? " "
+                    : $"WHERE o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%'";
 
-                if (!string.IsNullOrEmpty(searchTerm))
+                // 2. Сортировка
+                string orderBy = "ORDER BY o.created_at DESC";
+                try
                 {
-                    whereClause += $"AND (o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%') ";
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
+                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
                 }
+                catch { }
 
-                // Фильтр по статусу
-                if (cmbSort.SelectedIndex > 0) // Если выбран не "Все заказы"
-                {
-                    whereClause += $"AND (o.status = '{cmbSort.Text}') ";
-                }
-
-                if (!string.IsNullOrEmpty(whereClause))
-                {
-                    whereClause = "WHERE " + whereClause.Substring(4);
-                }
-
+                // 3. Подсчет
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM orders o {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
 
+                // 4. Выгрузка данных
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT o.id, o.order_number, o.customer_name, o.customer_phone, 
-                                 o.status, o.total_amount, u.full_name as seller_name 
-                          FROM orders o 
-                          LEFT JOIN users u ON o.seller_id = u.id 
-                          {whereClause}
-                          LIMIT {pageSize} OFFSET {offset}";
+                                         o.status, o.total_amount, u.full_name as seller_name 
+                                  FROM orders o 
+                                  LEFT JOIN users u ON o.seller_id = u.id 
+                                  {whereClause}
+                                  {orderBy}
+                                  LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
                 dataGridView1.DataSource = dt;
 
+                // 5. Настройка заголовков
                 if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
                 if (dataGridView1.Columns["order_number"] != null) dataGridView1.Columns["order_number"].HeaderText = "Номер";
                 if (dataGridView1.Columns["customer_name"] != null) dataGridView1.Columns["customer_name"].HeaderText = "Клиент";
@@ -114,91 +193,86 @@ namespace Electrical_Store
                 dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
                 dataGridView1.CellFormatting += DataGridView1_CellFormatting;
 
+                // Применение цветов
+                ApplyRowColors();
+
                 UpdatePageButtons();
             }
-            catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Ошибка загрузки: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }
 
-        // Безопасная маскировка
         private void DataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.ColumnIndex < 0 || e.Value == null || dataGridView1.Columns.Count == 0) return;
-
             if (dataGridView1.Columns["customer_name"] != null && e.ColumnIndex == dataGridView1.Columns["customer_name"].Index)
                 e.Value = Utils.MaskName(e.Value.ToString());
-
             if (dataGridView1.Columns["customer_phone"] != null && e.ColumnIndex == dataGridView1.Columns["customer_phone"].Index)
                 e.Value = Utils.MaskPhone(e.Value.ToString());
+        }
+
+        private void ApplyRowColors()
+        {
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.Cells["status"].Value == null) continue;
+                string status = row.Cells["status"].Value.ToString();
+                switch (status)
+                {
+                    case "new": case "processing": row.DefaultCellStyle.BackColor = Color.LightGreen; break;
+                    case "shipped": row.DefaultCellStyle.BackColor = Color.Khaki; break;
+                    case "cancelled": row.DefaultCellStyle.BackColor = Color.LightCoral; break;
+                    case "delivered": row.DefaultCellStyle.BackColor = Color.White; break;
+                }
+            }
         }
 
         private void UpdatePageButtons()
         {
             int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
             if (totalPages == 0) totalPages = 1;
-
             if (label1 != null) label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {totalPages}";
-
-            try
-            {
-                button2.Enabled = currentPage < totalPages; // Вперёд
-                button3.Enabled = currentPage > 1;          // Назад
-            }
-            catch { }
         }
 
-        private void button4_Click(object sender, EventArgs e) { int t = (int)Math.Ceiling((double)totalRecords / pageSize); if (currentPage < t) { currentPage++; LoadOrders(); } }
-        private void button6_Click(object sender, EventArgs e) { if (currentPage > 1) { currentPage--; LoadOrders(); } }
+        // --- ОБРАБОТЧИКИ КНОПОК ---
+        private void btnPrev_Click(object sender, EventArgs e) { if (currentPage > 1) { currentPage--; LoadOrders(); } }
+        private void btnNext_Click(object sender, EventArgs e) { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadOrders(); } }
 
-        private void buttonAdd_Click(object sender, EventArgs e)
+        private void btnAdd_Click(object sender, EventArgs e)
         {
             if (new CreateForm("Order").ShowDialog() == DialogResult.OK) { currentPage = 1; LoadOrders(); }
         }
 
-        private void buttonEdit_Click(object sender, EventArgs e)
+        private void btnEdit_Click(object sender, EventArgs e)
         {
             if (dataGridView1.SelectedRows.Count > 0 && dataGridView1.SelectedRows[0].Cells["id"] != null)
             {
                 string status = dataGridView1.SelectedRows[0].Cells["status"].Value.ToString();
                 if (status == "delivered" || status == "cancelled")
                 {
-                    MessageBox.Show("Этот заказ завершен или отменен. Редактирование запрещено!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Завершенный заказ нельзя редактировать!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-
                 int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id"].Value);
                 if (new InsertForm("Order", id).ShowDialog() == DialogResult.OK) LoadOrders();
             }
-            else MessageBox.Show("Выберите заказ.");
+            else MessageBox.Show("Выберите заказ.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        private void button3_Click(object sender, EventArgs e) // Кнопка Выход
+        private void btnExit_Click(object sender, EventArgs e)
         {
-            if (Session.CurrentUserRoleId == 1 || Session.CurrentUserRoleId == 5) { new AdminForm().Show(); }
-            else if (Session.CurrentUserRoleId == 2) { new MechendaizerForm().Show(); }
+            if (Session.CurrentUserRoleId == 1) { new AdminForm().Show(); }
             else { new BuyerForm().Show(); }
             this.Close();
         }
 
-        // 1. Метод, которого не хватает для события Load (Загрузка формы)
-        private void OrderForm_Load(object sender, EventArgs e)
-        {
-            // Если вы уже вызываете LoadOrders() в конструкторе, здесь можно оставить пусто.
-            // Или продублировать вызов, если данные не грузятся.
-        }
-
-        // 2. Метод для Двойного клика по таблице (Удаление)
+        // --- ДВОЙНОЙ КЛИК (УДАЛЕНИЕ) ---
         private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            // Проверяем, что кликнули по строке с данными, а не по заголовку
-            if (e.RowIndex >= 0)
+            // Удаление доступно только Админу (role 1) или Менеджеру (role 5)
+            if (Session.CurrentUserRoleId != 1 && Session.CurrentUserRoleId != 5) return;
+
+            if (e.RowIndex >= 0 && dataGridView1.Rows[e.RowIndex].Cells["id"].Value != null)
             {
-                // Получаем ID и номер заказа
-                if (dataGridView1.Rows[e.RowIndex].Cells["id"].Value == null) return;
-
-                int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
-                string orderNumber = dataGridView1.Rows[e.RowIndex].Cells["order_number"].Value.ToString();
-
-                // Запрещаем удалять завершенные заказы (пункт 7 из вашего ТЗ)
                 string status = dataGridView1.Rows[e.RowIndex].Cells["status"].Value.ToString();
                 if (status == "delivered" || status == "cancelled")
                 {
@@ -206,153 +280,107 @@ namespace Electrical_Store
                     return;
                 }
 
-                // Подтверждение
-                if (MessageBox.Show($"Вы точно хотите удалить заказ №{orderNumber}?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
+                string orderNum = dataGridView1.Rows[e.RowIndex].Cells["order_number"].Value.ToString();
+
+                if (MessageBox.Show($"Удалить заказ №{orderNum}?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
                 {
                     try
                     {
                         DbHelper.ExecuteNonQuery($"DELETE FROM orders WHERE id = {id}");
-                        MessageBox.Show("Заказ удален!");
-                        LoadOrders(); // Обновляем таблицу
+                        LoadOrders();
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Ошибка при удалении: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Ошибка удаления: " + ex.Message);
                     }
                 }
             }
         }
-        private void btnExportCsv_Click(object sender, EventArgs e)
-        {
-            if (dataGridView1.Rows.Count == 0)
-            {
-                MessageBox.Show("Нет данных для экспорта!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
-            SaveFileDialog sfd = new SaveFileDialog();
-            sfd.Filter = "CSV файлы (*.csv)|*.csv";
-            sfd.FileName = "Экспорт_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
-
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
-                    {
-                        // 1. Записываем заголовки (русские, как на экране)
-                        string[] headers = new string[dataGridView1.Columns.Count];
-                        for (int i = 0; i < dataGridView1.Columns.Count; i++)
-                        {
-                            headers[i] = dataGridView1.Columns[i].HeaderText;
-                        }
-                        sw.WriteLine(string.Join(";", headers));
-
-                        // 2. Записываем данные
-                        foreach (DataGridViewRow row in dataGridView1.Rows)
-                        {
-                            string[] cells = new string[dataGridView1.Columns.Count];
-                            for (int i = 0; i < dataGridView1.Columns.Count; i++)
-                            {
-                                // Если ячейка пустая, пишем пустоту
-                                cells[i] = row.Cells[i].Value != null ? row.Cells[i].Value.ToString() : "";
-
-                                // Если в тексте есть точка с запятой, оборачиваем в кавычки (чтобы не съехали колонки)
-                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
-                            }
-                            sw.WriteLine(string.Join(";", cells));
-                        }
-                    }
-                    MessageBox.Show("Данные успешно экспортированы в CSV!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-
-            }
-        }
+        // --- ОТЧЕТ В EXCEL ---
         private void btnReportExcel_Click(object sender, EventArgs e)
         {
             SaveFileDialog sfd = new SaveFileDialog();
             sfd.Filter = "Excel файлы (*.xlsx)|*.xlsx";
             sfd.FileName = $"Отчет_Заказы_{DateTime.Now:yyyyMMdd}.xlsx";
-
             if (sfd.ShowDialog() != DialogResult.OK) return;
-
-            // Получаем данные из БД
-            string query = @"SELECT o.order_number, o.customer_name, o.status, o.total_amount, o.created_at 
-                     FROM orders o ORDER BY o.created_at DESC";
-            DataTable dt = DbHelper.ExecuteQuery(query);
-
-            if (dt.Rows.Count == 0)
-            {
-                MessageBox.Show("Нет данных для отчета.");
-                return;
-            }
-
-            // --- РАБОТА С EXCEL ---
-            dynamic excelApp = null;
-            dynamic workbook = null;
-            dynamic worksheet = null;
-            // -------------------------
 
             try
             {
-                // Создаем приложение через ProgID (позднее связывание)
-                Type excelType = Type.GetTypeFromProgID("Excel.Application");
-                excelApp = Activator.CreateInstance(excelType);
+                string query = @"SELECT o.order_number AS 'Номер заказа', 
+                                o.customer_name AS 'Клиент', 
+                                o.status AS 'Статус', 
+                                o.total_amount AS 'Сумма', 
+                                o.created_at AS 'Дата'
+                         FROM orders o ORDER BY o.created_at DESC";
+                DataTable dt = DbHelper.ExecuteQuery(query);
 
-                excelApp.Visible = true; // Теперь это свойство будет найдено
-                workbook = excelApp.Workbooks.Add();
-                worksheet = workbook.Sheets[1];
+                if (dt.Rows.Count == 0) { MessageBox.Show("Нет данных."); return; }
 
-                // 1. Заголовок
-                worksheet.Cells[1, 1] = "Отчет по заказам магазина «Электрика»";
-                // Для работы с Range через dynamic нужно использовать .GetType().InvokeMember 
-                // или просто обращаться к ячейкам напрямую, чтобы не усложнять код.
-                worksheet.Cells[1, 1].Font.Bold = true;
-                worksheet.Cells[1, 1].Font.Size = 14;
+                dynamic excelApp = null;
+                dynamic workbook = null;
+                dynamic worksheet = null;
 
-                // 2. Шапка таблицы
-                worksheet.Cells[3, 1] = "Номер заказа";
-                worksheet.Cells[3, 2] = "Клиент";
-                worksheet.Cells[3, 3] = "Статус";
-                worksheet.Cells[3, 4] = "Сумма";
-                worksheet.Cells[3, 5] = "Дата";
-
-                // ... (заполнение данными через цикл как у вас было, 
-                // но уберите типы Excel.Range, используйте просто dynamic или переменные)
-
-                // 3. Заполнение данными (пример)
-                int rowIndex = 4;
-                foreach (DataRow row in dt.Rows)
+                try
                 {
-                    worksheet.Cells[rowIndex, 1] = row["order_number"].ToString();
-                    worksheet.Cells[rowIndex, 2] = row["customer_name"].ToString();
-                    worksheet.Cells[rowIndex, 3] = row["status"].ToString();
-                    worksheet.Cells[rowIndex, 4] = Convert.ToDecimal(row["total_amount"]);
-                    worksheet.Cells[rowIndex, 5] = Convert.ToDateTime(row["created_at"]).ToString("dd.MM.yyyy");
-                    rowIndex++;
+                    excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application"));
+                    excelApp.Visible = false; // СКРЫВАЕМ EXCEL, чтобы пользователь не закрыл его случайно
+                    workbook = excelApp.Workbooks.Add();
+                    worksheet = workbook.Sheets[1];
+
+                    worksheet.Cells[1, 1] = "Отчет по заказам";
+                    worksheet.Cells[1, 1].Font.Bold = true;
+                    worksheet.Cells[1, 1].Font.Size = 14;
+
+                    for (int i = 0; i < dt.Columns.Count; i++)
+                    {
+                        worksheet.Cells[3, i + 1] = dt.Columns[i].ColumnName;
+                        worksheet.Cells[3, i + 1].Font.Bold = true;
+                    }
+
+                    int rowIndex = 4;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        for (int i = 0; i < dt.Columns.Count; i++)
+                            worksheet.Cells[rowIndex, i + 1] = row[i].ToString();
+                        rowIndex++;
+                    }
+
+                    worksheet.Columns.AutoFit();
+                    workbook.SaveAs(sfd.FileName);
+
+                    // --- ПРИНУДИТЕЛЬНО ЗАКРЫВАЕМ EXCEL ---
+                    workbook.Close(false);
+                    excelApp.Quit();
+                    // -------------------------------------
+
+                    MessageBox.Show("Отчет успешно создан! Файл будет открыт.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Открываем сохраненный файл в Excel
+                    System.Diagnostics.Process.Start(sfd.FileName);
+                    this.Show();
                 }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    // Безопасное освобождение ресурсов
+                    //try { if (worksheet != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(worksheet); } catch { }
+                   // try { if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook); } catch { }
+                   // try { if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp); } catch { }
 
-                // Автоширина
-                worksheet.Columns.AutoFit();
-
-                // Сохраняем
-                workbook.SaveAs(sfd.FileName);
-                MessageBox.Show("Отчет успешно создан!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    // Принудительная сборка мусора для очистки COM-объектов
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ошибка БД: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            finally
-            {
-                // Освобождение ресурсов (опционально, но полезно)
-                if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
-                if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
-            }
-        } 
+        }
     }
 }
