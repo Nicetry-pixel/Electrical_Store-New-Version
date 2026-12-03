@@ -42,7 +42,7 @@ namespace Electrical_Store
             this.label3 = new System.Windows.Forms.Label();
             this.cmbSort = new System.Windows.Forms.ComboBox();
             this.btnResetFilter = new System.Windows.Forms.Button();
-            this.btnExportCsv = new System.Windows.Forms.Button();
+            this.btnImportCsv = new System.Windows.Forms.Button();
             this.btnReportExcel = new System.Windows.Forms.Button();
             this.btnSearch = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
@@ -135,6 +135,21 @@ namespace Electrical_Store
             this.txtSearch.Size = new System.Drawing.Size(405, 31);
             this.txtSearch.TabIndex = 15;
             // 
+            // btnSearch
+            // 
+            this.btnSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnSearch.BackColor = System.Drawing.Color.Black;
+            this.btnSearch.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnSearch.Font = new System.Drawing.Font("Verdana", 20.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnSearch.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnSearch.Location = new System.Drawing.Point(875, 26);
+            this.btnSearch.Name = "btnSearch";
+            this.btnSearch.Size = new System.Drawing.Size(130, 43);
+            this.btnSearch.TabIndex = 14;
+            this.btnSearch.Text = "Найти";
+            this.btnSearch.UseVisualStyleBackColor = false;
+            this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
+            // 
             // label3
             // 
             this.label3.AutoSize = true;
@@ -171,7 +186,7 @@ namespace Electrical_Store
             this.btnResetFilter.Text = "F5";
             this.btnResetFilter.UseVisualStyleBackColor = false;
             // 
-            // btnExportCsv
+            // btnImportCsv
             // 
             this.btnExportCsv.BackColor = System.Drawing.Color.Black;
             this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
@@ -182,7 +197,6 @@ namespace Electrical_Store
             this.btnExportCsv.TabIndex = 25;
             this.btnExportCsv.Text = "Импорт CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
-            this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
             // 
             // btnReportExcel
             // 
@@ -195,9 +209,6 @@ namespace Electrical_Store
             this.btnReportExcel.TabIndex = 26;
             this.btnReportExcel.Text = "Отчёт Excel";
             this.btnReportExcel.UseVisualStyleBackColor = false;
-            this.btnReportExcel.Click += new System.EventHandler(this.btnReportExcel_Click);
-            // 
-            // btnSearch
             // 
             this.btnSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.btnSearch.BackColor = System.Drawing.Color.Black;
@@ -218,7 +229,7 @@ namespace Electrical_Store
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(1017, 641);
             this.Controls.Add(this.btnReportExcel);
-            this.Controls.Add(this.btnExportCsv);
+            this.Controls.Add(this.btnImportCsv);
             this.Controls.Add(this.btnResetFilter);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.cmbSort);
@@ -254,7 +265,7 @@ namespace Electrical_Store
         private Label label3;
         private ComboBox cmbSort;
         private Button btnResetFilter;
-        private Button btnExportCsv;
+        private Button btnImportCsv;
         private Button btnReportExcel;
         private Button btnSearch;
     }

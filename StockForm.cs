@@ -75,8 +75,10 @@ namespace Electrical_Store
                 dynamic excelApp = null; dynamic workbook = null; dynamic worksheet = null;
                 try
                 {
-                    excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application"));
-                    excelApp.Visible = false; // ОБЯЗАТЕЛЬНО СКРЫВАЕМ, чтобы пользователь не закрыл Excel крестиком!
+                    Type excelType = Type.GetTypeFromProgID("Excel.Application");
+                    excelApp = Activator.CreateInstance(excelType);
+
+                    excelApp.Visible = true;
                     workbook = excelApp.Workbooks.Add();
                     worksheet = workbook.Sheets[1];
 
@@ -96,40 +98,24 @@ namespace Electrical_Store
                     workbook.Close(false);
                     excelApp.Quit();
 
-                    MessageBox.Show("Отчет сохранен!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    System.Diagnostics.Process.Start(sfd.FileName);
+                    // 7. Сохранение
+                    workbook.SaveAs(sfd.FileName);
+                    MessageBox.Show("Отчет успешно создан!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
-                    try { if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook); } catch { }
-                    try { if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp); } catch { }
-                    GC.Collect();
+                    // Освобождение ресурсов
+                    if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
+                    if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
                 }
             }
-            catch (Exception ex) { MessageBox.Show("Ошибка Excel: " + ex.Message); }
-        }
-
-        private void buttonExit_Click(object sender, EventArgs e)
-        {
-            if (Session.CurrentUserRoleId == 1) new AdminForm().Show();
-            else if (Session.CurrentUserRoleId == 2) new MechendaizerForm().Show();
-            else new BuyerForm().Show();
-            this.Close();
-        }
-
-        private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0 && dataGridView1.Rows[e.RowIndex].Cells["id"].Value != null)
+            catch (Exception ex)
             {
-                if (MessageBox.Show("Удалить запись со склада?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                {
-                    try
-                    {
-                        DbHelper.ExecuteNonQuery($"DELETE FROM stock WHERE id = {dataGridView1.Rows[e.RowIndex].Cells["id"].Value}");
-                        LoadStock();
-                    }
-                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
-                }
+                MessageBox.Show("Ошибка при запросе к БД: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
