@@ -49,7 +49,7 @@ namespace Electrical_Store
                 // Данные для подключения (как в DbHelper.cs)
                 string dbName = "electrical store";
                 string user = "root";
-                string password = "root"; // Ваш пароль
+                string password = "root123"; // Ваш пароль
 
                 // Формируем команду
                 string arguments = $"--host=localhost --user={user} --password={password} --databases \"{dbName}\" --result-file=\"{backupFile}\"";

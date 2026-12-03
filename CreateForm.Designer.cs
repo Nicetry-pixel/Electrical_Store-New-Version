@@ -8,6 +8,8 @@
         private void InitializeComponent()
         {
             this.panelUser = new System.Windows.Forms.Panel();
+            this.btnExit = new System.Windows.Forms.Button();
+            this.btnSave = new System.Windows.Forms.Button();
             this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.label2 = new System.Windows.Forms.Label();
             this.maskedTextBox1 = new System.Windows.Forms.MaskedTextBox();
@@ -25,9 +27,7 @@
             this.txtUserFIO = new System.Windows.Forms.TextBox();
             this.lblUserFIO = new System.Windows.Forms.Label();
             this.panelProduct = new System.Windows.Forms.Panel();
-            this.btnExit = new System.Windows.Forms.Button();
             this.txtProdRetail = new System.Windows.Forms.TextBox();
-            this.btnSave = new System.Windows.Forms.Button();
             this.lblProdRetail = new System.Windows.Forms.Label();
             this.txtProdPrice = new System.Windows.Forms.TextBox();
             this.lblProdPrice = new System.Windows.Forms.Label();
@@ -59,13 +59,14 @@
             this.lblOrdCust = new System.Windows.Forms.Label();
             this.txtOrdNumber = new System.Windows.Forms.TextBox();
             this.lblOrdNumber = new System.Windows.Forms.Label();
+            this.btnUploadPhoto = new System.Windows.Forms.Button();
+            this.picProductPreview = new System.Windows.Forms.PictureBox();
             this.panelUser.SuspendLayout();
             this.panelProduct.SuspendLayout();
             this.panelStock.SuspendLayout();
             this.panelOrder.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).BeginInit();
             this.SuspendLayout();
-            this.cmbProductImage = new System.Windows.Forms.ComboBox();
-            this.lblProdImage = new System.Windows.Forms.Label();
             // 
             // panelUser
             // 
@@ -92,6 +93,24 @@
             this.panelUser.Name = "panelUser";
             this.panelUser.Size = new System.Drawing.Size(400, 354);
             this.panelUser.TabIndex = 5;
+            // 
+            // btnExit
+            // 
+            this.btnExit.Location = new System.Drawing.Point(251, 312);
+            this.btnExit.Name = "btnExit";
+            this.btnExit.Size = new System.Drawing.Size(100, 30);
+            this.btnExit.TabIndex = 0;
+            this.btnExit.Text = "Выход";
+            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
+            // 
+            // btnSave
+            // 
+            this.btnSave.Location = new System.Drawing.Point(82, 312);
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(100, 30);
+            this.btnSave.TabIndex = 1;
+            this.btnSave.Text = "Добавить";
+            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
             // checkBox1
             // 
@@ -221,6 +240,8 @@
             // 
             // panelProduct
             // 
+            this.panelProduct.Controls.Add(this.picProductPreview);
+            this.panelProduct.Controls.Add(this.btnUploadPhoto);
             this.panelProduct.Controls.Add(this.txtProdRetail);
             this.panelProduct.Controls.Add(this.lblProdRetail);
             this.panelProduct.Controls.Add(this.txtProdPrice);
@@ -236,32 +257,8 @@
             this.panelProduct.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelProduct.Location = new System.Drawing.Point(0, 354);
             this.panelProduct.Name = "panelProduct";
-            this.panelProduct.Size = new System.Drawing.Size(400, 250);
+            this.panelProduct.Size = new System.Drawing.Size(400, 518);
             this.panelProduct.TabIndex = 4;
-            // --- Добавьте это в блок panelProduct ---
-            this.panelProduct.Controls.Add(this.cmbProductImage);
-            this.panelProduct.Controls.Add(this.lblProdImage);
-
-            // Настройка ComboBox
-            this.cmbProductImage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbProductImage.Location = new System.Drawing.Point(120, 260); // Сдвиньте ниже остальных полей, если нужно
-            this.cmbProductImage.Name = "cmbProductImage";
-            this.cmbProductImage.Size = new System.Drawing.Size(200, 21);
-
-            // Настройка Label
-            this.lblProdImage.Location = new System.Drawing.Point(20, 260);
-            this.lblProdImage.Name = "lblProdImage";
-            this.lblProdImage.Size = new System.Drawing.Size(100, 23);
-            this.lblProdImage.Text = "Картинка:";
-            // 
-            // btnExit
-            // 
-            this.btnExit.Location = new System.Drawing.Point(251, 312);
-            this.btnExit.Name = "btnExit";
-            this.btnExit.Size = new System.Drawing.Size(100, 30);
-            this.btnExit.TabIndex = 0;
-            this.btnExit.Text = "Выход";
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
             // 
             // txtProdRetail
             // 
@@ -269,15 +266,6 @@
             this.txtProdRetail.Name = "txtProdRetail";
             this.txtProdRetail.Size = new System.Drawing.Size(200, 20);
             this.txtProdRetail.TabIndex = 0;
-            // 
-            // btnSave
-            // 
-            this.btnSave.Location = new System.Drawing.Point(82, 312);
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(100, 30);
-            this.btnSave.TabIndex = 1;
-            this.btnSave.Text = "Добавить";
-            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
             // lblProdRetail
             // 
@@ -374,7 +362,7 @@
             this.panelStock.Controls.Add(this.cmbStockProduct);
             this.panelStock.Controls.Add(this.lblStockProduct);
             this.panelStock.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelStock.Location = new System.Drawing.Point(0, 604);
+            this.panelStock.Location = new System.Drawing.Point(0, 872);
             this.panelStock.Name = "panelStock";
             this.panelStock.Size = new System.Drawing.Size(400, 250);
             this.panelStock.TabIndex = 3;
@@ -453,7 +441,7 @@
             this.panelOrder.Controls.Add(this.txtOrdNumber);
             this.panelOrder.Controls.Add(this.lblOrdNumber);
             this.panelOrder.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelOrder.Location = new System.Drawing.Point(0, 854);
+            this.panelOrder.Location = new System.Drawing.Point(0, 1122);
             this.panelOrder.Name = "panelOrder";
             this.panelOrder.Size = new System.Drawing.Size(400, 250);
             this.panelOrder.TabIndex = 2;
@@ -535,9 +523,27 @@
             this.lblOrdNumber.TabIndex = 9;
             this.lblOrdNumber.Text = "Номер заказа:";
             // 
+            // btnUploadPhoto
+            // 
+            this.btnUploadPhoto.Location = new System.Drawing.Point(120, 411);
+            this.btnUploadPhoto.Name = "btnUploadPhoto";
+            this.btnUploadPhoto.Size = new System.Drawing.Size(149, 42);
+            this.btnUploadPhoto.TabIndex = 12;
+            this.btnUploadPhoto.Text = "Выбрать фото (до 5 МБ)";
+            this.btnUploadPhoto.UseVisualStyleBackColor = true;
+            // 
+            // picProductPreview
+            // 
+            this.picProductPreview.Location = new System.Drawing.Point(120, 246);
+            this.picProductPreview.Name = "picProductPreview";
+            this.picProductPreview.Size = new System.Drawing.Size(150, 150);
+            this.picProductPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picProductPreview.TabIndex = 13;
+            this.picProductPreview.TabStop = false;
+            // 
             // CreateForm
             // 
-            this.ClientSize = new System.Drawing.Size(400, 354);
+            this.ClientSize = new System.Drawing.Size(400, 361);
             this.Controls.Add(this.panelOrder);
             this.Controls.Add(this.panelStock);
             this.Controls.Add(this.panelProduct);
@@ -552,6 +558,7 @@
             this.panelStock.PerformLayout();
             this.panelOrder.ResumeLayout(false);
             this.panelOrder.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -577,8 +584,7 @@
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.MaskedTextBox maskedTextBox2;
         private System.Windows.Forms.TextBox txtProdSKU;
-
-        private System.Windows.Forms.ComboBox cmbProductImage;
-        private System.Windows.Forms.Label lblProdImage;
+        private System.Windows.Forms.PictureBox picProductPreview;
+        private System.Windows.Forms.Button btnUploadPhoto;
     }
 }

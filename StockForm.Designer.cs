@@ -120,7 +120,6 @@ namespace Electrical_Store
             this.buttonPrev.TabIndex = 12;
             this.buttonPrev.Text = "<";
             this.buttonPrev.UseVisualStyleBackColor = false;
-            this.buttonPrev.Click += new System.EventHandler(this.buttonPrev_Click);
             // 
             // buttonNext
             // 
@@ -134,7 +133,6 @@ namespace Electrical_Store
             this.buttonNext.TabIndex = 13;
             this.buttonNext.Text = ">";
             this.buttonNext.UseVisualStyleBackColor = false;
-            this.buttonNext.Click += new System.EventHandler(this.buttonNext_Click);
             // 
             // txtSearch
             // 
@@ -159,7 +157,6 @@ namespace Electrical_Store
             this.btnSearch.TabIndex = 17;
             this.btnSearch.Text = "Найти";
             this.btnSearch.UseVisualStyleBackColor = false;
-            this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
             // 
             // label3
             // 

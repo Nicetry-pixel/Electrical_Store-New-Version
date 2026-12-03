@@ -39,12 +39,12 @@ namespace Electrical_Store
             this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.txtSearch = new System.Windows.Forms.TextBox();
-            this.btnSearch = new System.Windows.Forms.Button();
             this.label3 = new System.Windows.Forms.Label();
             this.cmbSort = new System.Windows.Forms.ComboBox();
             this.btnResetFilter = new System.Windows.Forms.Button();
             this.btnExportCsv = new System.Windows.Forms.Button();
             this.btnReportExcel = new System.Windows.Forms.Button();
+            this.btnSearch = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -74,7 +74,7 @@ namespace Electrical_Store
             this.button1.TabIndex = 6;
             this.button1.Text = "Добавить ";
             this.button1.UseVisualStyleBackColor = false;
-            this.button1.Click += new System.EventHandler(this.buttonAdd_Click);
+            this.button1.Click += new System.EventHandler(this.btnAdd_Click);
             // 
             // button2
             // 
@@ -87,7 +87,7 @@ namespace Electrical_Store
             this.button2.TabIndex = 7;
             this.button2.Text = "Изменить";
             this.button2.UseVisualStyleBackColor = false;
-            this.button2.Click += new System.EventHandler(this.buttonEdit_Click);
+            this.button2.Click += new System.EventHandler(this.btnEdit_Click);
             // 
             // button3
             // 
@@ -100,7 +100,7 @@ namespace Electrical_Store
             this.button3.TabIndex = 8;
             this.button3.Text = "Выход ";
             this.button3.UseVisualStyleBackColor = false;
-            this.button3.Click += new System.EventHandler(this.button3_Click);
+            this.button3.Click += new System.EventHandler(this.btnExit_Click);
             // 
             // label2
             // 
@@ -134,21 +134,6 @@ namespace Electrical_Store
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(405, 31);
             this.txtSearch.TabIndex = 15;
-            // 
-            // btnSearch
-            // 
-            this.btnSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnSearch.BackColor = System.Drawing.Color.Black;
-            this.btnSearch.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnSearch.Font = new System.Drawing.Font("Verdana", 20.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.btnSearch.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnSearch.Location = new System.Drawing.Point(875, 26);
-            this.btnSearch.Name = "btnSearch";
-            this.btnSearch.Size = new System.Drawing.Size(130, 43);
-            this.btnSearch.TabIndex = 14;
-            this.btnSearch.Text = "Найти";
-            this.btnSearch.UseVisualStyleBackColor = false;
-            this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
             // 
             // label3
             // 
@@ -197,6 +182,7 @@ namespace Electrical_Store
             this.btnExportCsv.TabIndex = 25;
             this.btnExportCsv.Text = "Импорт CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
+            this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
             // 
             // btnReportExcel
             // 
@@ -209,6 +195,21 @@ namespace Electrical_Store
             this.btnReportExcel.TabIndex = 26;
             this.btnReportExcel.Text = "Отчёт Excel";
             this.btnReportExcel.UseVisualStyleBackColor = false;
+            this.btnReportExcel.Click += new System.EventHandler(this.btnReportExcel_Click);
+            // 
+            // btnSearch
+            // 
+            this.btnSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnSearch.BackColor = System.Drawing.Color.Black;
+            this.btnSearch.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnSearch.Font = new System.Drawing.Font("Verdana", 20.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnSearch.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnSearch.Location = new System.Drawing.Point(875, 26);
+            this.btnSearch.Name = "btnSearch";
+            this.btnSearch.Size = new System.Drawing.Size(130, 43);
+            this.btnSearch.TabIndex = 14;
+            this.btnSearch.Text = "Найти";
+            this.btnSearch.UseVisualStyleBackColor = false;
             // 
             // OrderForm
             // 
@@ -235,7 +236,6 @@ namespace Electrical_Store
             this.Margin = new System.Windows.Forms.Padding(10, 7, 10, 7);
             this.Name = "OrderForm";
             this.Text = "Заказы";
-            this.Load += new System.EventHandler(this.OrderForm_Load);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -251,11 +251,11 @@ namespace Electrical_Store
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label1;
         private TextBox txtSearch;
-        private Button btnSearch;
         private Label label3;
         private ComboBox cmbSort;
         private Button btnResetFilter;
         private Button btnExportCsv;
         private Button btnReportExcel;
+        private Button btnSearch;
     }
 }

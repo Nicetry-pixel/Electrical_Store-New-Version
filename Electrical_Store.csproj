@@ -90,12 +90,6 @@
     <Compile Include="BuyerForm.Designer.cs">
       <DependentUpon>BuyerForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="BuyerProductForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="BuyerProductForm.Designer.cs">
-      <DependentUpon>BuyerProductForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="CheakForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -175,9 +169,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="BuyerForm.resx">
       <DependentUpon>BuyerForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="BuyerProductForm.resx">
-      <DependentUpon>BuyerProductForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="CheakForm.resx">
       <DependentUpon>CheakForm.cs</DependentUpon>

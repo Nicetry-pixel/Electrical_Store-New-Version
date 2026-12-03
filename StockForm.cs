@@ -10,68 +10,16 @@ namespace Electrical_Store
         private int currentPage = 1;
         private int pageSize = 10;
         private int totalRecords = 0;
-
         private string searchTerm = "";
 
-        // Конструктор (убрал лишние привязки событий)
         public StockForm()
         {
             InitializeComponent();
-            this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click);
 
-            this.btnSearch.Click += (s, e) => {
-                searchTerm = txtSearch.Text.Trim();
-                currentPage = 1;
-                LoadStock();
-            };
+            if (btnSearch != null) btnSearch.Click += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadStock(); };
+            if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadStock(); } };
+            if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadStock(); } };
 
-            // --- НАСТРОЙКА DataGridView ---
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridView1.MultiSelect = false;
-            dataGridView1.ReadOnly = true;
-            dataGridView1.AllowUserToAddRows = false;
-            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
-            dataGridView1.DefaultCellStyle.Font = new Font("Verdana", 10F, FontStyle.Regular);
-            dataGridView1.ColumnHeadersDefaultCellStyle.Font = new Font("Verdana", 10F, FontStyle.Bold);
-            dataGridView1.RowTemplate.Height = 30;
-
-            // Настройка внешнего вида кнопок пагинации
-            try
-            {
-                buttonPrev.Text = "<";
-                buttonPrev.BackColor = Color.Black;
-                buttonPrev.ForeColor = Color.White;
-                buttonPrev.FlatStyle = FlatStyle.Flat;
-
-                buttonNext.Text = ">";
-                buttonNext.BackColor = Color.Black;
-                buttonNext.ForeColor = Color.White;
-                buttonNext.FlatStyle = FlatStyle.Flat;
-            }
-            catch { }
-
-            try
-            {
-                cmbSort.Items.Clear();
-                cmbSort.Items.AddRange(new object[] {
-                    "Сначала новые",
-                    "Сначала старые",
-                    "Сумма (по убыванию)",
-                    "Сумма (по возрастанию)"
-                });
-                cmbSort.SelectedIndex = 0;
-                cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadStock(); };
-            }
-            catch { }
-
-            LoadStock();
-        }
-
-        private void btnSearch_Click(object sender, EventArgs e)
-        {
-            searchTerm = txtSearch.Text.Trim();
-            currentPage = 1;
             LoadStock();
         }
 
@@ -79,33 +27,21 @@ namespace Electrical_Store
         {
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? ""
-                    : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
-
-                string orderBy = "ORDER BY p.name ASC";
-                try
-                {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY s.quantity DESC";
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY s.quantity ASC";
-                }
-                catch { }
+                string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
 
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM stock s JOIN products p ON s.product_id = p.id {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
 
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT s.id, p.name as product_name, s.quantity, 
-                                 s.reserved_quantity, s.min_stock_level, s.location 
-                          FROM stock s 
-                          JOIN products p ON s.product_id = p.id 
-                          {whereClause}
-                          {orderBy}
-                          LIMIT {pageSize} OFFSET {offset}";
+                                         s.reserved_quantity, s.min_stock_level, s.location 
+                                  FROM stock s 
+                                  JOIN products p ON s.product_id = p.id 
+                                  {whereClause}
+                                  ORDER BY p.name ASC
+                                  LIMIT {pageSize} OFFSET {offset}";
 
-                DataTable dt = DbHelper.ExecuteQuery(query);
-                dataGridView1.DataSource = dt;
+                dataGridView1.DataSource = DbHelper.ExecuteQuery(query);
 
                 if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
                 if (dataGridView1.Columns["product_name"] != null) dataGridView1.Columns["product_name"].HeaderText = "Товар";
@@ -114,153 +50,10 @@ namespace Electrical_Store
                 if (dataGridView1.Columns["min_stock_level"] != null) dataGridView1.Columns["min_stock_level"].HeaderText = "Мин. остаток";
                 if (dataGridView1.Columns["location"] != null) dataGridView1.Columns["location"].HeaderText = "Место (ячейка)";
 
-                UpdatePageButtons();
+                if (label1 != null) label1.Text = $"Общее количество записей: {totalRecords}";
+                if (label2 != null) label2.Text = $"{currentPage} / {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
             }
             catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
-        }
-
-        private void FormatGrid()
-        {
-            if (dataGridView1.Columns.Count == 0) return;
-
-            if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
-            if (dataGridView1.Columns["product_name"] != null) dataGridView1.Columns["product_name"].HeaderText = "Товар";
-            if (dataGridView1.Columns["quantity"] != null) dataGridView1.Columns["quantity"].HeaderText = "Количество";
-            if (dataGridView1.Columns["reserved_quantity"] != null) dataGridView1.Columns["reserved_quantity"].HeaderText = "В резерве";
-            if (dataGridView1.Columns["min_stock_level"] != null) dataGridView1.Columns["min_stock_level"].HeaderText = "Мин. остаток";
-            if (dataGridView1.Columns["location"] != null) dataGridView1.Columns["location"].HeaderText = "Место (ячейка)";
-        }
-
-        private void UpdatePageButtons()
-        {
-            int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
-            if (totalPages == 0) totalPages = 1;
-
-            label1.Text = $"Общее количество записей: {totalRecords}";
-            label2.Text = $"{currentPage} / {totalPages}";
-
-            buttonPrev.Enabled = currentPage > 1;
-            buttonNext.Enabled = currentPage < totalPages;
-
-            buttonPrev.BackColor = buttonPrev.Enabled ? Color.Black : Color.DimGray;
-            buttonNext.BackColor = buttonNext.Enabled ? Color.Black : Color.DimGray;
-        }
-
-        // События пагинации (они должны быть привязаны в дизайнере!)
-        private void buttonPrev_Click(object sender, EventArgs e)
-        {
-            if (currentPage > 1)
-            {
-                currentPage--;
-                LoadStock();
-            }
-        }
-
-        private void buttonNext_Click(object sender, EventArgs e)
-        {
-            int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
-            if (currentPage < totalPages)
-            {
-                currentPage++;
-                LoadStock();
-            }
-        }
-
-        // Кнопка Выход
-        private void buttonExit_Click(object sender, EventArgs e)
-        {
-            // Блокируем кнопку, чтобы предотвратить случайный двойной клик
-            buttonExit.Enabled = false;
-
-            if (Session.CurrentUserRoleId == 1)
-            {
-                AdminForm admin = new AdminForm();
-                admin.Show();
-            }
-            else if (Session.CurrentUserRoleId == 2)
-            {
-                MechendaizerForm merch = new MechendaizerForm();
-                merch.Show();
-            }
-            else if (Session.CurrentUserRoleId == 4)
-            {
-                BuyerForm buyer = new BuyerForm();
-                buyer.Show();
-            }
-
-            this.Hide();
-        }
-
-        private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0)
-            {
-                int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
-                string productName = dataGridView1.Rows[e.RowIndex].Cells["product_name"].Value.ToString();
-
-                if (MessageBox.Show($"Вы точно хотите удалить запись склада для товара:\n{productName}?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                {
-                    try
-                    {
-                        DbHelper.ExecuteNonQuery($"DELETE FROM stock WHERE id = {id}");
-                        MessageBox.Show("Запись удалена!");
-                        LoadStock(); // Обновляем таблицу
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Ошибка: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-            }
-        }
-        private void btnExportCsv_Click(object sender, EventArgs e)
-        {
-            if (dataGridView1.Rows.Count == 0)
-            {
-                MessageBox.Show("Нет данных для экспорта!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            SaveFileDialog sfd = new SaveFileDialog();
-            sfd.Filter = "CSV файлы (*.csv)|*.csv";
-            sfd.FileName = "Экспорт_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
-
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
-                    {
-                        // 1. Записываем заголовки (русские, как на экране)
-                        string[] headers = new string[dataGridView1.Columns.Count];
-                        for (int i = 0; i < dataGridView1.Columns.Count; i++)
-                        {
-                            headers[i] = dataGridView1.Columns[i].HeaderText;
-                        }
-                        sw.WriteLine(string.Join(";", headers));
-
-                        // 2. Записываем данные
-                        foreach (DataGridViewRow row in dataGridView1.Rows)
-                        {
-                            string[] cells = new string[dataGridView1.Columns.Count];
-                            for (int i = 0; i < dataGridView1.Columns.Count; i++)
-                            {
-                                // Если ячейка пустая, пишем пустоту
-                                cells[i] = row.Cells[i].Value != null ? row.Cells[i].Value.ToString() : "";
-
-                                // Если в тексте есть точка с запятой, оборачиваем в кавычки (чтобы не съехали колонки)
-                                if (cells[i].Contains(";")) cells[i] = $"\"{cells[i]}\"";
-                            }
-                            sw.WriteLine(string.Join(";", cells));
-                        }
-                    }
-                    MessageBox.Show("Данные успешно экспортированы в CSV!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
         }
 
         private void btnReportExcel_Click(object sender, EventArgs e)
@@ -268,102 +61,75 @@ namespace Electrical_Store
             SaveFileDialog sfd = new SaveFileDialog();
             sfd.Filter = "Excel файлы (*.xlsx)|*.xlsx";
             sfd.FileName = $"Отчет_Склад_{DateTime.Now:yyyyMMdd}.xlsx";
-
             if (sfd.ShowDialog() != DialogResult.OK) return;
 
             try
             {
-                // 1. Формируем SQL-запрос (с учетом поиска, если он введен)
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? " "
-                    : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
-
-                string query = $@"SELECT p.name AS 'Товар', 
-                                 p.sku AS 'Артикул', 
-                                 s.quantity AS 'Кол-во', 
-                                 s.reserved_quantity AS 'В резерве', 
-                                 s.min_stock_level AS 'Мин. остаток', 
-                                 s.location AS 'Ячейка'
-                          FROM stock s 
-                          JOIN products p ON s.product_id = p.id 
-                          {whereClause}
-                          ORDER BY p.name ASC";
-
+                string whereClause = string.IsNullOrEmpty(searchTerm) ? " " : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
+                string query = $@"SELECT p.name AS 'Товар', p.sku AS 'Артикул', s.quantity AS 'Кол-во', s.reserved_quantity AS 'В резерве', s.min_stock_level AS 'Мин. остаток', s.location AS 'Ячейка'
+                                  FROM stock s JOIN products p ON s.product_id = p.id {whereClause} ORDER BY p.name ASC";
                 DataTable dt = DbHelper.ExecuteQuery(query);
 
-                if (dt.Rows.Count == 0)
-                {
-                    MessageBox.Show("Нет данных для отчета!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
+                if (dt.Rows.Count == 0) return;
 
-                // 2. Работа с Excel через dynamic (обход ошибок Interop)
-                dynamic excelApp = null;
-                dynamic workbook = null;
-                dynamic worksheet = null;
-
+                dynamic excelApp = null; dynamic workbook = null; dynamic worksheet = null;
                 try
                 {
-                    Type excelType = Type.GetTypeFromProgID("Excel.Application");
-                    excelApp = Activator.CreateInstance(excelType);
-
-                    excelApp.Visible = true;
+                    excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application"));
+                    excelApp.Visible = false; // ОБЯЗАТЕЛЬНО СКРЫВАЕМ, чтобы пользователь не закрыл Excel крестиком!
                     workbook = excelApp.Workbooks.Add();
                     worksheet = workbook.Sheets[1];
 
-                    // 3. Заголовок
-                    worksheet.Cells[1, 1] = "Отчет по остаткам на складе";
+                    worksheet.Cells[1, 1] = "Отчет по складу";
                     worksheet.Cells[1, 1].Font.Bold = true;
-                    worksheet.Cells[1, 1].Font.Size = 14;
+                    for (int i = 0; i < dt.Columns.Count; i++) worksheet.Cells[3, i + 1] = dt.Columns[i].ColumnName;
 
-                    worksheet.Cells[2, 1] = $"Дата формирования: {DateTime.Now:dd.MM.yyyy HH:mm}";
-
-                    // 4. Шапка таблицы
-                    worksheet.Cells[4, 1] = "Товар";
-                    worksheet.Cells[4, 2] = "Артикул";
-                    worksheet.Cells[4, 3] = "Кол-во";
-                    worksheet.Cells[4, 4] = "В резерве";
-                    worksheet.Cells[4, 5] = "Мин. остаток";
-                    worksheet.Cells[4, 6] = "Ячейка";
-
-                    // Делаем шапку жирной
-                    for (int i = 1; i <= 6; i++)
-                        worksheet.Cells[4, i].Font.Bold = true;
-
-                    // 5. Заполнение данными
-                    int rowIndex = 5;
+                    int rowIndex = 4;
                     foreach (DataRow row in dt.Rows)
                     {
-                        worksheet.Cells[rowIndex, 1] = row["Товар"].ToString();
-                        worksheet.Cells[rowIndex, 2] = row["Артикул"].ToString();
-                        worksheet.Cells[rowIndex, 3] = Convert.ToInt32(row["Кол-во"]);
-                        worksheet.Cells[rowIndex, 4] = Convert.ToInt32(row["В резерве"]);
-                        worksheet.Cells[rowIndex, 5] = Convert.ToInt32(row["Мин. остаток"]);
-                        worksheet.Cells[rowIndex, 6] = row["Ячейка"].ToString();
+                        for (int i = 0; i < dt.Columns.Count; i++) worksheet.Cells[rowIndex, i + 1] = row[i].ToString();
                         rowIndex++;
                     }
 
-                    // 6. Автоширина колонок
                     worksheet.Columns.AutoFit();
-
-                    // 7. Сохранение
                     workbook.SaveAs(sfd.FileName);
-                    MessageBox.Show("Отчет успешно создан!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    workbook.Close(false);
+                    excelApp.Quit();
+
+                    MessageBox.Show("Отчет сохранен!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    System.Diagnostics.Process.Start(sfd.FileName);
                 }
                 finally
                 {
-                    // Освобождение ресурсов
-                    if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook);
-                    if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp);
+                    try { if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook); } catch { }
+                    try { if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp); } catch { }
+                    GC.Collect();
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) { MessageBox.Show("Ошибка Excel: " + ex.Message); }
+        }
+
+        private void buttonExit_Click(object sender, EventArgs e)
+        {
+            if (Session.CurrentUserRoleId == 1) new AdminForm().Show();
+            else if (Session.CurrentUserRoleId == 2) new MechendaizerForm().Show();
+            else new BuyerForm().Show();
+            this.Close();
+        }
+
+        private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dataGridView1.Rows[e.RowIndex].Cells["id"].Value != null)
             {
-                MessageBox.Show("Ошибка при запросе к БД: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (MessageBox.Show("Удалить запись со склада?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        DbHelper.ExecuteNonQuery($"DELETE FROM stock WHERE id = {dataGridView1.Rows[e.RowIndex].Cells["id"].Value}");
+                        LoadStock();
+                    }
+                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+                }
             }
         }
     }

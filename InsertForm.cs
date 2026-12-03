@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Data;
 using System.Windows.Forms;
+using System.Drawing;
+using MySql.Data.MySqlClient; // ОБЯЗАТЕЛЬНО для параметров фото
 
 namespace Electrical_Store
 {
     public partial class InsertForm : Form
     {
         private string _entityType;
+        private byte[] _productImageBytes = null;
         private int _id;
 
         public InsertForm(string entityType, int id)
@@ -15,8 +18,12 @@ namespace Electrical_Store
             _entityType = entityType;
             _id = id;
 
+            // Привязка валидации ФИО
             this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
             this.txtUserFIO.TextChanged += new EventHandler(this.txtUserFIO_TextChanged);
+
+            // Привязка кнопки загрузки фото (если она не привязана в дизайнере)
+            try { this.btnUploadPhoto.Click += new EventHandler(this.btnUploadPhoto_Click); } catch { }
 
             panelUser.Visible = false;
             panelProduct.Visible = false;
@@ -37,17 +44,9 @@ namespace Electrical_Store
                 this.Text = "Редактирование товара";
                 DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
                 cmbProdCategory.DataSource = dtCat; cmbProdCategory.DisplayMember = "name"; cmbProdCategory.ValueMember = "id";
-                decimal.TryParse(txtProdPrice.Text, out decimal pPrice);
-                decimal.TryParse(txtProdRetail.Text, out decimal rPrice);
 
-                // Получаем имя выбранной картинки
-                string imageName = cmbProductImage.SelectedItem != null ? cmbProductImage.SelectedItem.ToString() : "";
-
-                string query = $@"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price, image_path) 
-                      VALUES ('{txtProdSKU.Text}', '{txtProdName.Text}', {cmbProdCategory.SelectedValue}, '{txtProdBrand.Text}', {pPrice}, {rPrice}, '{imageName}')";
-                DbHelper.ExecuteNonQuery(query);
+                // --- ДОБАВЛЕНО: Вызов загрузки данных товара ---
                 LoadProductData();
-                LoadImagesToCombo();
             }
             else if (_entityType == "Stock")
             {
@@ -66,19 +65,6 @@ namespace Electrical_Store
             }
         }
 
-        private void LoadImagesToCombo()
-        {
-            cmbProductImage.Items.Clear();
-            // Ищем все .jpg и .png в текущей папке (где лежит .exe)
-            string[] files = System.IO.Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.jpg");
-            string[] filesPng = System.IO.Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.png");
-
-            foreach (string file in files) cmbProductImage.Items.Add(System.IO.Path.GetFileName(file));
-            foreach (string file in filesPng) cmbProductImage.Items.Add(System.IO.Path.GetFileName(file));
-
-            if (cmbProductImage.Items.Count > 0) cmbProductImage.SelectedIndex = 0;
-        }
-
         private void LoadUserData()
         {
             DataTable dt = DbHelper.ExecuteQuery($"SELECT * FROM users WHERE id = {_id}");
@@ -95,15 +81,29 @@ namespace Electrical_Store
             }
         }
 
+        // --- ОБНОВЛЕННЫЙ МЕТОД: Загрузка картинки из BLOB ---
         private void LoadProductData()
         {
             DataTable dt = DbHelper.ExecuteQuery($"SELECT * FROM products WHERE id = {_id}");
             if (dt.Rows.Count > 0)
             {
                 DataRow r = dt.Rows[0];
-                txtProdSKU.Text = r["sku"].ToString(); txtProdName.Text = r["name"].ToString();
-                cmbProdCategory.SelectedValue = r["category_id"]; txtProdBrand.Text = r["brand"].ToString();
-                txtProdPrice.Text = r["purchase_price"].ToString(); txtProdRetail.Text = r["retail_price"].ToString();
+                txtProdSKU.Text = r["sku"].ToString();
+                txtProdName.Text = r["name"].ToString();
+                cmbProdCategory.SelectedValue = r["category_id"];
+                txtProdBrand.Text = r["brand"].ToString();
+                txtProdPrice.Text = r["purchase_price"].ToString();
+                txtProdRetail.Text = r["retail_price"].ToString();
+
+                // Загрузка фото (если в БД не NULL)
+                if (r["image_path"] != DBNull.Value)
+                {
+                    _productImageBytes = (byte[])r["image_path"];
+                    using (var ms = new System.IO.MemoryStream(_productImageBytes))
+                    {
+                        picProductPreview.Image = Image.FromStream(ms);
+                    }
+                }
             }
         }
 
@@ -125,7 +125,6 @@ namespace Electrical_Store
             {
                 DataRow r = dt.Rows[0];
 
-                // Пункт 7 из вашего ТЗ: Запрет на редактирование завершенных заказов
                 if (r["status"].ToString() == "delivered" || r["status"].ToString() == "cancelled")
                 {
                     MessageBox.Show("Этот заказ завершен или отменен. Редактирование заблокировано.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -140,8 +139,7 @@ namespace Electrical_Store
         }
 
         private void btnSave_Click(object sender, EventArgs e)
-        { 
-            // Обязательно добавьте проверку на статус заказа, чтобы не менять завершенные
+        {
             if (_entityType == "Order" && (cmbOrdStatus.Text == "delivered" || cmbOrdStatus.Text == "cancelled"))
             {
                 MessageBox.Show("Завершенный заказ нельзя редактировать!", "Запрещено", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -155,24 +153,22 @@ namespace Electrical_Store
             {
                 if (_entityType == "User")
                 {
-                    // --- ДОБАВИТЬ ПРОВЕРКУ ДАТЫ ---
                     if (dateTimePicker1.Value.Date > DateTime.Now.Date)
                     {
                         MessageBox.Show("Дата приема на работу не может быть в будущем!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
-                    // -------------------------------
 
                     int isActive = checkBox1.Checked ? 1 : 0;
                     string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
+                    string phone = maskedTextBox1.Text;
 
-                    // Обновленный SQL-запрос (добавлены hire_date и is_active)
                     string query = $@"UPDATE users SET 
                                 login='{txtUserLogin.Text}', 
                                 password='{txtUserPass.Text}', 
                                 full_name='{txtUserFIO.Text}', 
                                 email='{txtUserEmail.Text}', 
-                                phone='{maskedTextBox1.Text}', 
+                                phone='{phone}', 
                                 role_id={cmbUserRole.SelectedValue},
                                 hire_date='{hireDate}',
                                 is_active={isActive}
@@ -180,13 +176,58 @@ namespace Electrical_Store
 
                     DbHelper.ExecuteNonQuery(query);
                 }
-                // Логика UPDATE для каждой сущности... (аналогично CreateForm, но с WHERE id = {_id})
-                if (_entityType == "User")
+                else if (_entityType == "Product")
                 {
-                    string query = $"UPDATE users SET login='{txtUserLogin.Text}', password='{txtUserPass.Text}', full_name='{txtUserFIO.Text}', email='{txtUserEmail.Text}', phone='{maskedTextBox1.Text}', role_id={cmbUserRole.SelectedValue} WHERE id={_id}";
+                    decimal.TryParse(txtProdPrice.Text, out decimal pPrice);
+                    decimal.TryParse(txtProdRetail.Text, out decimal rPrice);
+
+                    // --- ОБНОВЛЕННЫЙ ЗАПРОС С ПАРАМЕТРАМИ ДЛЯ ФОТО ---
+                    string query = @"UPDATE products SET 
+                                        sku=@sku, 
+                                        name=@name, 
+                                        category_id=@cat, 
+                                        brand=@brand, 
+                                        purchase_price=@price, 
+                                        retail_price=@retail,
+                                        image_path=@image
+                                     WHERE id=@id";
+
+                    using (var conn = DbHelper.GetConnection())
+                    {
+                        conn.Open();
+                        using (var cmd = new MySqlCommand(query, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@sku", txtProdSKU.Text);
+                            cmd.Parameters.AddWithValue("@name", txtProdName.Text);
+                            cmd.Parameters.AddWithValue("@cat", cmbProdCategory.SelectedValue);
+                            cmd.Parameters.AddWithValue("@brand", txtProdBrand.Text);
+                            cmd.Parameters.AddWithValue("@price", pPrice);
+                            cmd.Parameters.AddWithValue("@retail", rPrice);
+                            cmd.Parameters.AddWithValue("@id", _id);
+
+                            // Сохраняем фото, если оно было выбрано
+                            if (_productImageBytes != null)
+                                cmd.Parameters.AddWithValue("@image", _productImageBytes);
+                            else
+                                cmd.Parameters.AddWithValue("@image", DBNull.Value);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+                else if (_entityType == "Stock")
+                {
+                    int.TryParse(txtStockQty.Text, out int qty);
+                    int.TryParse(txtStockMin.Text, out int min);
+                    string query = $@"UPDATE stock SET product_id={cmbStockProduct.SelectedValue}, quantity={qty}, min_stock_level={min}, location='{txtStockLoc.Text}' WHERE id={_id}";
                     DbHelper.ExecuteNonQuery(query);
                 }
-                // ... и так далее для остальных ...
+                else if (_entityType == "Order")
+                {
+                    decimal.TryParse(txtOrdTotal.Text, out decimal total);
+                    string query = $@"UPDATE orders SET order_number='{txtOrdNumber.Text}', customer_name='{txtOrdCust.Text}', customer_phone='{txtOrdPhone.Text}', status='{cmbOrdStatus.Text}', total_amount={total.ToString(System.Globalization.CultureInfo.InvariantCulture)} WHERE id={_id}";
+                    DbHelper.ExecuteNonQuery(query);
+                }
 
                 MessageBox.Show("Запись успешно обновлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
@@ -196,46 +237,59 @@ namespace Electrical_Store
             {
                 if (ex.Message.Contains("Duplicate entry"))
                 {
-                    MessageBox.Show("Товар с таким артикулом (SKU) уже существует в базе данных!\nПожалуйста, введите уникальный артикул.",
+                    MessageBox.Show("Запись с таким уникальным полем (например, Артикул или Логин) уже существует!\nВведите другие данные.",
                                     "Ошибка дублирования", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else
                 {
-                    MessageBox.Show("Ошибка базы данных:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Ошибка базы данных:\n" + ex.Message, "Ошибка SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-               // MessageBox.Show("Ошибка при обновлении БД!\n" + ex.Message, "Ошибка SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void btnExit_Click(object sender, EventArgs e) { this.DialogResult = DialogResult.Cancel; this.Close(); }
+
         private void txtUserFIO_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // 1. Разрешаем управляющие клавиши (Backspace, Delete, стрелки и т.д.)
             if (char.IsControl(e.KeyChar)) return;
-
-            // 2. Разрешаем пробел и дефис
             if (e.KeyChar == ' ' || e.KeyChar == '-') return;
-
-            // 3. Блокируем всё, что не является русской буквой (кириллицей)
-            // Диапазон 'А' - 'я' (включая Ё и ё)
             if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё'))
-            {
-                e.Handled = true; // Отменяем ввод символа
-            }
+                e.Handled = true;
         }
+
         private void txtUserFIO_TextChanged(object sender, EventArgs e)
         {
-            // Проверка, чтобы не вызвать бесконечный цикл, если текст не менялся
             if (string.IsNullOrEmpty(txtUserFIO.Text)) return;
-
-            int cursorPosition = txtUserFIO.SelectionStart; // Запоминаем позицию курсора
-
-            // Автоматически делаем первую букву каждого слова заглавной
+            int cursorPosition = txtUserFIO.SelectionStart;
             System.Globalization.TextInfo textInfo = new System.Globalization.CultureInfo("ru-RU", false).TextInfo;
             txtUserFIO.Text = textInfo.ToTitleCase(txtUserFIO.Text.ToLower());
-
-            // Возвращаем курсор на место, чтобы он не прыгал в конец
             txtUserFIO.SelectionStart = cursorPosition;
+        }
+
+        private void btnUploadPhoto_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog ofd = new OpenFileDialog();
+            ofd.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
+
+            if (ofd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    System.IO.FileInfo fileInfo = new System.IO.FileInfo(ofd.FileName);
+                    if (fileInfo.Length > 5 * 1024 * 1024)
+                    {
+                        MessageBox.Show("Размер файла превышает 5 МБ! Выберите картинку меньше.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    picProductPreview.Image = Image.FromFile(ofd.FileName);
+                    _productImageBytes = System.IO.File.ReadAllBytes(ofd.FileName);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка загрузки фото: " + ex.Message);
+                }
+            }
         }
     }
 }

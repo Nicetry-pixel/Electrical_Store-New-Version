@@ -1,13 +1,14 @@
-﻿using System;
+﻿using MySql.Data.MySqlClient;
+using System;
 using System.Data;
 using System.Windows.Forms;
-
+using System.Drawing;
 namespace Electrical_Store
 {
     public partial class CreateForm : Form
     {
         private string _entityType;
-
+        private byte[] _productImageBytes = null;
         public CreateForm(string entityType)
         {
             InitializeComponent();
@@ -39,13 +40,6 @@ namespace Electrical_Store
                 decimal.TryParse(txtProdPrice.Text, out decimal pPrice);
                 decimal.TryParse(txtProdRetail.Text, out decimal rPrice);
 
-                // Получаем имя выбранной картинки
-                string imageName = cmbProductImage.SelectedItem != null ? cmbProductImage.SelectedItem.ToString() : "";
-
-                string query = $@"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price, image_path) 
-                      VALUES ('{txtProdSKU.Text}', '{txtProdName.Text}', {cmbProdCategory.SelectedValue}, '{txtProdBrand.Text}', {pPrice}, {rPrice}, '{imageName}')";
-                DbHelper.ExecuteNonQuery(query);
-                LoadImagesToCombo();
             }
             else if (_entityType == "Stock")
             {
@@ -60,19 +54,6 @@ namespace Electrical_Store
                 this.Text = "Добавление заказа";
                 cmbOrdStatus.Items.Clear(); cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" }); cmbOrdStatus.SelectedIndex = 0;
             }
-        }
-
-        private void LoadImagesToCombo()
-        {
-            cmbProductImage.Items.Clear();
-            // Ищем все .jpg и .png в текущей папке (где лежит .exe)
-            string[] files = System.IO.Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.jpg");
-            string[] filesPng = System.IO.Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.png");
-
-            foreach (string file in files) cmbProductImage.Items.Add(System.IO.Path.GetFileName(file));
-            foreach (string file in filesPng) cmbProductImage.Items.Add(System.IO.Path.GetFileName(file));
-
-            if (cmbProductImage.Items.Count > 0) cmbProductImage.SelectedIndex = 0;
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -130,9 +111,30 @@ namespace Electrical_Store
                         MessageBox.Show("Введите корректные числа в цены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
 
-                    string query = $@"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price) 
-                              VALUES ('{txtProdSKU.Text}', '{txtProdName.Text}', {cmbProdCategory.SelectedValue}, '{txtProdBrand.Text}', {pPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {rPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
-                    DbHelper.ExecuteNonQuery(query);
+                    string query = @"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price, image_path) 
+                    VALUES (@sku, @name, @cat, @brand, @price, @retail, @image)";
+
+                    using (var conn = DbHelper.GetConnection())
+                    {
+                        conn.Open();
+                        using (var cmd = new MySqlCommand(query, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@sku", txtProdSKU.Text);
+                            cmd.Parameters.AddWithValue("@name", txtProdName.Text);
+                            cmd.Parameters.AddWithValue("@cat", cmbProdCategory.SelectedValue);
+                            cmd.Parameters.AddWithValue("@brand", txtProdBrand.Text);
+                            cmd.Parameters.AddWithValue("@price", decimal.Parse(txtProdPrice.Text));
+                            cmd.Parameters.AddWithValue("@retail", decimal.Parse(txtProdRetail.Text));
+
+                            // Передаем фото (если null, то будет NULL в БД)
+                            if (_productImageBytes != null)
+                                cmd.Parameters.AddWithValue("@image", _productImageBytes);
+                            else
+                                cmd.Parameters.AddWithValue("@image", DBNull.Value);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
                 }
 
                 // 3. УСПЕХ
@@ -184,6 +186,35 @@ namespace Electrical_Store
 
             // Возвращаем курсор на место, чтобы он не прыгал в конец
             txtUserFIO.SelectionStart = cursorPosition;
+        }
+        private void btnUploadPhoto_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog ofd = new OpenFileDialog();
+            ofd.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
+
+            if (ofd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // 1. Проверка размера файла (не более 5 МБ)
+                    System.IO.FileInfo fileInfo = new System.IO.FileInfo(ofd.FileName);
+                    if (fileInfo.Length > 5 * 1024 * 1024) // 5 МБ = 5 * 1024 * 1024 байт
+                    {
+                        MessageBox.Show("Размер файла превышает 5 МБ! Выберите картинку меньше.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // 2. Загрузка в PictureBox (для предпросмотра)
+                    picProductPreview.Image = Image.FromFile(ofd.FileName);
+
+                    // 3. Сохранение в массив байтов (для БД)
+                    _productImageBytes = System.IO.File.ReadAllBytes(ofd.FileName);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка загрузки фото: " + ex.Message);
+                }
+            }
         }
     }
 }
