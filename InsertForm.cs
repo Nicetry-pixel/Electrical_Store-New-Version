@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Data;
-using System.Windows.Forms;
 using System.Drawing;
-using MySql.Data.MySqlClient; // ОБЯЗАТЕЛЬНО для параметров фото
+using System.Windows.Forms;
+using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
@@ -18,11 +18,10 @@ namespace Electrical_Store
             _entityType = entityType;
             _id = id;
 
-            // Привязка валидации ФИО
+            this.FormClosing += InsertForm_FormClosing;
+
             this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
             this.txtUserFIO.TextChanged += new EventHandler(this.txtUserFIO_TextChanged);
-
-            // Привязка кнопки загрузки фото (если она не привязана в дизайнере)
             try { this.btnUploadPhoto.Click += new EventHandler(this.btnUploadPhoto_Click); } catch { }
 
             panelUser.Visible = false;
@@ -35,7 +34,9 @@ namespace Electrical_Store
                 panelUser.Visible = true;
                 this.Text = "Редактирование пользователя";
                 DataTable dtRoles = DbHelper.ExecuteQuery("SELECT id, name FROM roles");
-                cmbUserRole.DataSource = dtRoles; cmbUserRole.DisplayMember = "name"; cmbUserRole.ValueMember = "id";
+                cmbUserRole.DataSource = dtRoles;
+                cmbUserRole.DisplayMember = "name";
+                cmbUserRole.ValueMember = "id";
                 LoadUserData();
             }
             else if (_entityType == "Product")
@@ -43,9 +44,9 @@ namespace Electrical_Store
                 panelProduct.Visible = true;
                 this.Text = "Редактирование товара";
                 DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
-                cmbProdCategory.DataSource = dtCat; cmbProdCategory.DisplayMember = "name"; cmbProdCategory.ValueMember = "id";
-
-                // --- ДОБАВЛЕНО: Вызов загрузки данных товара ---
+                cmbProdCategory.DataSource = dtCat;
+                cmbProdCategory.DisplayMember = "name";
+                cmbProdCategory.ValueMember = "id";
                 LoadProductData();
             }
             else if (_entityType == "Stock")
@@ -53,27 +54,48 @@ namespace Electrical_Store
                 panelStock.Visible = true;
                 this.Text = "Редактирование склада";
                 DataTable dtProd = DbHelper.ExecuteQuery("SELECT id, name FROM products");
-                cmbStockProduct.DataSource = dtProd; cmbStockProduct.DisplayMember = "name"; cmbStockProduct.ValueMember = "id";
+                cmbStockProduct.DataSource = dtProd;
+                cmbStockProduct.DisplayMember = "name";
+                cmbStockProduct.ValueMember = "id";
                 LoadStockData();
             }
             else if (_entityType == "Order")
             {
                 panelOrder.Visible = true;
                 this.Text = "Редактирование заказа";
-                cmbOrdStatus.Items.Clear(); cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" });
+                cmbOrdStatus.Items.Clear();
+                cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" });
                 LoadOrderData();
             }
         }
 
+        /// <summary>
+        /// Обеспечивает корректный возврат DialogResult.Cancel при закрытии формы через крестик.
+        /// </summary>
+        private void InsertForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                this.DialogResult = DialogResult.Cancel;
+            }
+        }
+
+        /// <summary>
+        /// Загружает данные выбранного пользователя в поля формы.
+        /// </summary>
         private void LoadUserData()
         {
             DataTable dt = DbHelper.ExecuteQuery($"SELECT * FROM users WHERE id = {_id}");
             if (dt.Rows.Count > 0)
             {
                 DataRow r = dt.Rows[0];
-                txtUserFIO.Text = r["full_name"].ToString(); txtUserLogin.Text = r["login"].ToString();
-                txtUserPass.Text = r["password"].ToString(); txtUserEmail.Text = r["email"].ToString();
-                maskedTextBox1.Text = r["phone"].ToString(); cmbUserRole.SelectedValue = r["role_id"];
+                txtUserFIO.Text = r["full_name"].ToString();
+                txtUserLogin.Text = r["login"].ToString();
+                txtUserPass.Text = r["password"].ToString();
+                txtUserEmail.Text = r["email"].ToString();
+                maskedTextBox1.Text = r["phone"].ToString();
+                cmbUserRole.SelectedValue = r["role_id"];
+
                 if (r["hire_date"] != DBNull.Value)
                     dateTimePicker1.Value = Convert.ToDateTime(r["hire_date"]);
 
@@ -81,7 +103,9 @@ namespace Electrical_Store
             }
         }
 
-        // --- ОБНОВЛЕННЫЙ МЕТОД: Загрузка картинки из BLOB ---
+        /// <summary>
+        /// Загружает данные выбранного товара и его фото в поля формы.
+        /// </summary>
         private void LoadProductData()
         {
             DataTable dt = DbHelper.ExecuteQuery($"SELECT * FROM products WHERE id = {_id}");
@@ -95,7 +119,6 @@ namespace Electrical_Store
                 txtProdPrice.Text = r["purchase_price"].ToString();
                 txtProdRetail.Text = r["retail_price"].ToString();
 
-                // Загрузка фото (если в БД не NULL)
                 if (r["image_path"] != DBNull.Value)
                 {
                     _productImageBytes = (byte[])r["image_path"];
@@ -107,17 +130,25 @@ namespace Electrical_Store
             }
         }
 
+        /// <summary>
+        /// Загружает данные выбранной записи склада.
+        /// </summary>
         private void LoadStockData()
         {
             DataTable dt = DbHelper.ExecuteQuery($"SELECT * FROM stock WHERE id = {_id}");
             if (dt.Rows.Count > 0)
             {
                 DataRow r = dt.Rows[0];
-                cmbStockProduct.SelectedValue = r["product_id"]; txtStockQty.Text = r["quantity"].ToString();
-                txtStockMin.Text = r["min_stock_level"].ToString(); txtStockLoc.Text = r["location"].ToString();
+                cmbStockProduct.SelectedValue = r["product_id"];
+                txtStockQty.Text = r["quantity"].ToString();
+                txtStockMin.Text = r["min_stock_level"].ToString();
+                txtStockLoc.Text = r["location"].ToString();
             }
         }
 
+        /// <summary>
+        /// Загружает данные выбранного заказа и блокирует редактирование, если он завершен.
+        /// </summary>
         private void LoadOrderData()
         {
             DataTable dt = DbHelper.ExecuteQuery($"SELECT * FROM orders WHERE id = {_id}");
@@ -132,12 +163,17 @@ namespace Electrical_Store
                     foreach (Control c in panelOrder.Controls) c.Enabled = false;
                 }
 
-                txtOrdNumber.Text = r["order_number"].ToString(); txtOrdCust.Text = r["customer_name"].ToString();
-                txtOrdPhone.Text = r["customer_phone"].ToString(); cmbOrdStatus.Text = r["status"].ToString();
+                txtOrdNumber.Text = r["order_number"].ToString();
+                txtOrdCust.Text = r["customer_name"].ToString();
+                txtOrdPhone.Text = r["customer_phone"].ToString();
+                cmbOrdStatus.Text = r["status"].ToString();
                 txtOrdTotal.Text = r["total_amount"].ToString();
             }
         }
 
+        /// <summary>
+        /// Обрабатывает сохранение изменений (UPDATE) в зависимости от типа сущности.
+        /// </summary>
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (_entityType == "Order" && (cmbOrdStatus.Text == "delivered" || cmbOrdStatus.Text == "cancelled"))
@@ -162,17 +198,18 @@ namespace Electrical_Store
                     int isActive = checkBox1.Checked ? 1 : 0;
                     string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
                     string phone = maskedTextBox1.Text;
+                    string safeFIO = txtUserFIO.Text.Replace("'", "''");
 
                     string query = $@"UPDATE users SET 
-                                login='{txtUserLogin.Text}', 
-                                password='{txtUserPass.Text}', 
-                                full_name='{txtUserFIO.Text}', 
-                                email='{txtUserEmail.Text}', 
-                                phone='{phone}', 
-                                role_id={cmbUserRole.SelectedValue},
-                                hire_date='{hireDate}',
-                                is_active={isActive}
-                              WHERE id={_id}";
+                                        login='{txtUserLogin.Text}', 
+                                        password='{txtUserPass.Text}', 
+                                        full_name='{safeFIO}', 
+                                        email='{txtUserEmail.Text}', 
+                                        phone='{phone}', 
+                                        role_id={cmbUserRole.SelectedValue},
+                                        hire_date='{hireDate}',
+                                        is_active={isActive}
+                                      WHERE id={_id}";
 
                     DbHelper.ExecuteNonQuery(query);
                 }
@@ -181,7 +218,9 @@ namespace Electrical_Store
                     decimal.TryParse(txtProdPrice.Text, out decimal pPrice);
                     decimal.TryParse(txtProdRetail.Text, out decimal rPrice);
 
-                    // --- ОБНОВЛЕННЫЙ ЗАПРОС С ПАРАМЕТРАМИ ДЛЯ ФОТО ---
+                    string safeName = txtProdName.Text.Replace("'", "''");
+                    string safeBrand = txtProdBrand.Text.Replace("'", "''");
+
                     string query = @"UPDATE products SET 
                                         sku=@sku, 
                                         name=@name, 
@@ -198,18 +237,13 @@ namespace Electrical_Store
                         using (var cmd = new MySqlCommand(query, conn))
                         {
                             cmd.Parameters.AddWithValue("@sku", txtProdSKU.Text);
-                            cmd.Parameters.AddWithValue("@name", txtProdName.Text);
+                            cmd.Parameters.AddWithValue("@name", safeName);
                             cmd.Parameters.AddWithValue("@cat", cmbProdCategory.SelectedValue);
-                            cmd.Parameters.AddWithValue("@brand", txtProdBrand.Text);
+                            cmd.Parameters.AddWithValue("@brand", safeBrand);
                             cmd.Parameters.AddWithValue("@price", pPrice);
                             cmd.Parameters.AddWithValue("@retail", rPrice);
                             cmd.Parameters.AddWithValue("@id", _id);
-
-                            // Сохраняем фото, если оно было выбрано
-                            if (_productImageBytes != null)
-                                cmd.Parameters.AddWithValue("@image", _productImageBytes);
-                            else
-                                cmd.Parameters.AddWithValue("@image", DBNull.Value);
+                            cmd.Parameters.AddWithValue("@image", _productImageBytes != null ? (object)_productImageBytes : DBNull.Value);
 
                             cmd.ExecuteNonQuery();
                         }
@@ -219,13 +253,26 @@ namespace Electrical_Store
                 {
                     int.TryParse(txtStockQty.Text, out int qty);
                     int.TryParse(txtStockMin.Text, out int min);
-                    string query = $@"UPDATE stock SET product_id={cmbStockProduct.SelectedValue}, quantity={qty}, min_stock_level={min}, location='{txtStockLoc.Text}' WHERE id={_id}";
+                    string query = $@"UPDATE stock SET 
+                                        product_id={cmbStockProduct.SelectedValue}, 
+                                        quantity={qty}, 
+                                        min_stock_level={min}, 
+                                        location='{txtStockLoc.Text}' 
+                                      WHERE id={_id}";
                     DbHelper.ExecuteNonQuery(query);
                 }
                 else if (_entityType == "Order")
                 {
                     decimal.TryParse(txtOrdTotal.Text, out decimal total);
-                    string query = $@"UPDATE orders SET order_number='{txtOrdNumber.Text}', customer_name='{txtOrdCust.Text}', customer_phone='{txtOrdPhone.Text}', status='{cmbOrdStatus.Text}', total_amount={total.ToString(System.Globalization.CultureInfo.InvariantCulture)} WHERE id={_id}";
+                    string safeCust = txtOrdCust.Text.Replace("'", "''");
+
+                    string query = $@"UPDATE orders SET 
+                                        order_number='{txtOrdNumber.Text}', 
+                                        customer_name='{safeCust}', 
+                                        customer_phone='{txtOrdPhone.Text}', 
+                                        status='{cmbOrdStatus.Text}', 
+                                        total_amount={total.ToString(System.Globalization.CultureInfo.InvariantCulture)} 
+                                      WHERE id={_id}";
                     DbHelper.ExecuteNonQuery(query);
                 }
 
@@ -237,7 +284,7 @@ namespace Electrical_Store
             {
                 if (ex.Message.Contains("Duplicate entry"))
                 {
-                    MessageBox.Show("Запись с таким уникальным полем (например, Артикул или Логин) уже существует!\nВведите другие данные.",
+                    MessageBox.Show("Запись с таким уникальным полем (Артикул, Логин или Номер заказа) уже существует!\nВведите другие данные.",
                                     "Ошибка дублирования", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else
@@ -247,8 +294,18 @@ namespace Electrical_Store
             }
         }
 
-        private void btnExit_Click(object sender, EventArgs e) { this.DialogResult = DialogResult.Cancel; this.Close(); }
+        /// <summary>
+        /// Закрывает форму без сохранения изменений.
+        /// </summary>
+        private void btnExit_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
 
+        /// <summary>
+        /// Блокирует ввод цифр и латиницы в поле ФИО.
+        /// </summary>
         private void txtUserFIO_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (char.IsControl(e.KeyChar)) return;
@@ -257,6 +314,9 @@ namespace Electrical_Store
                 e.Handled = true;
         }
 
+        /// <summary>
+        /// Автоматически делает первую букву каждого слова в поле ФИО заглавной.
+        /// </summary>
         private void txtUserFIO_TextChanged(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtUserFIO.Text)) return;
@@ -266,6 +326,9 @@ namespace Electrical_Store
             txtUserFIO.SelectionStart = cursorPosition;
         }
 
+        /// <summary>
+        /// Открывает диалоговое окно для выбора нового фото товара (до 5 МБ).
+        /// </summary>
         private void btnUploadPhoto_Click(object sender, EventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog();
@@ -287,7 +350,7 @@ namespace Electrical_Store
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Ошибка загрузки фото: " + ex.Message);
+                    MessageBox.Show("Ошибка загрузки фото: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

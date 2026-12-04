@@ -1,61 +1,84 @@
-﻿using MySql.Data.MySqlClient;
-using System;
+﻿using System;
 using System.Data;
-using System.Windows.Forms;
 using System.Drawing;
+using System.Windows.Forms;
+using MySql.Data.MySqlClient;
+
 namespace Electrical_Store
 {
     public partial class CreateForm : Form
     {
         private string _entityType;
         private byte[] _productImageBytes = null;
+
         public CreateForm(string entityType)
         {
             InitializeComponent();
             _entityType = entityType;
 
+            this.FormClosing += CreateForm_FormClosing;
+
             this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
             this.txtUserFIO.TextChanged += new EventHandler(this.txtUserFIO_TextChanged);
 
-            // Скрываем все панели по умолчанию
+            try { this.btnUploadPhoto.Click += new EventHandler(this.btnUploadPhoto_Click); } catch { }
+
             panelUser.Visible = false;
             panelProduct.Visible = false;
             panelStock.Visible = false;
             panelOrder.Visible = false;
 
-            // Показываем нужную панель и загружаем справочники
             if (_entityType == "User")
             {
                 panelUser.Visible = true;
                 this.Text = "Добавление пользователя";
                 DataTable dtRoles = DbHelper.ExecuteQuery("SELECT id, name FROM roles");
-                cmbUserRole.DataSource = dtRoles; cmbUserRole.DisplayMember = "name"; cmbUserRole.ValueMember = "id";
+                cmbUserRole.DataSource = dtRoles;
+                cmbUserRole.DisplayMember = "name";
+                cmbUserRole.ValueMember = "id";
             }
             else if (_entityType == "Product")
             {
                 panelProduct.Visible = true;
                 this.Text = "Добавление товара";
                 DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
-                cmbProdCategory.DataSource = dtCat; cmbProdCategory.DisplayMember = "name"; cmbProdCategory.ValueMember = "id";
-                decimal.TryParse(txtProdPrice.Text, out decimal pPrice);
-                decimal.TryParse(txtProdRetail.Text, out decimal rPrice);
-
+                cmbProdCategory.DataSource = dtCat;
+                cmbProdCategory.DisplayMember = "name";
+                cmbProdCategory.ValueMember = "id";
             }
             else if (_entityType == "Stock")
             {
                 panelStock.Visible = true;
                 this.Text = "Добавление на склад";
                 DataTable dtProd = DbHelper.ExecuteQuery("SELECT id, name FROM products");
-                cmbStockProduct.DataSource = dtProd; cmbStockProduct.DisplayMember = "name"; cmbStockProduct.ValueMember = "id";
+                cmbStockProduct.DataSource = dtProd;
+                cmbStockProduct.DisplayMember = "name";
+                cmbStockProduct.ValueMember = "id";
             }
             else if (_entityType == "Order")
             {
                 panelOrder.Visible = true;
                 this.Text = "Добавление заказа";
-                cmbOrdStatus.Items.Clear(); cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" }); cmbOrdStatus.SelectedIndex = 0;
+                cmbOrdStatus.Items.Clear();
+                cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" });
+                cmbOrdStatus.SelectedIndex = 0;
             }
         }
 
+        /// <summary>
+        /// Обеспечивает корректный возврат DialogResult.Cancel при закрытии формы через крестик.
+        /// </summary>
+        private void CreateForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                this.DialogResult = DialogResult.Cancel;
+            }
+        }
+
+        /// <summary>
+        /// Обрабатывает нажатие кнопки сохранения: проверяет данные и выполняет INSERT запрос в БД.
+        /// </summary>
         private void btnSave_Click(object sender, EventArgs e)
         {
             try
@@ -64,39 +87,35 @@ namespace Electrical_Store
                 {
                     if (dateTimePicker1.Value.Date > DateTime.Now.Date)
                     {
-                        MessageBox.Show("Дата приема на работу не может быть в будущем! Выберите корректную дату.",
-                                        "Ошибка ввода даты", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return; // Прерываем сохранение
+                        MessageBox.Show("Дата приема на работу не может быть в будущем!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
-
-                    // 1. ВАЛИДАЦИЯ
                     if (string.IsNullOrWhiteSpace(txtUserFIO.Text) || string.IsNullOrWhiteSpace(txtUserLogin.Text))
                     {
-                        MessageBox.Show("Поля 'ФИО' и 'Логин' обязательны!", "Ошибка валидации", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Поля 'ФИО' и 'Логин' обязательны!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
                     if (txtUserLogin.Text.Length < 4 || txtUserLogin.Text.Length > 32)
                     {
-                        MessageBox.Show("Логин должен быть от 4 до 32 символов!", "Ошибка валидации", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Логин должен быть от 4 до 32 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
                     if (txtUserPass.Text.Length < 8 || txtUserPass.Text.Length > 64)
                     {
-                        MessageBox.Show("Пароль должен быть от 8 до 64 символов!", "Ошибка валидации", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Пароль должен быть от 8 до 64 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
                     if (maskedTextBox1.Text.Contains("_"))
                     {
-                        MessageBox.Show("Введите номер телефона полностью!", "Ошибка валидации", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Введите номер телефона полностью!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
                     if (cmbUserRole.SelectedValue == null)
                     {
-                        MessageBox.Show("Выберите роль!", "Ошибка валидации", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Выберите роль!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
 
-                    // 2. СБОР ДАННЫХ И СОХРАНЕНИЕ
                     int isActive = checkBox1.Checked ? 1 : 0;
                     string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
+                    string safeFIO = txtUserFIO.Text.Replace("'", "''");
 
                     string query = $@"INSERT INTO users (login, password, full_name, email, phone, role_id, hire_date, is_active) 
-                              VALUES ('{txtUserLogin.Text}', '{txtUserPass.Text}', '{txtUserFIO.Text}', '{txtUserEmail.Text}', '{maskedTextBox1.Text}', {cmbUserRole.SelectedValue}, '{hireDate}', {isActive})";
+                                      VALUES ('{txtUserLogin.Text}', '{txtUserPass.Text}', '{safeFIO}', '{txtUserEmail.Text}', '{maskedTextBox1.Text}', {cmbUserRole.SelectedValue}, '{hireDate}', {isActive})";
                     DbHelper.ExecuteNonQuery(query);
                 }
                 else if (_entityType == "Product")
@@ -105,14 +124,16 @@ namespace Electrical_Store
                     {
                         MessageBox.Show("Артикул и Название обязательны!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
-                    // Проверка на число в цене
                     if (!decimal.TryParse(txtProdPrice.Text, out decimal pPrice) || !decimal.TryParse(txtProdRetail.Text, out decimal rPrice))
                     {
                         MessageBox.Show("Введите корректные числа в цены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
 
+                    string safeName = txtProdName.Text.Replace("'", "''");
+                    string safeBrand = txtProdBrand.Text.Replace("'", "''");
+
                     string query = @"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price, image_path) 
-                    VALUES (@sku, @name, @cat, @brand, @price, @retail, @image)";
+                                     VALUES (@sku, @name, @cat, @brand, @price, @retail, @image)";
 
                     using (var conn = DbHelper.GetConnection())
                     {
@@ -120,24 +141,48 @@ namespace Electrical_Store
                         using (var cmd = new MySqlCommand(query, conn))
                         {
                             cmd.Parameters.AddWithValue("@sku", txtProdSKU.Text);
-                            cmd.Parameters.AddWithValue("@name", txtProdName.Text);
+                            cmd.Parameters.AddWithValue("@name", safeName);
                             cmd.Parameters.AddWithValue("@cat", cmbProdCategory.SelectedValue);
-                            cmd.Parameters.AddWithValue("@brand", txtProdBrand.Text);
-                            cmd.Parameters.AddWithValue("@price", decimal.Parse(txtProdPrice.Text));
-                            cmd.Parameters.AddWithValue("@retail", decimal.Parse(txtProdRetail.Text));
-
-                            // Передаем фото (если null, то будет NULL в БД)
-                            if (_productImageBytes != null)
-                                cmd.Parameters.AddWithValue("@image", _productImageBytes);
-                            else
-                                cmd.Parameters.AddWithValue("@image", DBNull.Value);
-
+                            cmd.Parameters.AddWithValue("@brand", safeBrand);
+                            cmd.Parameters.AddWithValue("@price", pPrice);
+                            cmd.Parameters.AddWithValue("@retail", rPrice);
+                            cmd.Parameters.AddWithValue("@image", _productImageBytes != null ? (object)_productImageBytes : DBNull.Value);
                             cmd.ExecuteNonQuery();
                         }
                     }
                 }
+                else if (_entityType == "Stock")
+                {
+                    if (cmbStockProduct.SelectedValue == null)
+                    {
+                        MessageBox.Show("Выберите товар!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+                    if (!int.TryParse(txtStockQty.Text, out int qty) || !int.TryParse(txtStockMin.Text, out int min))
+                    {
+                        MessageBox.Show("Введите корректные числа для количества!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
 
-                // 3. УСПЕХ
+                    string query = $@"INSERT INTO stock (product_id, quantity, min_stock_level, location) 
+                                      VALUES ({cmbStockProduct.SelectedValue}, {qty}, {min}, '{txtStockLoc.Text}')";
+                    DbHelper.ExecuteNonQuery(query);
+                }
+                else if (_entityType == "Order")
+                {
+                    if (string.IsNullOrWhiteSpace(txtOrdNumber.Text) || string.IsNullOrWhiteSpace(txtOrdCust.Text))
+                    {
+                        MessageBox.Show("Заполните номер заказа и ФИО клиента!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+                    if (!decimal.TryParse(txtOrdTotal.Text, out decimal total))
+                    {
+                        MessageBox.Show("Введите корректную сумму!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+
+                    string safeCust = txtOrdCust.Text.Replace("'", "''");
+                    string query = $@"INSERT INTO orders (order_number, customer_name, customer_phone, status, total_amount, seller_id) 
+                                      VALUES ('{txtOrdNumber.Text}', '{safeCust}', '{maskedTextBox2.Text}', '{cmbOrdStatus.Text}', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 1)";
+                    DbHelper.ExecuteNonQuery(query);
+                }
+
                 MessageBox.Show("Запись успешно добавлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
@@ -146,47 +191,53 @@ namespace Electrical_Store
             {
                 if (ex.Message.Contains("Duplicate entry"))
                 {
-                    MessageBox.Show("Товар с таким артикулом (SKU) уже существует в базе данных!\nПожалуйста, введите уникальный артикул.",
+                    MessageBox.Show("Запись с таким уникальным полем (Артикул, Логин или Номер заказа) уже существует!\nВведите другие данные.",
                                     "Ошибка дублирования", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else
                 {
-                    MessageBox.Show("Ошибка базы данных:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Ошибка базы данных:\n" + ex.Message, "Ошибка SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-               // MessageBox.Show("Ошибка при добавлении в БД!\n" + ex.Message, "Ошибка SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void btnExit_Click(object sender, EventArgs e) { this.DialogResult = DialogResult.Cancel; this.Close(); }
+        /// <summary>
+        /// Закрывает форму без сохранения данных.
+        /// </summary>
+        private void btnExit_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
+
+        /// <summary>
+        /// Блокирует ввод цифр, символов и латиницы в поле ФИО.
+        /// </summary>
         private void txtUserFIO_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // 1. Разрешаем управляющие клавиши (Backspace, Delete, стрелки и т.д.)
             if (char.IsControl(e.KeyChar)) return;
-
-            // 2. Разрешаем пробел и дефис
             if (e.KeyChar == ' ' || e.KeyChar == '-') return;
-
-            // 3. Блокируем всё, что не является русской буквой (кириллицей)
-            // Диапазон 'А' - 'я' (включая Ё и ё)
             if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё'))
             {
-                e.Handled = true; // Отменяем ввод символа
+                e.Handled = true;
             }
         }
+
+        /// <summary>
+        /// Автоматически делает первую букву каждого слова в поле ФИО заглавной.
+        /// </summary>
         private void txtUserFIO_TextChanged(object sender, EventArgs e)
         {
-            // Проверка, чтобы не вызвать бесконечный цикл, если текст не менялся
             if (string.IsNullOrEmpty(txtUserFIO.Text)) return;
-
-            int cursorPosition = txtUserFIO.SelectionStart; // Запоминаем позицию курсора
-
-            // Автоматически делаем первую букву каждого слова заглавной
+            int cursorPosition = txtUserFIO.SelectionStart;
             System.Globalization.TextInfo textInfo = new System.Globalization.CultureInfo("ru-RU", false).TextInfo;
             txtUserFIO.Text = textInfo.ToTitleCase(txtUserFIO.Text.ToLower());
-
-            // Возвращаем курсор на место, чтобы он не прыгал в конец
             txtUserFIO.SelectionStart = cursorPosition;
         }
+
+        /// <summary>
+        /// Открывает диалоговое окно для выбора фото товара (с проверкой размера до 5 МБ) и сохраняет его в массив байтов.
+        /// </summary>
         private void btnUploadPhoto_Click(object sender, EventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog();
@@ -196,23 +247,19 @@ namespace Electrical_Store
             {
                 try
                 {
-                    // 1. Проверка размера файла (не более 5 МБ)
                     System.IO.FileInfo fileInfo = new System.IO.FileInfo(ofd.FileName);
-                    if (fileInfo.Length > 5 * 1024 * 1024) // 5 МБ = 5 * 1024 * 1024 байт
+                    if (fileInfo.Length > 5 * 1024 * 1024)
                     {
                         MessageBox.Show("Размер файла превышает 5 МБ! Выберите картинку меньше.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
 
-                    // 2. Загрузка в PictureBox (для предпросмотра)
                     picProductPreview.Image = Image.FromFile(ofd.FileName);
-
-                    // 3. Сохранение в массив байтов (для БД)
                     _productImageBytes = System.IO.File.ReadAllBytes(ofd.FileName);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Ошибка загрузки фото: " + ex.Message);
+                    MessageBox.Show("Ошибка загрузки фото: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

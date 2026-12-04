@@ -3,6 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
@@ -21,28 +22,69 @@ namespace Electrical_Store
             InitializeComponent();
             _canEdit = canEdit;
 
+            this.FormClosing += ProductForm_FormClosing;
+
             if (!_canEdit)
             {
                 if (button1 != null) button1.Visible = false; // Добавить
                 if (button2 != null) button2.Visible = false; // Изменить
             }
 
-            if (Session.CurrentUserRoleId == 1 && button5 != null)
-                button5.Visible = false; // Корзина недоступна Админу
+            if (Session.CurrentUserRoleId == 1) // Админ
+            {
+                if (button5 != null) button5.Visible = false; // Корзина
+                if (button1 != null) button1.Visible = false;
+                if (button2 != null) button2.Visible = false;
+            }
+            else if (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3) // Продавец/Клиент
+            {
+                if (btnExportCsv != null) btnExportCsv.Visible = false;
+                if (btnImportCsv != null) btnImportCsv.Visible = false;
+            }
 
-            this.btnSearch.Click += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadProducts(); };
-            this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
+            this.txtSearch.TextChanged += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadProducts(); };
+            if (this.cmbSort != null) this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
+
+            if (button4 != null) button4.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadProducts(); } };
+            if (button6 != null) button6.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadProducts(); } };
+
+            try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
+            try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
+            try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
 
             LoadProducts();
         }
 
+        /// <summary>
+        /// Обеспечивает корректный возврат в меню при закрытии формы через крестик.
+        /// </summary>
+        private void ProductForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                NavigateBackToMenu();
+            }
+        }
+
+        /// <summary>
+        /// Выполняет навигацию назад в главное меню в зависимости от роли пользователя.
+        /// </summary>
+        private void NavigateBackToMenu()
+        {
+            if (Session.CurrentUserRoleId == 1 || Session.CurrentUserRoleId == 5) new AdminForm().Show();
+            else if (Session.CurrentUserRoleId == 2) new MechendaizerForm().Show();
+            else new BuyerForm().Show();
+            this.Hide();
+        }
+
+        /// <summary>
+        /// Загружает данные о товарах с учетом поиска, фильтрации и пагинации, а затем отрисовывает карточки.
+        /// </summary>
         private void LoadProducts()
         {
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm)
-                    ? ""
-                    : $"WHERE p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%'";
+                string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%'";
 
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM products p {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
@@ -74,26 +116,27 @@ namespace Electrical_Store
 
                 if (label1 != null) label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
             }
-            catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки товаров: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
+        /// <summary>
+        /// Создает визуальную карточку товара с картинкой, ценами и контекстным меню (ПКМ).
+        /// </summary>
         private void CreateProductCard(int id, string sku, string name, string category, string brand, decimal price, int warranty, byte[] imageBytes)
         {
             Panel card = new Panel { Size = new Size(220, 350), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(10), Cursor = Cursors.Hand, Tag = id };
-
             PictureBox pic = new PictureBox { Size = new Size(200, 150), Location = new Point(10, 10), SizeMode = PictureBoxSizeMode.Zoom };
 
-            // Загрузка фото из BLOB (MEDIUMBLOB)
             if (imageBytes != null && imageBytes.Length > 0)
             {
-                using (var ms = new MemoryStream(imageBytes))
-                {
-                    pic.Image = Image.FromStream(ms);
-                }
+                using (var ms = new MemoryStream(imageBytes)) { pic.Image = Image.FromStream(ms); }
             }
             else
             {
-                pic.BackColor = Color.LightGray; // Заглушка
+                pic.BackColor = Color.LightGray;
             }
             card.Controls.Add(pic);
 
@@ -106,7 +149,28 @@ namespace Electrical_Store
             Label lblInfo = new Label { Text = $"{brand} | Гарантия: {warranty} мес.", Font = new Font("Verdana", 8F), ForeColor = Color.Gray, Location = new Point(10, 250), AutoSize = true };
             card.Controls.Add(lblInfo);
 
-            // Выделение
+            if (_canEdit || Session.CurrentUserRoleId == 1)
+            {
+                ContextMenuStrip menu = new ContextMenuStrip();
+
+                if (_canEdit)
+                {
+                    ToolStripMenuItem itemEdit = new ToolStripMenuItem("Изменить товар");
+                    itemEdit.Click += (s, e) => { if (new InsertForm("Product", id).ShowDialog() == DialogResult.OK) LoadProducts(); };
+                    menu.Items.Add(itemEdit);
+                }
+
+                ToolStripMenuItem itemDelete = new ToolStripMenuItem("Удалить товар");
+                itemDelete.Click += (s, e) => DeleteProduct(id, name);
+                menu.Items.Add(itemDelete);
+
+                card.ContextMenuStrip = menu;
+                pic.ContextMenuStrip = menu;
+                lblPrice.ContextMenuStrip = menu;
+                lblName.ContextMenuStrip = menu;
+                lblInfo.ContextMenuStrip = menu;
+            }
+
             EventHandler cardClick = (s, e) => {
                 if (_selectedCard != null) _selectedCard.BackColor = Color.White;
                 _selectedCard = card; _selectedCard.BackColor = Color.LightBlue;
@@ -114,34 +178,163 @@ namespace Electrical_Store
             };
             card.Click += cardClick; pic.Click += cardClick; lblName.Click += cardClick; lblPrice.Click += cardClick; lblInfo.Click += cardClick;
 
-            // Удаление
-            if (_canEdit || Session.CurrentUserRoleId == 1)
-            {
-                Button btnDelete = new Button { Text = "Удалить", BackColor = Color.Black, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Location = new Point(10, 280), Size = new Size(200, 40) };
-                btnDelete.Click += (s, e) => DeleteProduct(id, name);
-                card.Controls.Add(btnDelete);
-            }
-
-            if (_canEdit)
-            {
-                card.DoubleClick += (s, e) => { if (new InsertForm("Product", id).ShowDialog() == DialogResult.OK) LoadProducts(); };
-            }
-
             flowLayoutPanel1.Controls.Add(card);
         }
 
+        /// <summary>
+        /// Обрабатывает удаление товара с проверкой связей в базе данных (наличие в заказах или на складе).
+        /// </summary>
         private void DeleteProduct(int id, string productName)
         {
-            if (MessageBox.Show($"Удалить товар {productName}?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            if (MessageBox.Show($"Вы уверены, что хотите удалить товар:\n{productName}?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
-                try { DbHelper.ExecuteNonQuery($"DELETE FROM products WHERE id = {id}"); LoadProducts(); }
-                catch (Exception ex) { MessageBox.Show("Невозможно удалить (товар в заказах/на складе).\n" + ex.Message); }
+                try
+                {
+                    DbHelper.ExecuteNonQuery($"DELETE FROM products WHERE id = {id}");
+                    MessageBox.Show("Товар успешно удален.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadProducts();
+                }
+                catch (Exception ex)
+                {
+                    if (ex.Message.Contains("foreign key") || ex.Message.Contains("Cannot delete"))
+                        MessageBox.Show("Невозможно удалить товар, так как он присутствует в заказах или на складе.", "Запрещено", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                    else
+                        MessageBox.Show("Ошибка при удалении: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
-        private void buttonAdd_Click(object sender, EventArgs e) { if (new CreateForm("Product").ShowDialog() == DialogResult.OK) { currentPage = 1; LoadProducts(); } }
-        private void buttonEdit_Click(object sender, EventArgs e) { if (_selectedProductId != -1) { if (new InsertForm("Product", _selectedProductId).ShowDialog() == DialogResult.OK) LoadProducts(); } else MessageBox.Show("Выберите карточку."); }
-        private void buttonExit_Click(object sender, EventArgs e) { if (Session.CurrentUserRoleId == 2) new MechendaizerForm().Show(); else if (Session.CurrentUserRoleId == 1) new AdminForm().Show(); else new BuyerForm().Show(); this.Close(); }
-        private void button5_Click(object sender, EventArgs e) { new BukketForm().ShowDialog(); }
+        private void buttonAdd_Click(object sender, EventArgs e)
+        {
+            if (new CreateForm("Product").ShowDialog() == DialogResult.OK) { currentPage = 1; LoadProducts(); }
+        }
+
+        private void buttonEdit_Click(object sender, EventArgs e)
+        {
+            if (_selectedProductId != -1)
+            {
+                if (new InsertForm("Product", _selectedProductId).ShowDialog() == DialogResult.OK) LoadProducts();
+            }
+            else MessageBox.Show("Пожалуйста, выберите карточку товара (кликните по ней).", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void buttonExit_Click(object sender, EventArgs e)
+        {
+            NavigateBackToMenu();
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            new BukketForm().ShowDialog();
+        }
+
+        /// <summary>
+        /// Экспортирует данные о товарах в файл CSV и сообщает путь к нему.
+        /// </summary>
+        private void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog { Filter = "CSV|*.csv", FileName = $"Products_{DateTime.Now:yyyyMMdd}.csv" };
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    string query = "SELECT sku AS 'Артикул', name AS 'Название', brand AS 'Бренд', retail_price AS 'Цена' FROM products";
+                    DataTable dt = DbHelper.ExecuteQuery(query);
+
+                    using (StreamWriter sw = new StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        for (int i = 0; i < dt.Columns.Count; i++)
+                            sw.Write(dt.Columns[i].ColumnName + (i == dt.Columns.Count - 1 ? "" : ";"));
+                        sw.WriteLine();
+
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            for (int i = 0; i < dt.Columns.Count; i++)
+                                sw.Write(row[i].ToString() + (i == dt.Columns.Count - 1 ? "" : ";"));
+                            sw.WriteLine();
+                        }
+                    }
+                    MessageBox.Show($"Файл успешно сохранен:\n{sfd.FileName}", "Экспорт завершен", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка при экспорте: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Импортирует данные о товарах из файла CSV.
+        /// </summary>
+        private void btnImportCsv_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog ofd = new OpenFileDialog { Filter = "CSV|*.csv" };
+            if (ofd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    string[] lines = File.ReadAllLines(ofd.FileName);
+                    int success = 0;
+
+                    for (int i = 1; i < lines.Length; i++)
+                    {
+                        string[] p = lines[i].Split(';');
+                        if (p.Length >= 4)
+                        {
+                            string query = $@"INSERT INTO products (sku, name, brand, retail_price, category_id, purchase_price) 
+                                              VALUES ('{p[0]}', '{p[1]}', '{p[2]}', {p[3].Replace(',', '.')}, 1, 0)";
+                            DbHelper.ExecuteNonQuery(query);
+                            success++;
+                        }
+                    }
+                    MessageBox.Show($"Успешно импортировано {success} товаров.", "Импорт завершен", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadProducts();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка импорта: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Формирует отчет в Excel, сохраняет его и сообщает путь без запуска программы.
+        /// </summary>
+        private void btnReportExcel_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog { Filter = "Excel|*.xlsx", FileName = $"Report_Products_{DateTime.Now:yyyyMMdd}.xlsx" };
+            if (sfd.ShowDialog() != DialogResult.OK) return;
+
+            try
+            {
+                DataTable dt = DbHelper.ExecuteQuery("SELECT sku, name, brand, retail_price FROM products");
+                if (dt.Rows.Count == 0) { MessageBox.Show("Нет данных для отчета."); return; }
+
+                dynamic excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application"));
+                excelApp.Visible = false;
+                dynamic workbook = excelApp.Workbooks.Add();
+                dynamic worksheet = workbook.Sheets[1];
+
+                for (int i = 0; i < dt.Columns.Count; i++) worksheet.Cells[1, i + 1] = dt.Columns[i].ColumnName;
+                int r = 2;
+                foreach (DataRow row in dt.Rows) { for (int i = 0; i < dt.Columns.Count; i++) worksheet.Cells[r, i + 1] = row[i].ToString(); r++; }
+
+                worksheet.Columns.AutoFit();
+                workbook.SaveAs(sfd.FileName);
+                workbook.Close(false);
+                excelApp.Quit();
+
+                MessageBox.Show($"Отчет успешно сохранен:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при формировании отчета: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
     }
 }

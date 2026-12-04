@@ -1,11 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Electrical_Store
@@ -15,33 +8,56 @@ namespace Electrical_Store
         public MechendaizerForm()
         {
             InitializeComponent();
+
+            this.FormClosing += MechendaizerForm_FormClosing;
         }
 
+        /// <summary>
+        /// Обеспечивает корректное завершение приложения при закрытии главного меню через крестик.
+        /// </summary>
+        private void MechendaizerForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                SessionManager.StopTracking();
+                Application.Exit();
+            }
+        }
+
+        /// <summary>
+        /// Открывает форму просмотра заказов.
+        /// </summary>
         private void button4_Click(object sender, EventArgs e)
         {
-            OrderMechendaizerForm orders = new OrderMechendaizerForm();
-            orders.Show();
+            new OrderForm().Show();
             this.Hide();
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            LoginForm form = new LoginForm();
-            form.Show();
-            this.Close();
-        }
-
+        /// <summary>
+        /// Открывает форму управления товарами (с правами на добавление и редактирование).
+        /// </summary>
         private void button3_Click(object sender, EventArgs e)
         {
-            ProductForm products = new ProductForm(true);
-            products.Show();
+            new ProductForm(true).Show();
             this.Hide();
         }
 
+        /// <summary>
+        /// Открывает форму учета склада.
+        /// </summary>
         private void button2_Click(object sender, EventArgs e)
         {
-            StockForm stock = new StockForm();
-            stock.Show();
+            new StockForm().Show();
+            this.Hide();
+        }
+
+        /// <summary>
+        /// Выполняет выход из учетной записи и возвращает на форму авторизации.
+        /// </summary>
+        private void button1_Click(object sender, EventArgs e)
+        {
+            SessionManager.StopTracking();
+            new LoginForm().Show();
             this.Hide();
         }
     }

@@ -38,8 +38,7 @@ namespace Electrical_Store
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.btnRestore = new System.Windows.Forms.Button();
-            this.btnBackup = new System.Windows.Forms.Button();
+            this.btnTools = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -115,7 +114,7 @@ namespace Electrical_Store
             this.label1.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.label1.Location = new System.Drawing.Point(13, 13);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(440, 32);
+            this.label1.Size = new System.Drawing.Size(441, 32);
             this.label1.TabIndex = 7;
             this.label1.Text = "Ваша роль: Администратор";
             // 
@@ -126,7 +125,7 @@ namespace Electrical_Store
             this.label2.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.label2.Location = new System.Drawing.Point(13, 58);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(553, 32);
+            this.label2.Size = new System.Drawing.Size(554, 32);
             this.label2.TabIndex = 8;
             this.label2.Text = "ФИО: Гришин Кирилл Максимович";
             // 
@@ -140,31 +139,18 @@ namespace Electrical_Store
             this.pictureBox1.TabIndex = 9;
             this.pictureBox1.TabStop = false;
             // 
-            // btnRestore
+            // btnTools
             // 
-            this.btnRestore.BackColor = System.Drawing.Color.Black;
-            this.btnRestore.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnRestore.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnRestore.Location = new System.Drawing.Point(926, 455);
-            this.btnRestore.Name = "btnRestore";
-            this.btnRestore.Size = new System.Drawing.Size(383, 47);
-            this.btnRestore.TabIndex = 10;
-            this.btnRestore.Text = "Восстановить из копии";
-            this.btnRestore.UseVisualStyleBackColor = false;
-            this.btnRestore.Click += new System.EventHandler(this.btnRestore_Click);
-            // 
-            // btnBackup
-            // 
-            this.btnBackup.BackColor = System.Drawing.Color.Black;
-            this.btnBackup.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnBackup.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnBackup.Location = new System.Drawing.Point(268, 455);
-            this.btnBackup.Name = "btnBackup";
-            this.btnBackup.Size = new System.Drawing.Size(344, 47);
-            this.btnBackup.TabIndex = 11;
-            this.btnBackup.Text = "Резервная копия БД";
-            this.btnBackup.UseVisualStyleBackColor = false;
-            this.btnBackup.Click += new System.EventHandler(this.btnBackup_Click);
+            this.btnTools.BackColor = System.Drawing.Color.Black;
+            this.btnTools.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnTools.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnTools.Location = new System.Drawing.Point(268, 455);
+            this.btnTools.Name = "btnTools";
+            this.btnTools.Size = new System.Drawing.Size(383, 47);
+            this.btnTools.TabIndex = 10;
+            this.btnTools.Text = "Спец.возможности";
+            this.btnTools.UseVisualStyleBackColor = false;
+            this.btnTools.Click += new System.EventHandler(this.btnTools_Click);
             // 
             // AdminForm
             // 
@@ -173,8 +159,7 @@ namespace Electrical_Store
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.ClientSize = new System.Drawing.Size(1321, 511);
-            this.Controls.Add(this.btnBackup);
-            this.Controls.Add(this.btnRestore);
+            this.Controls.Add(this.btnTools);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
@@ -204,7 +189,6 @@ namespace Electrical_Store
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Button btnRestore;
-        private System.Windows.Forms.Button btnBackup;
+        private System.Windows.Forms.Button btnTools;
     }
 }

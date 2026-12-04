@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
     public partial class BukketForm : Form
     {
-        // Класс для хранения позиции корзины
         public class CartItem
         {
             public int ProductId { get; set; }
@@ -22,19 +22,45 @@ namespace Electrical_Store
         public BukketForm()
         {
             InitializeComponent();
+            this.FormClosing += BukketForm_FormClosing;
+
             LoadProductsToCombo();
             UpdateGrid();
         }
 
-        private void LoadProductsToCombo()
+        /// <summary>
+        /// Обеспечивает корректный возврат DialogResult.Cancel при закрытии формы через крестик.
+        /// </summary>
+        private void BukketForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            string query = "SELECT id, name, retail_price FROM products";
-            DataTable dt = DbHelper.ExecuteQuery(query);
-            cmbProducts.DataSource = dt;
-            cmbProducts.DisplayMember = "name";
-            cmbProducts.ValueMember = "id";
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                this.DialogResult = DialogResult.Cancel;
+            }
         }
 
+        /// <summary>
+        /// Загружает список доступных товаров из базы данных в выпадающий список.
+        /// </summary>
+        private void LoadProductsToCombo()
+        {
+            try
+            {
+                string query = "SELECT id, name, retail_price FROM products";
+                DataTable dt = DbHelper.ExecuteQuery(query);
+                cmbProducts.DataSource = dt;
+                cmbProducts.DisplayMember = "name";
+                cmbProducts.ValueMember = "id";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки товаров: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Добавляет выбранный товар и его количество в корзину.
+        /// </summary>
         private void buttonAddToCart_Click(object sender, EventArgs e)
         {
             if (cmbProducts.SelectedItem == null) return;
@@ -58,6 +84,9 @@ namespace Electrical_Store
             UpdateGrid();
         }
 
+        /// <summary>
+        /// Обновляет визуальное отображение корзины и пересчитывает итоговую сумму.
+        /// </summary>
         private void UpdateGrid()
         {
             dgvCart.DataSource = null;
@@ -68,6 +97,9 @@ namespace Electrical_Store
             label1.Text = $"Итого: {total:F2} руб.";
         }
 
+        /// <summary>
+        /// Удаляет выбранную позицию из корзины.
+        /// </summary>
         private void buttonRemove_Click(object sender, EventArgs e)
         {
             if (dgvCart.SelectedRows.Count > 0)
@@ -78,13 +110,20 @@ namespace Electrical_Store
             }
         }
 
+        /// <summary>
+        /// Оформляет заказ: рассчитывает скидку, сохраняет заказ и его позиции в БД, формирует чек.
+        /// </summary>
         private void buttonCheckout_Click(object sender, EventArgs e)
         {
-            if (cart.Count == 0) { MessageBox.Show("Корзина пуста!"); return; }
-
-            if (txtClientName.SelectedText == null)
+            if (cart.Count == 0)
             {
-                MessageBox.Show("Плжалуйста, выберите клиента из списка!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Корзина пуста!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtClientName.Text))
+            {
+                MessageBox.Show("Пожалуйста, введите ФИО клиента!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -92,14 +131,11 @@ namespace Electrical_Store
 
             try
             {
-                // 1. Генерируем уникальный номер заказа
                 string orderNumber = "ORD-" + DateTime.Now.ToString("yyyyMMddHHmmss");
                 decimal total = 0;
                 foreach (var item in cart) total += item.Total;
 
-                // 2. Создаем сам заказ (привязываем к текущему пользователю, если нужно, или ставим заглушку)
-                // Предположим, что Session.CurrentUserId хранит ID того, кто оформляет (если вы это добавили)
-                int sellerId = Session.CurrentUserRoleId == 4 ? 2 : 1; // Пример: если продавец, то ID 2, иначе 1
+                int sellerId = (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3) ? 2 : 1;
 
                 decimal discountPercent = 0;
                 if (total >= 10000) discountPercent = 20;
@@ -107,66 +143,70 @@ namespace Electrical_Store
                 else if (total >= 2000) discountPercent = 5;
 
                 decimal discountAmount = total * (discountPercent / 100);
-                decimal finalAmount = total - discountAmount;
+                string clientName = txtClientName.Text.Trim().Replace("'", "''");
 
-                string clientName = txtClientName.Text;
-
-                string queryOrder = $@"INSERT INTO orders (order_number, customer_name, seller_id, status, total_amount, discount_amount) 
-                       VALUES ('{orderNumber}', '{clientName}', {sellerId}, 'new', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {discountAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
-
-                DbHelper.ExecuteNonQuery(queryOrder);
-
-                // 3. Получаем ID только что созданного заказа
-                DataTable dtId = DbHelper.ExecuteQuery("SELECT LAST_INSERT_ID()");
-                int newOrderId = Convert.ToInt32(dtId.Rows[0][0]);
-
-                // 4. Сохраняем позиции заказа
-                foreach (var item in cart)
+                using (var conn = DbHelper.GetConnection())
                 {
-                    string queryItem = $@"INSERT INTO order_items (order_id, product_id, quantity, unit_price, total_price) 
-                                  VALUES ({newOrderId}, {item.ProductId}, {item.Quantity}, 
-                                          {item.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
-                                          {item.Total.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
-                    DbHelper.ExecuteNonQuery(queryItem);
+                    conn.Open();
+
+                    string queryOrder = @"INSERT INTO orders (order_number, customer_name, seller_id, status, total_amount, discount_amount) 
+                                          VALUES (@num, @client, @seller, 'new', @total, @discount)";
+                    using (var cmd = new MySqlCommand(queryOrder, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@num", orderNumber);
+                        cmd.Parameters.AddWithValue("@client", clientName);
+                        cmd.Parameters.AddWithValue("@seller", sellerId);
+                        cmd.Parameters.AddWithValue("@total", total);
+                        cmd.Parameters.AddWithValue("@discount", discountAmount);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    long newOrderId = 0;
+                    using (var cmdId = new MySqlCommand("SELECT LAST_INSERT_ID()", conn))
+                    {
+                        newOrderId = Convert.ToInt64(cmdId.ExecuteScalar());
+                    }
+
+                    string queryItem = @"INSERT INTO order_items (order_id, product_id, quantity, unit_price, total_price) 
+                                         VALUES (@order, @prod, @qty, @price, @total)";
+                    foreach (var item in cart)
+                    {
+                        using (var cmdItem = new MySqlCommand(queryItem, conn))
+                        {
+                            cmdItem.Parameters.AddWithValue("@order", newOrderId);
+                            cmdItem.Parameters.AddWithValue("@prod", item.ProductId);
+                            cmdItem.Parameters.AddWithValue("@qty", item.Quantity);
+                            cmdItem.Parameters.AddWithValue("@price", item.Price);
+                            cmdItem.Parameters.AddWithValue("@total", item.Total);
+                            cmdItem.ExecuteNonQuery();
+                        }
+                    }
                 }
 
-                MessageBox.Show($"Заказ №{orderNumber} успешно оформлен!");
+                MessageBox.Show($"Заказ №{orderNumber} успешно оформлен!\nСкидка составила: {discountPercent}%", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                CheakForm check = new CheakForm(clientName, orderNumber, cart, total);
+                CheakForm check = new CheakForm(clientName, orderNumber, cart, total - discountAmount);
                 check.ShowDialog();
 
                 txtClientName.Clear();
                 this.DialogResult = DialogResult.OK;
-                // Очищаем корзину
                 cart.Clear();
                 UpdateGrid();
-                this.Hide();
+                this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка при оформлении заказа: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ошибка при оформлении заказа: " + ex.Message, "Ошибка БД", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
+        /// <summary>
+        /// Возвращает пользователя на предыдущую форму (Товары или Меню) и закрывает корзину.
+        /// </summary>
         private void button1_Click(object sender, EventArgs e)
         {
-            if (Session.CurrentUserRoleId == 1)
-            {
-                AdminForm admin = new AdminForm();
-                admin.Show();
-            }
-            else if (Session.CurrentUserRoleId == 4)
-            {
-                BuyerForm buyer = new BuyerForm();
-                buyer.Show();
-            }
-
+            this.DialogResult = DialogResult.Cancel;
             this.Close();
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }

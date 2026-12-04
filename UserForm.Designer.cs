@@ -46,6 +46,7 @@ namespace Electrical_Store
             this.btnPrev = new System.Windows.Forms.Button();
             this.btnResetFilter = new System.Windows.Forms.Button();
             this.btnExportCsv = new System.Windows.Forms.Button();
+            this.btnImportCsv = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -76,7 +77,7 @@ namespace Electrical_Store
             this.button1.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.button1.Location = new System.Drawing.Point(12, 697);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(260, 43);
+            this.button1.Size = new System.Drawing.Size(174, 43);
             this.button1.TabIndex = 5;
             this.button1.Text = "Добавить";
             this.button1.UseVisualStyleBackColor = false;
@@ -89,9 +90,9 @@ namespace Electrical_Store
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button2.Font = new System.Drawing.Font("Verdana", 20.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button2.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button2.Location = new System.Drawing.Point(278, 697);
+            this.button2.Location = new System.Drawing.Point(192, 696);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(260, 43);
+            this.button2.Size = new System.Drawing.Size(173, 43);
             this.button2.TabIndex = 6;
             this.button2.Text = "Изменить";
             this.button2.UseVisualStyleBackColor = false;
@@ -138,7 +139,6 @@ namespace Electrical_Store
             this.btnSearch.TabIndex = 11;
             this.btnSearch.Text = "Найти";
             this.btnSearch.UseVisualStyleBackColor = false;
-            this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
             // 
             // txtSearch
             // 
@@ -196,7 +196,6 @@ namespace Electrical_Store
             this.cmbPageSize.Name = "cmbPageSize";
             this.cmbPageSize.Size = new System.Drawing.Size(175, 26);
             this.cmbPageSize.TabIndex = 23;
-            this.cmbPageSize.SelectedIndexChanged += new System.EventHandler(this.cmbPageSize_SelectedIndexChanged);
             // 
             // btnNext
             // 
@@ -211,7 +210,6 @@ namespace Electrical_Store
             this.btnNext.TabIndex = 24;
             this.btnNext.Text = ">";
             this.btnNext.UseVisualStyleBackColor = false;
-            this.btnNext.Click += new System.EventHandler(this.btnNext_Click);
             // 
             // btnPrev
             // 
@@ -226,7 +224,6 @@ namespace Electrical_Store
             this.btnPrev.TabIndex = 25;
             this.btnPrev.Text = "<";
             this.btnPrev.UseVisualStyleBackColor = false;
-            this.btnPrev.Click += new System.EventHandler(this.btnPrev_Click);
             // 
             // btnResetFilter
             // 
@@ -252,9 +249,23 @@ namespace Electrical_Store
             this.btnExportCsv.Name = "btnExportCsv";
             this.btnExportCsv.Size = new System.Drawing.Size(173, 44);
             this.btnExportCsv.TabIndex = 27;
-            this.btnExportCsv.Text = "Импорт CSV";
+            this.btnExportCsv.Text = "Экспорт CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
             this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
+            // 
+            // btnImportCsv
+            // 
+            this.btnImportCsv.BackColor = System.Drawing.Color.Black;
+            this.btnImportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnImportCsv.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnImportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnImportCsv.Location = new System.Drawing.Point(380, 695);
+            this.btnImportCsv.Name = "btnImportCsv";
+            this.btnImportCsv.Size = new System.Drawing.Size(173, 44);
+            this.btnImportCsv.TabIndex = 28;
+            this.btnImportCsv.Text = "Импорт CSV";
+            this.btnImportCsv.UseVisualStyleBackColor = false;
+            this.btnImportCsv.Click += new System.EventHandler(this.btnImportCsv_Click);
             // 
             // UserForm
             // 
@@ -262,6 +273,7 @@ namespace Electrical_Store
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(894, 749);
+            this.Controls.Add(this.btnImportCsv);
             this.Controls.Add(this.btnExportCsv);
             this.Controls.Add(this.btnResetFilter);
             this.Controls.Add(this.btnPrev);
@@ -304,5 +316,6 @@ namespace Electrical_Store
         private System.Windows.Forms.Button btnPrev;
         private System.Windows.Forms.Button btnResetFilter;
         private System.Windows.Forms.Button btnExportCsv;
+        private System.Windows.Forms.Button btnImportCsv;
     }
 }

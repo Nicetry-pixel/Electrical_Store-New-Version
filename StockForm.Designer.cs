@@ -44,6 +44,7 @@ namespace Electrical_Store
             this.cmbSort = new System.Windows.Forms.ComboBox();
             this.btnExportCsv = new System.Windows.Forms.Button();
             this.btnReportExcel = new System.Windows.Forms.Button();
+            this.btnImportCsv = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -68,7 +69,6 @@ namespace Electrical_Store
             this.dataGridView1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dataGridView1.Size = new System.Drawing.Size(775, 441);
             this.dataGridView1.TabIndex = 0;
-            this.dataGridView1.CellContentDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentDoubleClick);
             // 
             // buttonExit
             // 
@@ -187,11 +187,11 @@ namespace Electrical_Store
             this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.btnExportCsv.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnExportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnExportCsv.Location = new System.Drawing.Point(17, 587);
+            this.btnExportCsv.Location = new System.Drawing.Point(225, 583);
             this.btnExportCsv.Name = "btnExportCsv";
             this.btnExportCsv.Size = new System.Drawing.Size(173, 44);
             this.btnExportCsv.TabIndex = 27;
-            this.btnExportCsv.Text = "Импорт CSV";
+            this.btnExportCsv.Text = "Export CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
             this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
             // 
@@ -201,7 +201,7 @@ namespace Electrical_Store
             this.btnReportExcel.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.btnReportExcel.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnReportExcel.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnReportExcel.Location = new System.Drawing.Point(249, 589);
+            this.btnReportExcel.Location = new System.Drawing.Point(427, 585);
             this.btnReportExcel.Name = "btnReportExcel";
             this.btnReportExcel.Size = new System.Drawing.Size(170, 40);
             this.btnReportExcel.TabIndex = 28;
@@ -209,12 +209,27 @@ namespace Electrical_Store
             this.btnReportExcel.UseVisualStyleBackColor = false;
             this.btnReportExcel.Click += new System.EventHandler(this.btnReportExcel_Click);
             // 
+            // btnImportCsv
+            // 
+            this.btnImportCsv.BackColor = System.Drawing.Color.Black;
+            this.btnImportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnImportCsv.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnImportCsv.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnImportCsv.Location = new System.Drawing.Point(17, 583);
+            this.btnImportCsv.Name = "btnImportCsv";
+            this.btnImportCsv.Size = new System.Drawing.Size(173, 44);
+            this.btnImportCsv.TabIndex = 29;
+            this.btnImportCsv.Text = "Import CSV";
+            this.btnImportCsv.UseVisualStyleBackColor = false;
+            this.btnImportCsv.Click += new System.EventHandler(this.btnImportCsv_Click);
+            // 
             // StockForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.ClientSize = new System.Drawing.Size(800, 637);
+            this.Controls.Add(this.btnImportCsv);
             this.Controls.Add(this.btnReportExcel);
             this.Controls.Add(this.btnExportCsv);
             this.Controls.Add(this.cmbSort);
@@ -251,5 +266,6 @@ namespace Electrical_Store
         private ComboBox cmbSort;
         private Button btnExportCsv;
         private Button btnReportExcel;
+        private Button btnImportCsv;
     }
 }

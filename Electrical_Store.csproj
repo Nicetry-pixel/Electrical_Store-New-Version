@@ -78,6 +78,12 @@
     <Compile Include="AdminForm.Designer.cs">
       <DependentUpon>AdminForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="AdminToolsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdminToolsForm.Designer.cs">
+      <DependentUpon>AdminToolsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="BukketForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -163,6 +169,9 @@
     <Compile Include="Utils.cs" />
     <EmbeddedResource Include="AdminForm.resx">
       <DependentUpon>AdminForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AdminToolsForm.resx">
+      <DependentUpon>AdminToolsForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="BukketForm.resx">
       <DependentUpon>BukketForm.cs</DependentUpon>
