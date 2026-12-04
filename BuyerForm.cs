@@ -48,7 +48,7 @@ namespace Electrical_Store
         private void button5_Click(object sender, EventArgs e)
         {
             new StockForm().Show();
-            this.Hide();
+            this.Close();
         }
 
         /// <summary>

@@ -1,32 +1,14 @@
-﻿
-namespace Electrical_Store
+﻿namespace Electrical_Store
 {
     partial class AdminToolsForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
+            if (disposing && (components != null)) components.Dispose();
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
-
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.labelTitle = new System.Windows.Forms.Label();
@@ -38,36 +20,39 @@ namespace Electrical_Store
             // 
             // labelTitle
             // 
+            this.labelTitle.Anchor = System.Windows.Forms.AnchorStyles.Top;
             this.labelTitle.AutoSize = true;
-            this.labelTitle.Font = new System.Drawing.Font("Verdana", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.labelTitle.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.labelTitle.Location = new System.Drawing.Point(55, 20);
+            this.labelTitle.Font = new System.Drawing.Font("Verdana", 16F, System.Drawing.FontStyle.Bold);
+            this.labelTitle.Location = new System.Drawing.Point(20, 9);
+            this.labelTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.labelTitle.Name = "labelTitle";
             this.labelTitle.Size = new System.Drawing.Size(269, 26);
-            this.labelTitle.TabIndex = 0;
+            this.labelTitle.TabIndex = 4;
             this.labelTitle.Text = "Системные утилиты";
-            this.labelTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // labelInfo
             // 
-            this.labelInfo.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.labelInfo.ForeColor = System.Drawing.Color.LightCoral;
-            this.labelInfo.Location = new System.Drawing.Point(30, 60);
+            this.labelInfo.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.labelInfo.Font = new System.Drawing.Font("Verdana", 9F);
+            this.labelInfo.ForeColor = System.Drawing.Color.Red;
+            this.labelInfo.Location = new System.Drawing.Point(15, 49);
+            this.labelInfo.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.labelInfo.Name = "labelInfo";
-            this.labelInfo.Size = new System.Drawing.Size(340, 30);
-            this.labelInfo.TabIndex = 1;
+            this.labelInfo.Size = new System.Drawing.Size(270, 24);
+            this.labelInfo.TabIndex = 3;
             this.labelInfo.Text = "Внимание! Восстановление БД перезапишет текущие данные!";
             this.labelInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // btnBackup
             // 
+            this.btnBackup.Anchor = System.Windows.Forms.AnchorStyles.Top;
             this.btnBackup.BackColor = System.Drawing.Color.Black;
-            this.btnBackup.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBackup.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.btnBackup.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnBackup.Location = new System.Drawing.Point(50, 110);
+            this.btnBackup.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
+            this.btnBackup.ForeColor = System.Drawing.Color.White;
+            this.btnBackup.Location = new System.Drawing.Point(25, 75);
+            this.btnBackup.Margin = new System.Windows.Forms.Padding(2);
             this.btnBackup.Name = "btnBackup";
-            this.btnBackup.Size = new System.Drawing.Size(300, 45);
+            this.btnBackup.Size = new System.Drawing.Size(250, 45);
             this.btnBackup.TabIndex = 2;
             this.btnBackup.Text = "Создать резервную копию";
             this.btnBackup.UseVisualStyleBackColor = false;
@@ -75,28 +60,30 @@ namespace Electrical_Store
             // 
             // btnRestore
             // 
+            this.btnRestore.Anchor = System.Windows.Forms.AnchorStyles.Top;
             this.btnRestore.BackColor = System.Drawing.Color.Black;
-            this.btnRestore.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestore.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.btnRestore.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnRestore.Location = new System.Drawing.Point(50, 175);
+            this.btnRestore.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
+            this.btnRestore.ForeColor = System.Drawing.Color.White;
+            this.btnRestore.Location = new System.Drawing.Point(25, 124);
+            this.btnRestore.Margin = new System.Windows.Forms.Padding(2);
             this.btnRestore.Name = "btnRestore";
-            this.btnRestore.Size = new System.Drawing.Size(300, 45);
-            this.btnRestore.TabIndex = 3;
+            this.btnRestore.Size = new System.Drawing.Size(250, 45);
+            this.btnRestore.TabIndex = 1;
             this.btnRestore.Text = "Восстановить из копии";
             this.btnRestore.UseVisualStyleBackColor = false;
             this.btnRestore.Click += new System.EventHandler(this.btnRestore_Click);
             // 
             // btnExit
             // 
+            this.btnExit.Anchor = System.Windows.Forms.AnchorStyles.Top;
             this.btnExit.BackColor = System.Drawing.Color.Black;
-            this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExit.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.btnExit.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.btnExit.Location = new System.Drawing.Point(50, 240);
+            this.btnExit.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
+            this.btnExit.ForeColor = System.Drawing.Color.White;
+            this.btnExit.Location = new System.Drawing.Point(25, 187);
+            this.btnExit.Margin = new System.Windows.Forms.Padding(2);
             this.btnExit.Name = "btnExit";
-            this.btnExit.Size = new System.Drawing.Size(300, 45);
-            this.btnExit.TabIndex = 4;
+            this.btnExit.Size = new System.Drawing.Size(250, 46);
+            this.btnExit.TabIndex = 0;
             this.btnExit.Text = "Выйти в меню";
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
@@ -105,14 +92,16 @@ namespace Electrical_Store
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.ClientSize = new System.Drawing.Size(400, 320);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
+            this.ClientSize = new System.Drawing.Size(300, 244);
             this.Controls.Add(this.btnExit);
             this.Controls.Add(this.btnRestore);
             this.Controls.Add(this.btnBackup);
             this.Controls.Add(this.labelInfo);
             this.Controls.Add(this.labelTitle);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            this.Margin = new System.Windows.Forms.Padding(2);
+            this.MaximizeBox = false;
             this.Name = "AdminToolsForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Системные утилиты";
@@ -121,12 +110,7 @@ namespace Electrical_Store
 
         }
 
-        #endregion
-
-        private System.Windows.Forms.Label labelTitle;
-        private System.Windows.Forms.Label labelInfo;
-        private System.Windows.Forms.Button btnBackup;
-        private System.Windows.Forms.Button btnRestore;
-        private System.Windows.Forms.Button btnExit;
+        private System.Windows.Forms.Label labelTitle, labelInfo;
+        private System.Windows.Forms.Button btnBackup, btnRestore, btnExit;
     }
 }

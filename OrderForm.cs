@@ -32,11 +32,11 @@ namespace Electrical_Store
                 LoadOrders();
             };
 
-            if (cmbSort != null)
-                cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
+            if (cmbFilter != null)
+                cmbFilter.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
 
             if (btnResetFilter != null)
-                btnResetFilter.Click += (s, e) => { cmbSort.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1; LoadOrders(); };
+                btnResetFilter.Click += (s, e) => { cmbFilter.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1; LoadOrders(); };
 
             if (btnPrev != null)
                 btnPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadOrders(); } };
@@ -84,14 +84,15 @@ namespace Electrical_Store
                 if (!string.IsNullOrEmpty(searchTerm))
                     whereClause += $"AND (o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%') ";
 
-                if (cmbSort != null && cmbSort.SelectedIndex > 0)
-                    whereClause += $"AND (o.status = '{cmbSort.Text}') ";
+                if (cmbFilter != null && cmbFilter.SelectedIndex > 0)
+                    whereClause += $"AND (o.status = '{cmbFilter.Text}') ";
 
                 if (!string.IsNullOrEmpty(whereClause))
                     whereClause = "WHERE " + whereClause.Substring(4);
 
-                DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM orders o {whereClause}");
-                totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
+                string orderBy = "ORDER BY o.created_at DESC";
+                if (cmbSort != null && cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.total_amount DESC";
+                else if (cmbSort != null && cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount ASC";
 
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT o.id, o.order_number, o.customer_name, o.customer_phone, 

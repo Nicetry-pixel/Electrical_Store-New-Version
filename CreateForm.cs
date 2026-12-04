@@ -179,7 +179,7 @@ namespace Electrical_Store
 
                     string safeCust = txtOrdCust.Text.Replace("'", "''");
                     string query = $@"INSERT INTO orders (order_number, customer_name, customer_phone, status, total_amount, seller_id) 
-                                      VALUES ('{txtOrdNumber.Text}', '{safeCust}', '{maskedTextBox2.Text}', '{cmbOrdStatus.Text}', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 1)";
+                                      VALUES ('{txtOrdNumber.Text}', '{safeCust}', '{maskedTextBox1.Text}', '{cmbOrdStatus.Text}', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 1)";
                     DbHelper.ExecuteNonQuery(query);
                 }
 

@@ -28,8 +28,8 @@ namespace Electrical_Store
             if (this.cmbSort != null)
                 this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadUsers(); };
 
-            if (btnPrev != null) btnPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadUsers(); } };
-            if (btnNext != null) btnNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadUsers(); } };
+            if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadUsers(); } };
+            if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadUsers(); } };
 
             try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
             try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
@@ -44,7 +44,7 @@ namespace Electrical_Store
         {
             if (e.CloseReason == CloseReason.UserClosing)
             {
-                new AdminForm().Show();
+                new AdminForm().ShowDialog();
             }
         }
 
@@ -157,8 +157,9 @@ namespace Electrical_Store
         /// </summary>
         private void buttonExit_Click(object sender, EventArgs e)
         {
-            new AdminForm().Show();
-            this.Close();
+            AdminForm admin = new AdminForm();
+            admin.Show();
+            this.Hide();
         }
 
         /// <summary>

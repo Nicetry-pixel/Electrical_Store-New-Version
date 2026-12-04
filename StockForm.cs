@@ -100,6 +100,14 @@ namespace Electrical_Store
 
                 if (label1 != null) label1.Text = $"Общее количество записей: {totalRecords}";
                 if (label2 != null) label2.Text = $"{currentPage} / {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
+                string orderBy = "ORDER BY p.name ASC"; 
+                if (cmbSort != null)
+                {
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY s.quantity DESC";
+                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY s.quantity ASC";
+                }
+                //string query = $@"SELECT ... {whereClause} {orderBy} LIMIT {pageSize} OFFSET {offset}";
             }
             catch (Exception ex)
             {

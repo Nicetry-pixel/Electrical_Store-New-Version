@@ -19,8 +19,10 @@ namespace Electrical_Store
         /// </summary>
         private void AdminForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            // Если пользователь нажал на крестик (а не мы закрыли форму программно при переходе)
             if (e.CloseReason == CloseReason.UserClosing)
             {
+                SessionManager.StopTracking();
                 Application.Exit();
             }
         }
@@ -66,7 +68,8 @@ namespace Electrical_Store
         /// </summary>
         private void button2_Click(object sender, EventArgs e)
         {
-            new UserForm().Show();
+            UserForm user = new UserForm();
+            user.Show();
             this.Hide();
         }
 
@@ -75,7 +78,8 @@ namespace Electrical_Store
         /// </summary>
         private void button3_Click(object sender, EventArgs e)
         {
-            new ProductForm(false).Show();
+            ProductForm product = new ProductForm();
+            product.Show();
             this.Hide();
         }
 
@@ -84,7 +88,8 @@ namespace Electrical_Store
         /// </summary>
         private void button4_Click(object sender, EventArgs e)
         {
-            new OrderForm().Show();
+            OrderForm order = new OrderForm();
+            order.Show();
             this.Hide();
         }
 
@@ -93,7 +98,8 @@ namespace Electrical_Store
         /// </summary>
         private void button1_Click(object sender, EventArgs e)
         {
-            new StockForm().Show();
+            StockForm stock = new StockForm();
+            stock.Show();
             this.Hide();
         }
 
@@ -102,7 +108,8 @@ namespace Electrical_Store
         /// </summary>
         private void btnTools_Click(object sender, EventArgs e)
         {
-            new AdminToolsForm().Show();
+            AdminToolsForm user = new AdminToolsForm();
+            user.Show();
             this.Hide();
         }
 
@@ -112,8 +119,9 @@ namespace Electrical_Store
         private void button5_Click(object sender, EventArgs e)
         {
             SessionManager.StopTracking();
-            new LoginForm().Show();
-            this.Hide();
+            LoginForm login = new LoginForm();
+            login.Show();
+            this.Close();
         }
     }
 }

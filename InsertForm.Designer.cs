@@ -2,30 +2,13 @@
 {
     partial class InsertForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
+            if (disposing && (components != null)) components.Dispose();
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
-
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.panelUser = new System.Windows.Forms.Panel();
@@ -103,10 +86,9 @@
             this.panelUser.Controls.Add(this.txtUserFIO);
             this.panelUser.Controls.Add(this.lblUserFIO);
             this.panelUser.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelUser.Location = new System.Drawing.Point(0, 0);
-            this.panelUser.Name = "panelUser";
-            this.panelUser.Size = new System.Drawing.Size(450, 400);
+            this.panelUser.Height = 380;
             this.panelUser.Visible = false;
+            this.panelUser.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
 
             this.lblUserFIO.Text = "ФИО:"; this.lblUserFIO.Location = new System.Drawing.Point(20, 20); this.lblUserFIO.AutoSize = true;
             this.txtUserFIO.Location = new System.Drawing.Point(180, 20); this.txtUserFIO.Width = 200;
@@ -140,10 +122,9 @@
             this.panelProduct.Controls.Add(this.txtProdSKU);
             this.panelProduct.Controls.Add(this.lblProdSKU);
             this.panelProduct.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelProduct.Location = new System.Drawing.Point(0, 0);
-            this.panelProduct.Name = "panelProduct";
-            this.panelProduct.Size = new System.Drawing.Size(450, 400);
+            this.panelProduct.Height = 380;
             this.panelProduct.Visible = false;
+            this.panelProduct.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
 
             this.lblProdSKU.Text = "Артикул:"; this.lblProdSKU.Location = new System.Drawing.Point(20, 20); this.lblProdSKU.AutoSize = true;
             this.txtProdSKU.Location = new System.Drawing.Point(140, 20); this.txtProdSKU.Width = 200;
@@ -173,10 +154,9 @@
             this.panelStock.Controls.Add(this.cmbStockProduct);
             this.panelStock.Controls.Add(this.lblStockProduct);
             this.panelStock.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelStock.Location = new System.Drawing.Point(0, 0);
-            this.panelStock.Name = "panelStock";
-            this.panelStock.Size = new System.Drawing.Size(450, 400);
+            this.panelStock.Height = 380;
             this.panelStock.Visible = false;
+            this.panelStock.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
 
             this.lblStockProduct.Text = "Товар:"; this.lblStockProduct.Location = new System.Drawing.Point(20, 20); this.lblStockProduct.AutoSize = true;
             this.cmbStockProduct.Location = new System.Drawing.Point(180, 20); this.cmbStockProduct.Width = 200; this.cmbStockProduct.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -199,10 +179,9 @@
             this.panelOrder.Controls.Add(this.txtOrdNumber);
             this.panelOrder.Controls.Add(this.lblOrdNumber);
             this.panelOrder.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelOrder.Location = new System.Drawing.Point(0, 0);
-            this.panelOrder.Name = "panelOrder";
-            this.panelOrder.Size = new System.Drawing.Size(450, 400);
+            this.panelOrder.Height = 380;
             this.panelOrder.Visible = false;
+            this.panelOrder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
 
             this.lblOrdNumber.Text = "Номер заказа:"; this.lblOrdNumber.Location = new System.Drawing.Point(20, 20); this.lblOrdNumber.AutoSize = true;
             this.txtOrdNumber.Location = new System.Drawing.Point(160, 20); this.txtOrdNumber.Width = 200;
@@ -215,18 +194,22 @@
             this.lblOrdTotal.Text = "Сумма:"; this.lblOrdTotal.Location = new System.Drawing.Point(20, 180); this.lblOrdTotal.AutoSize = true;
             this.txtOrdTotal.Location = new System.Drawing.Point(160, 180); this.txtOrdTotal.Width = 200;
 
-            // --- Buttons ---
-            this.btnSave.Text = "Сохранить"; this.btnSave.Location = new System.Drawing.Point(100, 420); this.btnSave.Size = new System.Drawing.Size(120, 40);
+            // --- Buttons (Зафиксированы внизу) ---
+            this.btnSave.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnSave.Text = "Сохранить"; this.btnSave.Location = new System.Drawing.Point(120, 410); this.btnSave.Size = new System.Drawing.Size(120, 40);
             this.btnSave.BackColor = System.Drawing.Color.Black; this.btnSave.ForeColor = System.Drawing.Color.White; this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
 
-            this.btnExit.Text = "Выход"; this.btnExit.Location = new System.Drawing.Point(240, 420); this.btnExit.Size = new System.Drawing.Size(120, 40);
+            this.btnExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnExit.Text = "Выход"; this.btnExit.Location = new System.Drawing.Point(300, 410); this.btnExit.Size = new System.Drawing.Size(120, 40);
             this.btnExit.BackColor = System.Drawing.Color.Black; this.btnExit.ForeColor = System.Drawing.Color.White; this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
 
             // --- InsertForm ---
-            this.ClientSize = new System.Drawing.Size(550, 480);
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(550, 470);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
             this.Controls.Add(this.btnExit);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.panelOrder);
@@ -236,10 +219,9 @@
             this.Name = "InsertForm";
             this.Text = "Редактирование";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.MinimumSize = new System.Drawing.Size(500, 450);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
         }
-
-        #endregion
 
         private System.Windows.Forms.Panel panelUser, panelProduct, panelStock, panelOrder;
         private System.Windows.Forms.Label lblUserFIO, lblUserLogin, lblUserPass, lblUserEmail, lblUserPhone, lblUserRole, lblHireDate;

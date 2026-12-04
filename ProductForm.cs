@@ -45,8 +45,8 @@ namespace Electrical_Store
             this.txtSearch.TextChanged += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadProducts(); };
             if (this.cmbSort != null) this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
 
-            if (button4 != null) button4.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadProducts(); } };
-            if (button6 != null) button6.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadProducts(); } };
+            if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadProducts(); } };
+            if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadProducts(); } };
 
             try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
             try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
@@ -84,7 +84,19 @@ namespace Electrical_Store
         {
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%'";
+                string whereClause = "";
+                if (!string.IsNullOrEmpty(searchTerm))
+                    whereClause += $"AND (p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%') ";
+
+                if (cmbCategoryFilter != null && cmbCategoryFilter.SelectedIndex != -1)
+                    whereClause += $"AND (p.category_id = {cmbCategoryFilter.SelectedValue}) ";
+
+                if (!string.IsNullOrEmpty(whereClause))
+                    whereClause = "WHERE " + whereClause.Substring(4);
+
+                string orderBy = "ORDER BY p.name ASC";
+                if (cmbSort != null && cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.retail_price DESC";
+                else if (cmbSort != null && cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price ASC";
 
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM products p {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);

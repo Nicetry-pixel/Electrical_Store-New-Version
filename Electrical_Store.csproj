@@ -133,12 +133,6 @@
     <Compile Include="OrderForm.Designer.cs">
       <DependentUpon>OrderForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="OrderMechendaizerForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="OrderMechendaizerForm.Designer.cs">
-      <DependentUpon>OrderMechendaizerForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="ProductForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -196,9 +190,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="OrderForm.resx">
       <DependentUpon>OrderForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="OrderMechendaizerForm.resx">
-      <DependentUpon>OrderMechendaizerForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ProductForm.resx">
       <DependentUpon>ProductForm.cs</DependentUpon>
