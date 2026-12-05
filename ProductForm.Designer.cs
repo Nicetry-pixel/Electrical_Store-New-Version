@@ -54,6 +54,9 @@
             // 
             // cmbSort
             // 
+            this.cmbSort.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.cmbSort.Font = new System.Drawing.Font("Verdana", 12F);
             this.cmbSort.Location = new System.Drawing.Point(346, 16);
             this.cmbSort.Margin = new System.Windows.Forms.Padding(2);
@@ -122,6 +125,7 @@
             this.button1.TabIndex = 6;
             this.button1.Text = "Добавить";
             this.button1.UseVisualStyleBackColor = false;
+            this.button1.Click += new System.EventHandler(this.buttonAdd_Click);
             // 
             // button2
             // 
@@ -138,6 +142,7 @@
             this.button2.TabIndex = 5;
             this.button2.Text = "Изменить";
             this.button2.UseVisualStyleBackColor = false;
+            this.button2.Click += new System.EventHandler(this.buttonEdit_Click);
             // 
             // button5
             // 
@@ -154,6 +159,7 @@
             this.button5.TabIndex = 4;
             this.button5.Text = "Корзина";
             this.button5.UseVisualStyleBackColor = false;
+            this.button5.Click += new System.EventHandler(this.button5_Click);
             // 
             // btnExportCsv
             // 
@@ -170,6 +176,7 @@
             this.btnExportCsv.TabIndex = 3;
             this.btnExportCsv.Text = "Экспорт CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
+            this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
             // 
             // btnImportCsv
             // 
@@ -186,6 +193,7 @@
             this.btnImportCsv.TabIndex = 2;
             this.btnImportCsv.Text = "Импорт CSV";
             this.btnImportCsv.UseVisualStyleBackColor = false;
+            this.btnImportCsv.Click += new System.EventHandler(this.btnImportCsv_Click);
             // 
             // btnReportExcel
             // 
@@ -202,6 +210,7 @@
             this.btnReportExcel.TabIndex = 1;
             this.btnReportExcel.Text = "Отчет Excel";
             this.btnReportExcel.UseVisualStyleBackColor = false;
+            this.btnReportExcel.Click += new System.EventHandler(this.btnReportExcel_Click);
             // 
             // button3
             // 
@@ -220,6 +229,9 @@
             // 
             // cmbCategoryFilter
             // 
+            this.cmbCategoryFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.cmbCategoryFilter.Font = new System.Drawing.Font("Verdana", 12F);
             this.cmbCategoryFilter.Location = new System.Drawing.Point(733, 17);
             this.cmbCategoryFilter.Margin = new System.Windows.Forms.Padding(2);
@@ -229,6 +241,9 @@
             // 
             // label2
             // 
+            this.label2.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.label2.Location = new System.Drawing.Point(502, 20);

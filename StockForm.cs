@@ -3,6 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using ClosedXML.Excel;
 
 namespace Electrical_Store
 {
@@ -17,6 +18,10 @@ namespace Electrical_Store
         {
             InitializeComponent();
             this.FormClosing += StockForm_FormClosing;
+
+            cmbSort.Items.Clear();
+            cmbSort.Items.AddRange(new object[] { "По названию (А-Я)", "По количеству (убыв.)", "По количеству (возр.)" });
+            cmbSort.SelectedIndex = 0;
 
             if (Session.CurrentUserRoleId != 1 && Session.CurrentUserRoleId != 5)
             {
@@ -39,9 +44,9 @@ namespace Electrical_Store
             if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadStock(); } };
             if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadStock(); } };
 
-            try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
-            try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
-            try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
+            //try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
+            //try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
+            //try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
 
             LoadStock();
         }
@@ -77,17 +82,26 @@ namespace Electrical_Store
             {
                 string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
 
+                string orderBy = "ORDER BY p.name ASC"; // По умолчанию
+                try
+                {
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY s.quantity DESC";
+                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY s.quantity ASC";
+                }
+                catch { }
+
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM stock s JOIN products p ON s.product_id = p.id {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
 
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT s.id, p.name as product_name, s.quantity, 
-                                         s.reserved_quantity, s.min_stock_level, s.location 
-                                  FROM stock s 
-                                  JOIN products p ON s.product_id = p.id 
-                                  {whereClause}
-                                  ORDER BY p.name ASC
-                                  LIMIT {pageSize} OFFSET {offset}";
+                         s.reserved_quantity, s.min_stock_level, s.location 
+                  FROM stock s 
+                  JOIN products p ON s.product_id = p.id 
+                  {whereClause}
+                  {orderBy} 
+                  LIMIT {pageSize} OFFSET {offset}";
 
                 dataGridView1.DataSource = DbHelper.ExecuteQuery(query);
 
@@ -100,7 +114,6 @@ namespace Electrical_Store
 
                 if (label1 != null) label1.Text = $"Общее количество записей: {totalRecords}";
                 if (label2 != null) label2.Text = $"{currentPage} / {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
-                string orderBy = "ORDER BY p.name ASC"; 
                 if (cmbSort != null)
                 {
                     if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
@@ -166,30 +179,80 @@ namespace Electrical_Store
         /// </summary>
         private void btnImportCsv_Click(object sender, EventArgs e)
         {
-            OpenFileDialog ofd = new OpenFileDialog { Filter = "CSV|*.csv" };
+            OpenFileDialog ofd = new OpenFileDialog { Filter = "CSV файлы (*.csv)|*.csv" };
             if (ofd.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
-                    string[] lines = File.ReadAllLines(ofd.FileName);
-                    int success = 0;
+                    string[] lines = File.ReadAllLines(ofd.FileName, System.Text.Encoding.UTF8);
+                    int successCount = 0;
+                    int errorCount = 0;
 
+                    // Пропускаем первую строку (заголовки)
                     for (int i = 1; i < lines.Length; i++)
                     {
-                        string[] p = lines[i].Split(';');
-                        if (p.Length >= 2)
+                        if (string.IsNullOrWhiteSpace(lines[i])) continue;
+
+                        string[] parts = lines[i].Split(';');
+
+                        // В вашем файле 6 колонок
+                        if (parts.Length >= 6)
                         {
-                            string query = $@"INSERT INTO stock (product_id, quantity) VALUES ({p[0]}, {p[1]})";
-                            DbHelper.ExecuteNonQuery(query);
-                            success++;
+                            // Пытаемся считать числа. 
+                            // parts[0] - ID товара (6, 4, 2)
+                            // parts[2] - Количество
+                            // parts[3] - В резерве
+                            // parts[4] - Мин. остаток
+                            if (int.TryParse(parts[0].Trim(), out int productId) &&
+                                int.TryParse(parts[2].Trim(), out int qty) &&
+                                int.TryParse(parts[3].Trim(), out int reserved) &&
+                                int.TryParse(parts[4].Trim(), out int minStock))
+                            {
+                                // parts[5] - Место (строка). Очищаем от кавычек.
+                                string location = parts[5].Trim().Replace("'", "''");
+
+                                try
+                                {
+                                    // Проверяем, существует ли вообще такой товар в БД (защита от ошибки Foreign Key)
+                                    DataTable checkProd = DbHelper.ExecuteQuery($"SELECT id FROM products WHERE id = {productId}");
+
+                                    if (checkProd.Rows.Count > 0)
+                                    {
+                                        string query = $@"INSERT INTO stock (product_id, quantity, reserved_quantity, min_stock_level, location) 
+                                                  VALUES ({productId}, {qty}, {reserved}, {minStock}, '{location}')";
+
+                                        DbHelper.ExecuteNonQuery(query);
+                                        successCount++;
+                                    }
+                                    else
+                                    {
+                                        errorCount++; // Товара с таким ID нет в базе
+                                    }
+                                }
+                                catch
+                                {
+                                    errorCount++; // Ошибка SQL (например, дубликат)
+                                }
+                            }
+                            else
+                            {
+                                errorCount++; // Не удалось распознать числа
+                            }
+                        }
+                        else
+                        {
+                            errorCount++; // Строка короче 6 колонок
                         }
                     }
-                    MessageBox.Show($"Успешно импортировано записей: {success}", "Импорт завершен", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadStock();
+
+                    MessageBox.Show($"Импорт завершен!\nУспешно добавлено: {successCount}\nПропущено (ошибки формата): {errorCount}",
+                                    "Результат импорта", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    LoadStock(); // Обновляем таблицу
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Ошибка импорта: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Критическая ошибка чтения файла: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -199,62 +262,73 @@ namespace Electrical_Store
         /// </summary>
         private void btnReportExcel_Click(object sender, EventArgs e)
         {
-            SaveFileDialog sfd = new SaveFileDialog { Filter = "Excel|*.xlsx", FileName = $"Report_Stock_{DateTime.Now:yyyyMMdd}.xlsx" };
+            SaveFileDialog sfd = new SaveFileDialog
+            {
+                Filter = "Excel файлы (*.xlsx)|*.xlsx",
+                FileName = $"Отчет_Склад_{DateTime.Now:yyyyMMdd}.xlsx"
+            };
+
             if (sfd.ShowDialog() != DialogResult.OK) return;
 
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm) ? " " : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
-                string query = $@"SELECT p.name AS 'Товар', p.sku AS 'Артикул', s.quantity AS 'Кол-во', 
-                                         s.reserved_quantity AS 'В резерве', s.min_stock_level AS 'Мин. остаток', s.location AS 'Ячейка'
-                                  FROM stock s JOIN products p ON s.product_id = p.id {whereClause} ORDER BY p.name ASC";
+                string whereClause = string.IsNullOrEmpty(searchTerm)
+                    ? " "
+                    : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
+
+                string query = $@"SELECT p.name AS 'Товар', 
+                                 p.sku AS 'Артикул', 
+                                 s.quantity AS 'Количество', 
+                                 s.reserved_quantity AS 'В резерве', 
+                                 s.min_stock_level AS 'Мин. остаток', 
+                                 s.location AS 'Место (ячейка)'
+                          FROM stock s 
+                          JOIN products p ON s.product_id = p.id 
+                          {whereClause}
+                          ORDER BY p.name ASC";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
+
                 if (dt.Rows.Count == 0)
                 {
-                    MessageBox.Show("Нет данных для отчета.");
+                    MessageBox.Show("Нет данных для отчета.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                dynamic excelApp = null; dynamic workbook = null; dynamic worksheet = null;
-                try
+                using (var workbook = new XLWorkbook())
                 {
-                    excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application"));
-                    excelApp.Visible = false;
-                    workbook = excelApp.Workbooks.Add();
-                    worksheet = workbook.Sheets[1];
-
-                    worksheet.Cells[1, 1] = "Отчет по складу";
-                    worksheet.Cells[1, 1].Font.Bold = true;
+                    var worksheet = workbook.Worksheets.Add("Склад");
 
                     for (int i = 0; i < dt.Columns.Count; i++)
-                        worksheet.Cells[3, i + 1] = dt.Columns[i].ColumnName;
+                        worksheet.Cell(1, i + 1).Value = dt.Columns[i].ColumnName;
 
-                    int rowIndex = 4;
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        for (int i = 0; i < dt.Columns.Count; i++)
-                            worksheet.Cells[rowIndex, i + 1] = row[i].ToString();
-                        rowIndex++;
-                    }
+                    for (int r = 0; r < dt.Rows.Count; r++)
+                        for (int c = 0; c < dt.Columns.Count; c++)
+                            worksheet.Cell(r + 2, c + 1).Value = dt.Rows[r][c].ToString();
 
-                    worksheet.Columns.AutoFit();
+                    worksheet.Columns().AdjustToContents();
+
                     workbook.SaveAs(sfd.FileName);
-                    workbook.Close(false);
-                    excelApp.Quit();
+                }
 
-                    MessageBox.Show($"Отчет успешно сохранен по пути:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                finally
-                {
-                    try { if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook); } catch { }
-                    try { if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp); } catch { }
-                    GC.Collect();
-                }
+                MessageBox.Show($"Отчет успешно сохранен по пути:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка при формировании отчета Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dataGridView1.Rows[e.RowIndex].Cells["id"].Value != null)
+            {
+                int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
+                if (MessageBox.Show("Удалить запись со склада?", "Подтверждение", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try { DbHelper.ExecuteNonQuery($"DELETE FROM stock WHERE id = {id}"); LoadStock(); }
+                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+                }
             }
         }
     }

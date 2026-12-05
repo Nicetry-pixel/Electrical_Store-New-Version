@@ -56,7 +56,6 @@
             this.lblOrdTotal = new System.Windows.Forms.Label();
             this.cmbOrdStatus = new System.Windows.Forms.ComboBox();
             this.lblOrdStatus = new System.Windows.Forms.Label();
-            this.txtOrdPhone = new System.Windows.Forms.TextBox();
             this.lblOrdPhone = new System.Windows.Forms.Label();
             this.txtOrdCust = new System.Windows.Forms.TextBox();
             this.lblOrdCust = new System.Windows.Forms.Label();
@@ -64,6 +63,7 @@
             this.lblOrdNumber = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
+            this.mskOrderPhone = new System.Windows.Forms.MaskedTextBox();
             this.panelUser.SuspendLayout();
             this.panelProduct.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).BeginInit();
@@ -408,7 +408,7 @@
             this.panelStock.Location = new System.Drawing.Point(0, 618);
             this.panelStock.Margin = new System.Windows.Forms.Padding(2);
             this.panelStock.Name = "panelStock";
-            this.panelStock.Size = new System.Drawing.Size(412, 309);
+            this.panelStock.Size = new System.Drawing.Size(412, 193);
             this.panelStock.TabIndex = 3;
             this.panelStock.Visible = false;
             // 
@@ -488,18 +488,18 @@
             // panelOrder
             // 
             this.panelOrder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
+            this.panelOrder.Controls.Add(this.mskOrderPhone);
             this.panelOrder.Controls.Add(this.txtOrdTotal);
             this.panelOrder.Controls.Add(this.lblOrdTotal);
             this.panelOrder.Controls.Add(this.cmbOrdStatus);
             this.panelOrder.Controls.Add(this.lblOrdStatus);
-            this.panelOrder.Controls.Add(this.txtOrdPhone);
             this.panelOrder.Controls.Add(this.lblOrdPhone);
             this.panelOrder.Controls.Add(this.txtOrdCust);
             this.panelOrder.Controls.Add(this.lblOrdCust);
             this.panelOrder.Controls.Add(this.txtOrdNumber);
             this.panelOrder.Controls.Add(this.lblOrdNumber);
             this.panelOrder.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelOrder.Location = new System.Drawing.Point(0, 927);
+            this.panelOrder.Location = new System.Drawing.Point(0, 811);
             this.panelOrder.Margin = new System.Windows.Forms.Padding(2);
             this.panelOrder.Name = "panelOrder";
             this.panelOrder.Size = new System.Drawing.Size(412, 309);
@@ -542,14 +542,6 @@
             this.lblOrdStatus.Size = new System.Drawing.Size(44, 13);
             this.lblOrdStatus.TabIndex = 3;
             this.lblOrdStatus.Text = "Статус:";
-            // 
-            // txtOrdPhone
-            // 
-            this.txtOrdPhone.Location = new System.Drawing.Point(120, 81);
-            this.txtOrdPhone.Margin = new System.Windows.Forms.Padding(2);
-            this.txtOrdPhone.Name = "txtOrdPhone";
-            this.txtOrdPhone.Size = new System.Drawing.Size(151, 20);
-            this.txtOrdPhone.TabIndex = 4;
             // 
             // lblOrdPhone
             // 
@@ -627,6 +619,15 @@
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
             // 
+            // mskOrderPhone
+            // 
+            this.mskOrderPhone.Location = new System.Drawing.Point(120, 81);
+            this.mskOrderPhone.Margin = new System.Windows.Forms.Padding(2);
+            this.mskOrderPhone.Mask = "+7 (999) 000-00-00";
+            this.mskOrderPhone.Name = "mskOrderPhone";
+            this.mskOrderPhone.Size = new System.Drawing.Size(151, 20);
+            this.mskOrderPhone.TabIndex = 10;
+            // 
             // CreateForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -677,9 +678,10 @@
         private System.Windows.Forms.TextBox txtStockQty, txtStockMin, txtStockLoc;
 
         private System.Windows.Forms.Label lblOrdNumber, lblOrdCust, lblOrdPhone, lblOrdStatus, lblOrdTotal;
-        private System.Windows.Forms.TextBox txtOrdNumber, txtOrdCust, txtOrdPhone, txtOrdTotal;
+        private System.Windows.Forms.TextBox txtOrdNumber, txtOrdCust, txtOrdTotal;
         private System.Windows.Forms.ComboBox cmbOrdStatus;
 
         private System.Windows.Forms.Button btnSave, btnExit;
+        private System.Windows.Forms.MaskedTextBox mskOrderPhone;
     }
 }

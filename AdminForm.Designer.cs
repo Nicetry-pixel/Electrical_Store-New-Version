@@ -21,6 +21,7 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.button6 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -93,7 +94,7 @@
             // 
             this.btnTools.BackColor = System.Drawing.Color.Black;
             this.btnTools.ForeColor = System.Drawing.Color.White;
-            this.btnTools.Location = new System.Drawing.Point(9, 292);
+            this.btnTools.Location = new System.Drawing.Point(9, 286);
             this.btnTools.Margin = new System.Windows.Forms.Padding(2);
             this.btnTools.Name = "btnTools";
             this.btnTools.Size = new System.Drawing.Size(150, 32);
@@ -138,12 +139,26 @@
             this.pictureBox1.TabIndex = 0;
             this.pictureBox1.TabStop = false;
             // 
+            // button6
+            // 
+            this.button6.BackColor = System.Drawing.Color.Black;
+            this.button6.ForeColor = System.Drawing.Color.White;
+            this.button6.Location = new System.Drawing.Point(9, 322);
+            this.button6.Margin = new System.Windows.Forms.Padding(2);
+            this.button6.Name = "button6";
+            this.button6.Size = new System.Drawing.Size(150, 32);
+            this.button6.TabIndex = 9;
+            this.button6.Text = "Справочники";
+            this.button6.UseVisualStyleBackColor = false;
+            this.button6.Click += new System.EventHandler(this.button6_Click);
+            // 
             // AdminForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
             this.ClientSize = new System.Drawing.Size(867, 406);
+            this.Controls.Add(this.button6);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
@@ -168,5 +183,6 @@
         private System.Windows.Forms.Button button2, button3, button4, button1, button5, btnTools;
         private System.Windows.Forms.Label label1, label2;
         private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.Button button6;
     }
 }

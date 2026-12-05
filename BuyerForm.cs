@@ -20,7 +20,6 @@ namespace Electrical_Store
             if (e.CloseReason == CloseReason.UserClosing)
             {
                 SessionManager.StopTracking();
-                Application.Exit();
             }
         }
 

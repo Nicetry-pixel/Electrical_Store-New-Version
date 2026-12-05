@@ -3,6 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using ClosedXML.Excel;
 
 namespace Electrical_Store
 {
@@ -16,13 +17,30 @@ namespace Electrical_Store
         public OrderForm()
         {
             InitializeComponent();
+            this.dataGridView1.DataBindingComplete += (s, e) => { ApplyRowColors(); };
             this.FormClosing += OrderForm_FormClosing;
+
+            if (cmbFilter != null)
+            {
+                cmbFilter.Items.Clear();
+                cmbFilter.Items.AddRange(new object[] { "Все заказы", "new", "processing", "shipped", "delivered", "cancelled" });
+                cmbFilter.SelectedIndex = 0;
+                cmbFilter.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
+            }
+
+            if (cmbSort != null)
+            {
+                cmbSort.Items.Clear();
+                cmbSort.Items.AddRange(new object[] { "Сначала новые", "Сначала старые", "Сумма (по убыв.)", "Сумма (по возр.)" });
+                cmbSort.SelectedIndex = 0;
+                cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
+            }
+
 
             if (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3)
             {
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
-                if (btnResetFilter != null) btnResetFilter.Visible = false;
             }
 
             this.txtSearch.TextChanged += (s, e) =>
@@ -35,8 +53,6 @@ namespace Electrical_Store
             if (cmbFilter != null)
                 cmbFilter.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
 
-            if (btnResetFilter != null)
-                btnResetFilter.Click += (s, e) => { cmbFilter.SelectedIndex = 0; txtSearch.Clear(); currentPage = 1; LoadOrders(); };
 
             if (btnPrev != null)
                 btnPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadOrders(); } };
@@ -44,9 +60,9 @@ namespace Electrical_Store
             if (btnNext != null)
                 btnNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadOrders(); } };
 
-            try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
-            try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
-            try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
+            //try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
+            //try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
+            //try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
 
             LoadOrders();
         }
@@ -96,12 +112,12 @@ namespace Electrical_Store
 
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT o.id, o.order_number, o.customer_name, o.customer_phone, 
-                                         o.status, o.total_amount, u.full_name as seller_name 
-                                  FROM orders o 
-                                  LEFT JOIN users u ON o.seller_id = u.id 
-                                  {whereClause}
-                                  ORDER BY o.created_at DESC
-                                  LIMIT {pageSize} OFFSET {offset}";
+                         o.status, o.total_amount, u.full_name as seller_name 
+                  FROM orders o 
+                  LEFT JOIN users u ON o.seller_id = u.id 
+                  {whereClause}
+                  {orderBy} 
+                  LIMIT {pageSize} OFFSET {offset}";
 
                 dataGridView1.DataSource = DbHelper.ExecuteQuery(query);
 
@@ -232,29 +248,72 @@ namespace Electrical_Store
         /// </summary>
         private void btnImportCsv_Click(object sender, EventArgs e)
         {
-            OpenFileDialog ofd = new OpenFileDialog { Filter = "CSV|*.csv" };
+            OpenFileDialog ofd = new OpenFileDialog { Filter = "CSV файлы (*.csv)|*.csv" };
             if (ofd.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
-                    string[] lines = File.ReadAllLines(ofd.FileName);
+                    // Читаем файл с учетом кодировки (чтобы не было проблем с русскими буквами)
+                    string[] lines = File.ReadAllLines(ofd.FileName, System.Text.Encoding.UTF8);
                     int successCount = 0;
+                    int errorCount = 0;
 
+                    // Начинаем с 1, пропуская заголовок "id;Номер;Клиент..."
                     for (int i = 1; i < lines.Length; i++)
                     {
+                        if (string.IsNullOrWhiteSpace(lines[i])) continue;
+
                         string[] parts = lines[i].Split(';');
-                        if (parts.Length >= 4)
+
+                        // Проверяем, что в строке действительно 7 колонок (как в вашем файле)
+                        if (parts.Length >= 6)
                         {
-                            string query = $@"INSERT INTO orders (order_number, customer_name, status, total_amount, seller_id) 
-                                              VALUES ('{parts[0]}', '{parts[1]}', '{parts[2]}', {parts[3].Replace(',', '.')}, 1)";
-                            DbHelper.ExecuteNonQuery(query);
-                            successCount++;
+                            try
+                            {
+                                // Индекс 0 (id) пропускаем, база данных сама выдаст новый ID
+
+                                // Очищаем текстовые поля от одинарных кавычек, чтобы не сломать SQL
+                                string orderNum = parts[1].Trim().Replace("'", "''");
+                                string client = parts[2].Trim().Replace("'", "''");
+                                string phone = parts[3].Trim().Replace("'", "''");
+                                string status = parts[4].Trim().Replace("'", "''");
+
+                                // Сумма: заменяем запятую на точку (54000,00 -> 54000.00)
+                                string totalStr = parts[5].Trim().Replace(',', '.');
+
+                                if (!decimal.TryParse(totalStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal total))
+                                {
+                                    total = 0; // Если сумма битая, ставим 0
+                                }
+
+                                // Формируем безопасный запрос
+                                string query = $@"INSERT INTO orders (order_number, customer_name, customer_phone, status, total_amount, seller_id) 
+                                          VALUES ('{orderNum}', '{client}', '{phone}', '{status}', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 1)";
+
+                                DbHelper.ExecuteNonQuery(query);
+                                successCount++;
+                            }
+                            catch
+                            {
+                                errorCount++; // Если конкретная строка не вставилась, считаем её
+                            }
+                        }
+                        else
+                        {
+                            errorCount++;
                         }
                     }
-                    MessageBox.Show($"Успешно импортировано {successCount} записей.", "Импорт завершен", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadOrders();
+
+                    // Выводим результат
+                    MessageBox.Show($"Импорт завершен!\nУспешно добавлено: {successCount}\nПропущено (ошибки формата): {errorCount}",
+                                    "Результат импорта", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    LoadOrders(); // Обновляем таблицу на форме
                 }
-                catch (Exception ex) { MessageBox.Show("Ошибка импорта: " + ex.Message); }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Критическая ошибка при чтении файла: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
@@ -269,52 +328,50 @@ namespace Electrical_Store
             try
             {
                 DataTable dt = DbHelper.ExecuteQuery("SELECT order_number, customer_name, status, total_amount FROM orders");
-                if (dt.Rows.Count == 0)
+                if (dt.Rows.Count == 0) return;
+
+                using (var workbook = new XLWorkbook())
                 {
-                    MessageBox.Show("Нет данных для отчета.");
-                    return;
-                }
+                    var worksheet = workbook.Worksheets.Add("Отчет");
+                    for (int i = 0; i < dt.Columns.Count; i++) worksheet.Cell(1, i + 1).Value = dt.Columns[i].ColumnName;
 
-                dynamic excelApp = null; dynamic workbook = null; dynamic worksheet = null;
-                try
-                {
-                    excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application"));
-                    excelApp.Visible = false;
-                    workbook = excelApp.Workbooks.Add();
-                    worksheet = workbook.Sheets[1];
+                    for (int r = 0; r < dt.Rows.Count; r++)
+                        for (int c = 0; c < dt.Columns.Count; c++)
+                            worksheet.Cell(r + 2, c + 1).Value = dt.Rows[r][c].ToString();
 
-                    worksheet.Cells[1, 1] = "Отчет по заказам";
-                    worksheet.Cells[1, 1].Font.Bold = true;
-
-                    for (int i = 0; i < dt.Columns.Count; i++)
-                        worksheet.Cells[3, i + 1] = dt.Columns[i].ColumnName;
-
-                    int r = 4;
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        for (int i = 0; i < dt.Columns.Count; i++)
-                            worksheet.Cells[r, i + 1] = row[i].ToString();
-                        r++;
-                    }
-
-                    worksheet.Columns.AutoFit();
+                    worksheet.Columns().AdjustToContents();
                     workbook.SaveAs(sfd.FileName);
-                    workbook.Close(false);
-                    excelApp.Quit();
-
-                    MessageBox.Show($"Отчет успешно сохранен по пути:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                finally
-                {
-                    try { if (workbook != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(workbook); } catch { }
-                    try { if (excelApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(excelApp); } catch { }
-                    GC.Collect();
-                    GC.WaitForPendingFinalizers();
-                }
+                MessageBox.Show($"Отчет сохранен:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (Exception ex)
+            catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+        }
+
+        private void btnResetFilter_Click(object sender, EventArgs e)
+        {
+            txtSearch.Clear();
+            if (cmbFilter != null && cmbFilter.Items.Count > 0)
+                cmbFilter.SelectedIndex = 0;
+
+            currentPage = 1;
+            LoadOrders();
+        }
+
+        private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dataGridView1.Rows[e.RowIndex].Cells["id"].Value != null)
             {
-                MessageBox.Show("Ошибка при формировании отчета Excel: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (Session.CurrentUserRoleId != 1) return;
+
+                string status = dataGridView1.Rows[e.RowIndex].Cells["status"].Value.ToString();
+                if (status == "delivered" || status == "cancelled") return;
+
+                int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
+                if (MessageBox.Show("Удалить заказ?", "Подтверждение", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try { DbHelper.ExecuteNonQuery($"DELETE FROM orders WHERE id = {id}"); LoadOrders(); }
+                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+                }
             }
         }
     }

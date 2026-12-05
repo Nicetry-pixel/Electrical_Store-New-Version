@@ -22,6 +22,19 @@ namespace Electrical_Store
             InitializeComponent();
             _canEdit = canEdit;
 
+            this.txtSearch.TextChanged += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadProducts(); };
+            this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
+            if (cmbCategoryFilter != null) cmbCategoryFilter.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
+
+            cmbSort.Items.Clear();
+            cmbSort.Items.AddRange(new object[] { "По названию (А-Я)", "По названию (Я-А)", "Цена (по убыв.)", "Цена (по возр.)" });
+            cmbSort.SelectedIndex = 0;
+
+            DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
+            cmbCategoryFilter.DataSource = dtCat;
+            cmbCategoryFilter.DisplayMember = "name";
+            cmbCategoryFilter.ValueMember = "id";
+
             this.FormClosing += ProductForm_FormClosing;
 
             if (!_canEdit)
@@ -48,9 +61,9 @@ namespace Electrical_Store
             if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadProducts(); } };
             if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadProducts(); } };
 
-            try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
-            try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
-            try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
+            //try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
+            //try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
+            //try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
 
             LoadProducts();
         }
@@ -71,7 +84,7 @@ namespace Electrical_Store
         /// </summary>
         private void NavigateBackToMenu()
         {
-            if (Session.CurrentUserRoleId == 1 || Session.CurrentUserRoleId == 5) new AdminForm().Show();
+            if (Session.CurrentUserRoleId == 1) new AdminForm().Show();
             else if (Session.CurrentUserRoleId == 2) new MechendaizerForm().Show();
             else new BuyerForm().Show();
             this.Hide();
@@ -84,30 +97,19 @@ namespace Electrical_Store
         {
             try
             {
-                string whereClause = "";
-                if (!string.IsNullOrEmpty(searchTerm))
-                    whereClause += $"AND (p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%') ";
-
-                if (cmbCategoryFilter != null && cmbCategoryFilter.SelectedIndex != -1)
-                    whereClause += $"AND (p.category_id = {cmbCategoryFilter.SelectedValue}) ";
-
-                if (!string.IsNullOrEmpty(whereClause))
-                    whereClause = "WHERE " + whereClause.Substring(4);
+                string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%'";
+                if (cmbCategoryFilter != null && cmbCategoryFilter.SelectedIndex > 0)
+                {
+                    whereClause += (whereClause == "" ? "WHERE " : " AND ") + $"p.category_id = {cmbCategoryFilter.SelectedValue}";
+                }
 
                 string orderBy = "ORDER BY p.name ASC";
-                if (cmbSort != null && cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.retail_price DESC";
-                else if (cmbSort != null && cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price ASC";
+                if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.retail_price DESC";
+                if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price ASC";
 
-                DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM products p {whereClause}");
-                totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
-
-                int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT p.id, p.sku, p.name, c.name as category, p.brand, p.retail_price, p.warranty_months, p.image_path 
-                                  FROM products p 
-                                  LEFT JOIN categories c ON p.category_id = c.id 
-                                  {whereClause} 
-                                  ORDER BY p.name ASC
-                                  LIMIT {pageSize} OFFSET {offset}";
+                  FROM products p LEFT JOIN categories c ON p.category_id = c.id 
+                  {whereClause} {orderBy} LIMIT {pageSize} OFFSET {(currentPage - 1) * pageSize}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
                 flowLayoutPanel1.Controls.Clear();
@@ -293,7 +295,7 @@ namespace Electrical_Store
                         string[] p = lines[i].Split(';');
                         if (p.Length >= 4)
                         {
-                            string query = $@"INSERT INTO products (sku, name, brand, retail_price, category_id, purchase_price) 
+                            string query = $@"INSERT IGNORE INTO products (sku, name, brand, retail_price, category_id, purchase_price) 
                                               VALUES ('{p[0]}', '{p[1]}', '{p[2]}', {p[3].Replace(',', '.')}, 1, 0)";
                             DbHelper.ExecuteNonQuery(query);
                             success++;

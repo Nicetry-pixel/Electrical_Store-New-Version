@@ -59,6 +59,7 @@
             this.dataGridView1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dataGridView1.Size = new System.Drawing.Size(570, 366);
             this.dataGridView1.TabIndex = 0;
+            this.dataGridView1.CellContentDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentDoubleClick);
             // 
             // txtSearch
             // 
@@ -88,7 +89,7 @@
             this.label2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
-            this.label2.Location = new System.Drawing.Point(218, 443);
+            this.label2.Location = new System.Drawing.Point(303, 447);
             this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(51, 18);
@@ -136,6 +137,7 @@
             this.btnExportCsv.TabIndex = 3;
             this.btnExportCsv.Text = "Экспорт CSV";
             this.btnExportCsv.UseVisualStyleBackColor = false;
+            this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
             // 
             // btnImportCsv
             // 
@@ -150,6 +152,7 @@
             this.btnImportCsv.TabIndex = 2;
             this.btnImportCsv.Text = "Импорт CSV";
             this.btnImportCsv.UseVisualStyleBackColor = false;
+            this.btnImportCsv.Click += new System.EventHandler(this.btnImportCsv_Click);
             // 
             // btnReportExcel
             // 
@@ -164,6 +167,7 @@
             this.btnReportExcel.TabIndex = 1;
             this.btnReportExcel.Text = "Отчет Excel";
             this.btnReportExcel.UseVisualStyleBackColor = false;
+            this.btnReportExcel.Click += new System.EventHandler(this.btnReportExcel_Click);
             // 
             // buttonExit
             // 
@@ -178,6 +182,7 @@
             this.buttonExit.TabIndex = 0;
             this.buttonExit.Text = "Выйти";
             this.buttonExit.UseVisualStyleBackColor = false;
+            this.buttonExit.Click += new System.EventHandler(this.buttonExit_Click);
             // 
             // label3
             // 

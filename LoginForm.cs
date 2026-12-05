@@ -17,16 +17,18 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
-            // --- ГЛАВНОЕ ИСПРАВЛЕНИЕ ---
-            // Принудительно скрываем элементы капчи при запуске формы
             pictureBox1.Visible = false;
             textBox3.Visible = false;
             label3.Visible = false;
             isCaptchaVisible = false;
-            // ---------------------------
+
+            this.textBox1.KeyPress += (s, e) => {
+                if (char.IsControl(e.KeyChar)) return;
+                if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё') { e.Handled = true; return; }
+                if (!char.IsLetterOrDigit(e.KeyChar) && e.KeyChar != '.' && e.KeyChar != '_' && e.KeyChar != '-') e.Handled = true;
+            };
         }
 
-        // Внутри класса LoginForm
         private void buttonLogin_Click(object sender, EventArgs e)
         {
             string login = textBox1.Text.Trim();
@@ -122,26 +124,31 @@ namespace Electrical_Store
 
             Random rnd = new Random();
             int picNum = rnd.Next(1, 5);
-            string fileName = $"Pic{picNum}.png";
-
-            switch (picNum)
-            {
-                case 1: currentCaptchaAnswer = "1467"; break;
-                case 2: currentCaptchaAnswer = "ETY"; break;
-                case 3: currentCaptchaAnswer = "JMLP"; break;
-                case 4: currentCaptchaAnswer = "HTTL"; break;
-                default: currentCaptchaAnswer = "1467"; break;
-            }
 
             try
             {
-                if (System.IO.File.Exists(fileName))
+                switch (picNum)
                 {
-                    pictureBox1.Image = Image.FromFile(fileName);
-                }
-                else
-                {
-                    MessageBox.Show($"Файл {fileName} не найден. Убедитесь, что он лежит в папке bin/Debug.", "Ошибка загрузки", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    case 1:
+                        currentCaptchaAnswer = "1467";
+                        pictureBox1.Image = Properties.Resources.Pic1;
+                        break;
+                    case 2:
+                        currentCaptchaAnswer = "ETY";
+                        pictureBox1.Image = Properties.Resources.Pic2;
+                        break;
+                    case 3:
+                        currentCaptchaAnswer = "JMLP";
+                        pictureBox1.Image = Properties.Resources.Pic3;
+                        break;
+                    case 4:
+                        currentCaptchaAnswer = "HTTL";
+                        pictureBox1.Image = Properties.Resources.Pic4;
+                        break;
+                    default:
+                        currentCaptchaAnswer = "1467";
+                        pictureBox1.Image = Properties.Resources.Pic1;
+                        break;
                 }
             }
             catch (Exception ex)
@@ -159,28 +166,29 @@ namespace Electrical_Store
             textBox3.Enabled = false;
             button1.Enabled = false;
 
+            blockSeconds = 10;
+            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК."; 
             timer1.Start();
         }
 
-        private void timerBlock_Tick(object sender, EventArgs e)
+        private void timerBlock_Tick(object sender, EventArgs e) 
         {
             blockSeconds--;
+            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК."; 
+
             if (blockSeconds <= 0)
             {
                 timer1.Stop();
 
-                // Разблокируем поля
                 textBox1.Enabled = true;
                 textBox2.Enabled = true;
                 textBox3.Enabled = true;
                 button1.Enabled = true;
-                blockSeconds = 10;
 
-                // Сбрасываем счетчик попыток
-                failedAttempts = 0;
+                button1.Text = "ВОЙТИ"; 
+                failedAttempts = 0;    
 
-                // Обновляем капчу, чтобы пользователь не мог ввести старую
-                ShowCaptcha();
+                ShowCaptcha(); 
             }
         }
 

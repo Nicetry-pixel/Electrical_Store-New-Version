@@ -18,6 +18,44 @@ namespace Electrical_Store
             _entityType = entityType;
             _id = id;
 
+            this.txtStockLoc.TextChanged += (s, e) => {
+                if (string.IsNullOrEmpty(txtStockLoc.Text)) return;
+                int pos = txtStockLoc.SelectionStart;
+                txtStockLoc.Text = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(txtStockLoc.Text.ToLower());
+                txtStockLoc.SelectionStart = pos;
+            };
+
+            this.txtUserLogin.KeyPress += (s, e) => {
+                if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё') e.Handled = true;
+            };
+            this.txtUserEmail.KeyPress += (s, e) => {
+                if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё') e.Handled = true;
+            };
+
+            maskedTextBox2.Mask = "+7 (999) 000-00-00";
+
+            try
+            {
+                this.txtProdPrice.KeyPress += new KeyPressEventHandler(this.OnlyDigits);
+                this.txtProdRetail.KeyPress += new KeyPressEventHandler(this.OnlyDigits);
+                this.txtOrdTotal.KeyPress += new KeyPressEventHandler(this.OnlyDigits);
+                this.txtStockQty.KeyPress += new KeyPressEventHandler(this.OnlyWholeNumbers);
+                this.txtStockMin.KeyPress += new KeyPressEventHandler(this.OnlyWholeNumbers);
+            }
+            catch { }
+
+            this.txtOrdCust.KeyPress += (s, e) => {
+                if (char.IsControl(e.KeyChar)) return;
+                if (e.KeyChar == ' ' || e.KeyChar == '-') return;
+                if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё')) e.Handled = true;
+            };
+            this.txtOrdCust.TextChanged += (s, e) => {
+                if (string.IsNullOrEmpty(txtOrdCust.Text)) return;
+                int pos = txtOrdCust.SelectionStart;
+                txtOrdCust.Text = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(txtOrdCust.Text.ToLower());
+                txtOrdCust.SelectionStart = pos;
+            };
+
             this.FormClosing += InsertForm_FormClosing;
 
             this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
@@ -66,6 +104,25 @@ namespace Electrical_Store
                 cmbOrdStatus.Items.Clear();
                 cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" });
                 LoadOrderData();
+            }
+        }
+
+        /// <summary>
+        /// Ограничения для полей txtProdPrice, txtProdRetail и txtOrdTotal - можно вводить числа в виде десятичных дробей (, и 2 числа после неё)
+        /// </summary>
+        private void OnlyDigits(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != ',') e.Handled = true;
+        }
+
+        /// <summary>
+        /// Ограничения для полей txtStockQty и txtStockMin (можно вводить только целые числа) 
+        /// </summary>
+        private void OnlyWholeNumbers(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
             }
         }
 
@@ -122,9 +179,16 @@ namespace Electrical_Store
                 if (r["image_path"] != DBNull.Value)
                 {
                     _productImageBytes = (byte[])r["image_path"];
-                    using (var ms = new System.IO.MemoryStream(_productImageBytes))
+                    try
                     {
-                        picProductPreview.Image = Image.FromStream(ms);
+                        using (var ms = new System.IO.MemoryStream(_productImageBytes))
+                        {
+                            picProductPreview.Image = Image.FromStream(ms);
+                        }
+                    }
+                    catch
+                    {
+                        picProductPreview.Image = null; // Если картинка битая, просто не показываем её
                     }
                 }
             }
@@ -165,7 +229,7 @@ namespace Electrical_Store
 
                 txtOrdNumber.Text = r["order_number"].ToString();
                 txtOrdCust.Text = r["customer_name"].ToString();
-                txtOrdPhone.Text = r["customer_phone"].ToString();
+                maskedTextBox2.Text = r["customer_phone"].ToString();
                 cmbOrdStatus.Text = r["status"].ToString();
                 txtOrdTotal.Text = r["total_amount"].ToString();
             }
@@ -269,7 +333,7 @@ namespace Electrical_Store
                     string query = $@"UPDATE orders SET 
                                         order_number='{txtOrdNumber.Text}', 
                                         customer_name='{safeCust}', 
-                                        customer_phone='{txtOrdPhone.Text}', 
+                                        customer_phone='{maskedTextBox2.Text}', 
                                         status='{cmbOrdStatus.Text}', 
                                         total_amount={total.ToString(System.Globalization.CultureInfo.InvariantCulture)} 
                                       WHERE id={_id}";

@@ -131,7 +131,7 @@ namespace Electrical_Store
 
                 doc.Content.InsertAfter($"\nИТОГО К ОПЛАТЕ: {_total:F2} руб.\n\nСпасибо за покупку!");
 
-                doc.SaveAs2(sfd.FileName);
+                doc.SaveAs(sfd.FileName);
 
                 MessageBox.Show($"Чек успешно сохранен по пути:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

@@ -16,6 +16,46 @@ namespace Electrical_Store
             InitializeComponent();
             _entityType = entityType;
 
+            this.txtStockLoc.TextChanged += (s, e) => {
+                if (string.IsNullOrEmpty(txtStockLoc.Text)) return;
+                int pos = txtStockLoc.SelectionStart;
+                txtStockLoc.Text = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(txtStockLoc.Text.ToLower());
+                txtStockLoc.SelectionStart = pos;
+            };
+
+            this.txtUserLogin.KeyPress += (s, e) => {
+                if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё') e.Handled = true;
+            };
+            this.txtUserEmail.KeyPress += (s, e) => {
+                if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё') e.Handled = true;
+            };
+
+            mskOrderPhone.Mask = "+7 (999) 000-00-00";
+
+            this.txtOrdCust.KeyPress += (s, e) => {
+                if (char.IsControl(e.KeyChar)) return;
+                if (e.KeyChar == ' ' || e.KeyChar == '-') return;
+                if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё')) e.Handled = true;
+            };
+            this.txtOrdCust.TextChanged += (s, e) => {
+                if (string.IsNullOrEmpty(txtOrdCust.Text)) return;
+                int pos = txtOrdCust.SelectionStart;
+                txtOrdCust.Text = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(txtOrdCust.Text.ToLower());
+                txtOrdCust.SelectionStart = pos;
+            };
+
+            try
+            {
+                this.txtProdPrice.KeyPress += new KeyPressEventHandler(this.OnlyDigits);
+                this.txtProdRetail.KeyPress += new KeyPressEventHandler(this.OnlyDigits);
+
+                this.txtOrdTotal.KeyPress += new KeyPressEventHandler(this.OnlyDigits);
+
+                this.txtStockQty.KeyPress += new KeyPressEventHandler(this.OnlyWholeNumbers);
+                this.txtStockMin.KeyPress += new KeyPressEventHandler(this.OnlyWholeNumbers);
+            }
+            catch { /* Игнорируем, если какого-то элемента нет на форме */ }
+
             this.FormClosing += CreateForm_FormClosing;
 
             this.txtUserFIO.KeyPress += new KeyPressEventHandler(this.txtUserFIO_KeyPress);
@@ -62,6 +102,25 @@ namespace Electrical_Store
                 cmbOrdStatus.Items.Clear();
                 cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" });
                 cmbOrdStatus.SelectedIndex = 0;
+            }
+        }
+
+        /// <summary>
+        /// Ограничения для полей txtProdPrice, txtProdRetail и txtOrdTotal - можно вводить числа в виде десятичных дробей (, и 2 числа после неё)
+        /// </summary>
+        private void OnlyDigits(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != ',') e.Handled = true;
+        }
+
+        /// <summary>
+        /// Ограничения для полей txtStockQty и txtStockMin (можно вводить только целые числа) 
+        /// </summary>
+        private void OnlyWholeNumbers(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
             }
         }
 

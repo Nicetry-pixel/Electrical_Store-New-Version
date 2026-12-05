@@ -10,10 +10,6 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
-            this.btnBackup.Click += new EventHandler(this.btnBackup_Click);
-            this.btnRestore.Click += new EventHandler(this.btnRestore_Click);
-            this.btnExit.Click += new EventHandler(this.btnExit_Click);
-
             this.FormClosing += AdminToolsForm_FormClosing;
         }
 
@@ -43,10 +39,10 @@ namespace Electrical_Store
             {
                 try
                 {
-                    string mysqldumpPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe";
+                    string mysqldumpPath = "mysqldump.exe"; 
                     string dbName = "electrical store";
                     string user = "root";
-                    string password = "root";
+                    string password = "root123";
 
                     string arguments = $"--host=localhost --user={user} --password={password} --databases \"{dbName}\" --result-file=\"{sfd.FileName}\"";
 
@@ -98,7 +94,7 @@ namespace Electrical_Store
 
             try
             {
-                string mysqlPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe";
+                string mysqlPath = "mysql.exe";
                 string dbName = "electrical store";
                 string user = "root";
                 string password = "root";

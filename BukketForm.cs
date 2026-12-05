@@ -24,6 +24,13 @@ namespace Electrical_Store
             InitializeComponent();
             this.FormClosing += BukketForm_FormClosing;
 
+            this.txtClientName.TextChanged += (s, e) => {
+                if (string.IsNullOrEmpty(txtClientName.Text)) return;
+                int pos = txtClientName.SelectionStart;
+                txtClientName.Text = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(txtClientName.Text.ToLower());
+                txtClientName.SelectionStart = pos;
+            };
+
             LoadProductsToCombo();
             UpdateGrid();
         }

@@ -23,7 +23,9 @@ namespace Electrical_Store
             if (e.CloseReason == CloseReason.UserClosing)
             {
                 SessionManager.StopTracking();
-                Application.Exit();
+                LoginForm login = new LoginForm();
+                login.Show();
+                this.Hide();
             }
         }
 
@@ -122,6 +124,12 @@ namespace Electrical_Store
             LoginForm login = new LoginForm();
             login.Show();
             this.Close();
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            new DictForm().Show();
+            this.Hide();
         }
     }
 }

@@ -18,6 +18,15 @@ namespace Electrical_Store
             InitializeComponent();
             this.FormClosing += UserForm_FormClosing;
 
+            comboBox1.Items.AddRange(new object[] { "5", "10", "20", "50" });
+            comboBox1.SelectedItem = "10";
+            comboBox1.SelectedIndexChanged += (s, e) => {
+                if (int.TryParse(comboBox1.SelectedItem.ToString(), out int size))
+                {
+                    pageSize = size; currentPage = 1; LoadUsers();
+                }
+            };
+
             this.txtSearch.TextChanged += (s, e) =>
             {
                 searchTerm = txtSearch.Text.Trim();
@@ -31,8 +40,8 @@ namespace Electrical_Store
             if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadUsers(); } };
             if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadUsers(); } };
 
-            try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
-            try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
+            //try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
+            //try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
 
             LoadUsers();
         }
@@ -236,7 +245,7 @@ namespace Electrical_Store
                         if (p.Length >= 5)
                         {
                             string query = $@"INSERT INTO users (login, full_name, email, phone, role_id, password) 
-                                              VALUES ('{p[0]}', '{p[1]}', '{p[2]}', '{p[3]}', 3, 'default123')";
+                                    VALUES ('{p[1]}', '{p[2]}', '{p[3]}', '{p[4]}', 3, 'default123')";
                             DbHelper.ExecuteNonQuery(query);
                             success++;
                         }
@@ -246,6 +255,24 @@ namespace Electrical_Store
                 }
                 catch (Exception ex) { MessageBox.Show("Ошибка импорта: " + ex.Message); }
             }
+        }
+
+        private void удалитьToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.SelectedRows.Count > 0)
+            {
+                int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id"].Value);
+                if (MessageBox.Show("Удалить?", "Подтверждение", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try { DbHelper.ExecuteNonQuery($"DELETE FROM users WHERE id = {id}"); LoadUsers(); }
+                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+                }
+            }
+        }
+
+        private void UserForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
