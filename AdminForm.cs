@@ -25,7 +25,7 @@ namespace Electrical_Store
                 SessionManager.StopTracking();
                 LoginForm login = new LoginForm();
                 login.Show();
-                this.Close();
+                this.Hide();
             }
         }
 
@@ -72,7 +72,7 @@ namespace Electrical_Store
         {
             UserForm user = new UserForm();
             user.Show();
-            this.Close();
+            this.Hide();
         }
 
         /// <summary>
@@ -82,7 +82,7 @@ namespace Electrical_Store
         {
             ProductForm product = new ProductForm();
             product.Show();
-            this.Close();
+            this.Hide();
         }
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace Electrical_Store
         {
             OrderForm order = new OrderForm();
             order.Show();
-            this.Close();
+            this.Hide();
         }
 
         /// <summary>
@@ -102,7 +102,7 @@ namespace Electrical_Store
         {
             StockForm stock = new StockForm();
             stock.Show();
-            this.Close();
+            this.Hide();
         }
 
         /// <summary>
@@ -129,7 +129,12 @@ namespace Electrical_Store
         private void button6_Click(object sender, EventArgs e)
         {
             new DictForm().Show();
-            this.Close();
+            this.Hide();
+        }
+
+        private void AdminForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

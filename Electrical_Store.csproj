@@ -228,6 +228,9 @@
     <EmbeddedResource Include="CreateForm.resx">
       <DependentUpon>CreateForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="DictForm.resx">
+      <DependentUpon>DictForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="InsertForm.resx">
       <DependentUpon>InsertForm.cs</DependentUpon>
     </EmbeddedResource>

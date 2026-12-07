@@ -67,7 +67,7 @@ namespace Electrical_Store
                 }
                 catch { /* Игнорируем ошибку, если БД нет */ }
                 new AdminForm().Show();
-                this.Close(); return;
+                this.Hide(); return;
             }
             if (login == "manager" && password == "manager")
             {

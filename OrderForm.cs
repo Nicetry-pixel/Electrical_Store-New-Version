@@ -43,6 +43,15 @@ namespace Electrical_Store
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
             }
 
+            if (Session.CurrentUserRoleId == 2)
+            {
+                if (btnExportCsv != null) btnExportCsv.Visible = false;
+                if (btnImportCsv != null) btnImportCsv.Visible = false;
+                if (btnReportExcel != null) btnReportExcel.Visible = false;
+                if (btnAdd != null) btnAdd.Visible = false;
+                if (btnEdit != null) btnEdit.Visible = false;
+            }
+
             this.txtSearch.TextChanged += (s, e) =>
             {
                 searchTerm = txtSearch.Text.Trim();

@@ -39,7 +39,7 @@ namespace Electrical_Store
                 try
                 {
                     // ВАЖНО: mysqldump.exe и mysql.exe должны лежать в папке bin/Debug рядом с вашим .exe
-                    string mysqldumpPath = "mysqldump.exe";
+                    string mysqldumpPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe";
                     string dbName = "electrical store";
 
                     // Берем данные из текстовых полей
@@ -98,7 +98,7 @@ namespace Electrical_Store
 
             try
             {
-                string mysqlPath = "mysql.exe"; // Утилита должна лежать в папке с программой
+                string mysqlPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe";
                 string host = txtHost.Text.Trim();
                 string user = txtUser.Text.Trim();
                 string password = txtPassword.Text.Trim();

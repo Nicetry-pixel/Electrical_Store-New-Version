@@ -23,7 +23,7 @@ namespace Electrical_Store
             cmbSort.Items.AddRange(new object[] { "По названию (А-Я)", "По количеству (убыв.)", "По количеству (возр.)" });
             cmbSort.SelectedIndex = 0;
 
-            if (Session.CurrentUserRoleId != 1 && Session.CurrentUserRoleId != 5)
+            if (Session.CurrentUserRoleId != 1 && Session.CurrentUserRoleId != 4)
             {
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;

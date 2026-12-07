@@ -54,6 +54,13 @@ namespace Electrical_Store
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
             }
+            if (Session.CurrentUserRoleId == 2) 
+            {
+                if (btnExportCsv != null) btnExportCsv.Visible = false; 
+                if (btnImportCsv != null) btnImportCsv.Visible = false;
+                if (btnReportExcel != null) btnReportExcel.Visible = false;
+                if (button5 != null) button5.Visible = false;
+            }
 
             this.txtSearch.TextChanged += (s, e) => { searchTerm = txtSearch.Text.Trim(); currentPage = 1; LoadProducts(); };
             if (this.cmbSort != null) this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
