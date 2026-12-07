@@ -58,20 +58,44 @@ namespace Electrical_Store
             if (login == "admin" && password == "admin")
             {
                 Session.CurrentUserRoleId = 1; // Запоминаем, что это Админ
+                Session.CurrentUserId = 1; 
+
+                try
+                {
+                    DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 1 LIMIT 1");
+                    if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
+                }
+                catch { /* Игнорируем ошибку, если БД нет */ }
                 new AdminForm().Show();
-                this.Hide(); return;
+                this.Close(); return;
             }
             if (login == "manager" && password == "manager")
             {
                 Session.CurrentUserRoleId = 2; // Товаровед
+                Session.CurrentUserId = 2;
+
+                try
+                {
+                    DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 2 LIMIT 1");
+                    if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
+                }
+                catch { /* Игнорируем ошибку, если БД нет */ }
                 new MechendaizerForm().Show();
-                this.Hide(); return;
+                this.Close(); return;
             }
             if ((login == "buyer" || login == "byuer") && (password == "buyer" || password == "byuer"))
             {
                 Session.CurrentUserRoleId = 4; // Продавец
+                Session.CurrentUserId = 4;
+
+                try
+                {
+                    DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 4 LIMIT 1");
+                    if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
+                }
+                catch { /* Игнорируем ошибку, если БД нет */ }
                 new BuyerForm().Show();
-                this.Hide(); return;
+                this.Close(); return;
             }
 
             // Проверка капчи
@@ -91,6 +115,7 @@ namespace Electrical_Store
             {
                 int roleId = Convert.ToInt32(dt.Rows[0]["role_id"]);
                 Session.CurrentUserRoleId = roleId; // Запоминаем роль из БД
+                Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
 
                 SessionManager.StartTracking();
 

@@ -142,7 +142,13 @@ namespace Electrical_Store
                 decimal total = 0;
                 foreach (var item in cart) total += item.Total;
 
-                int sellerId = (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3) ? 2 : 1;
+                int sellerId = Session.CurrentUserId;
+
+                if (sellerId == 0)
+                {
+                    DataTable dtUser = DbHelper.ExecuteQuery("SELECT id FROM users LIMIT 1");
+                    if (dtUser.Rows.Count > 0) sellerId = Convert.ToInt32(dtUser.Rows[0]["id"]);
+                }
 
                 decimal discountPercent = 0;
                 if (total >= 10000) discountPercent = 20;

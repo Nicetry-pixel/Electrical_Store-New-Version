@@ -253,49 +253,45 @@ namespace Electrical_Store
             {
                 try
                 {
-                    // Читаем файл с учетом кодировки (чтобы не было проблем с русскими буквами)
                     string[] lines = File.ReadAllLines(ofd.FileName, System.Text.Encoding.UTF8);
                     int successCount = 0;
                     int errorCount = 0;
 
-                    // Начинаем с 1, пропуская заголовок "id;Номер;Клиент..."
                     for (int i = 1; i < lines.Length; i++)
                     {
                         if (string.IsNullOrWhiteSpace(lines[i])) continue;
 
                         string[] parts = lines[i].Split(';');
 
-                        // Проверяем, что в строке действительно 7 колонок (как в вашем файле)
                         if (parts.Length >= 6)
                         {
                             try
                             {
-                                // Индекс 0 (id) пропускаем, база данных сама выдаст новый ID
-
-                                // Очищаем текстовые поля от одинарных кавычек, чтобы не сломать SQL
                                 string orderNum = parts[1].Trim().Replace("'", "''");
                                 string client = parts[2].Trim().Replace("'", "''");
                                 string phone = parts[3].Trim().Replace("'", "''");
                                 string status = parts[4].Trim().Replace("'", "''");
 
-                                // Сумма: заменяем запятую на точку (54000,00 -> 54000.00)
                                 string totalStr = parts[5].Trim().Replace(',', '.');
 
                                 if (!decimal.TryParse(totalStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal total))
                                 {
-                                    total = 0; // Если сумма битая, ставим 0
+                                    total = 0; 
                                 }
 
-                                // Формируем безопасный запрос
-                                string query = $@"INSERT INTO orders (order_number, customer_name, customer_phone, status, total_amount, seller_id) 
+                                string[] validStatuses = { "new", "processing", "shipped", "delivered", "cancelled" };
+                                if (Array.IndexOf(validStatuses, status) == -1) status = "new";
+
+                                string query = $@"INSERT IGNORE INTO orders (order_number, customer_name, customer_phone, status, total_amount, seller_id) 
                                           VALUES ('{orderNum}', '{client}', '{phone}', '{status}', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 1)";
 
-                                DbHelper.ExecuteNonQuery(query);
-                                successCount++;
+                                int rowsAffected = DbHelper.ExecuteNonQuery(query);
+                                if (rowsAffected > 0) successCount++;
+                                else errorCount++; 
                             }
                             catch
                             {
-                                errorCount++; // Если конкретная строка не вставилась, считаем её
+                                errorCount++;
                             }
                         }
                         else
@@ -304,11 +300,10 @@ namespace Electrical_Store
                         }
                     }
 
-                    // Выводим результат
-                    MessageBox.Show($"Импорт завершен!\nУспешно добавлено: {successCount}\nПропущено (ошибки формата): {errorCount}",
+                    MessageBox.Show($"Импорт завершен!\nУспешно добавлено: {successCount}\nПропущено (дубликаты или ошибки): {errorCount}",
                                     "Результат импорта", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    LoadOrders(); // Обновляем таблицу на форме
+                    LoadOrders();
                 }
                 catch (Exception ex)
                 {

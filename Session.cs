@@ -9,5 +9,6 @@ namespace Electrical_Store
     public static class Session
     {
         public static int CurrentUserRoleId { get; set; } = 0;
+        public static int CurrentUserId { get; set; } = 0;
     }
 }
