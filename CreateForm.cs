@@ -172,9 +172,10 @@ namespace Electrical_Store
                     int isActive = checkBox1.Checked ? 1 : 0;
                     string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
                     string safeFIO = txtUserFIO.Text.Replace("'", "''");
+                    string hashedPassword = HashHelper.HashPassword(txtUserPass.Text);
 
                     string query = $@"INSERT INTO users (login, password, full_name, email, phone, role_id, hire_date, is_active) 
-                                      VALUES ('{txtUserLogin.Text}', '{txtUserPass.Text}', '{safeFIO}', '{txtUserEmail.Text}', '{maskedTextBox1.Text}', {cmbUserRole.SelectedValue}, '{hireDate}', {isActive})";
+                    VALUES ('{txtUserLogin.Text}', '{hashedPassword}', '{safeFIO}', '{txtUserEmail.Text}', '{maskedTextBox1.Text}', {cmbUserRole.SelectedValue}, '{hireDate}', {isActive})";
                     DbHelper.ExecuteNonQuery(query);
                 }
                 else if (_entityType == "Product")

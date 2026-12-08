@@ -158,6 +158,7 @@
     <Compile Include="DictItemForm.Designer.cs">
       <DependentUpon>DictItemForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="HashHelper.cs" />
     <Compile Include="InsertForm.cs">
       <SubType>Form</SubType>
     </Compile>

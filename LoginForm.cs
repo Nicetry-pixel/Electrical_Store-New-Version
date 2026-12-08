@@ -108,24 +108,39 @@ namespace Electrical_Store
                 }
             }
 
-            string query = $"SELECT id, role_id, full_name FROM users WHERE login = '{login}' AND password = '{password}' AND is_active = 1";
+            string hashedInputPassword = HashHelper.HashPassword(password);
+
+            string query = $"SELECT id, role_id, password FROM users WHERE login = '{login}' AND is_active = 1";
             DataTable dt = DbHelper.ExecuteQuery(query);
 
             if (dt.Rows.Count > 0)
             {
-                int roleId = Convert.ToInt32(dt.Rows[0]["role_id"]);
-                Session.CurrentUserRoleId = roleId; // Запоминаем роль из БД
-                Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
+                string dbPasswordHash = dt.Rows[0]["password"].ToString();
 
-                SessionManager.StartTracking();
+                if (hashedInputPassword == dbPasswordHash)
+                {
+                    int roleId = Convert.ToInt32(dt.Rows[0]["role_id"]);
+                    Session.CurrentUserRoleId = roleId;
+                    Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
+                    SessionManager.StartTracking();
 
-                if (roleId == 1) { new AdminForm().Show(); }
-                else if (roleId == 2) { new MechendaizerForm().Show(); }
-                else if (roleId == 4) { new BuyerForm().Show(); }
-                else if (roleId == 3) { new BuyerForm().Show(); }
-                else { new AdminForm().Show(); }
+                    if (roleId == 1) { new AdminForm().Show(); }
+                    else if (roleId == 2) { new MechendaizerForm().Show(); }
+                    else if (roleId == 4 || roleId == 3) { new BuyerForm().Show(); }
+                    else { new AdminForm().Show(); }
 
-                this.Hide();
+                    this.Hide();
+                }
+                else
+                {
+                    failedAttempts++;
+                    if (failedAttempts == 1)
+                    {
+                        MessageBox.Show("Неверный логин или пароль. Введите капчу.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        ShowCaptcha();
+                    }
+                    else { TriggerBlock(); }
+                }
             }
             else
             {

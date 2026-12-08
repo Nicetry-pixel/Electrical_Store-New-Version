@@ -263,17 +263,18 @@ namespace Electrical_Store
                     string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
                     string phone = maskedTextBox1.Text;
                     string safeFIO = txtUserFIO.Text.Replace("'", "''");
+                    string hashedPassword = HashHelper.HashPassword(txtUserPass.Text);
 
                     string query = $@"UPDATE users SET 
-                                        login='{txtUserLogin.Text}', 
-                                        password='{txtUserPass.Text}', 
-                                        full_name='{safeFIO}', 
-                                        email='{txtUserEmail.Text}', 
-                                        phone='{phone}', 
-                                        role_id={cmbUserRole.SelectedValue},
-                                        hire_date='{hireDate}',
-                                        is_active={isActive}
-                                      WHERE id={_id}";
+                        login='{txtUserLogin.Text}', 
+                        password='{hashedPassword}', 
+                        full_name='{safeFIO}', 
+                        email='{txtUserEmail.Text}', 
+                        phone='{phone}', 
+                        role_id={cmbUserRole.SelectedValue},
+                        hire_date='{hireDate}',
+                        is_active={isActive}
+                        WHERE id={_id}";
 
                     DbHelper.ExecuteNonQuery(query);
                 }

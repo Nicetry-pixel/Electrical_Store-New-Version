@@ -15,11 +15,10 @@ namespace Electrical_Store
             //this.btnBackup.Click += new EventHandler(this.btnBackup_Click);
             //this.btnRestore.Click += new EventHandler(this.btnRestore_Click);
             //this.btnExit.Click += (s, e) => { new AdminForm().Show(); this.Close(); };
-
-            // Ставим значения по умолчанию (можно изменить вручную)
             txtHost.Text = "localhost";
+            txtDbName.Text = "electrical store";
             txtUser.Text = "root";
-            txtPassword.Text = "root"; // Укажите ваш текущий пароль
+            txtPassword.Text = "root"; 
             txtPassword.PasswordChar = '*';
         }
 
@@ -40,7 +39,7 @@ namespace Electrical_Store
                 {
                     // ВАЖНО: mysqldump.exe и mysql.exe должны лежать в папке bin/Debug рядом с вашим .exe
                     string mysqldumpPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe";
-                    string dbName = "electrical store";
+                    string dbName = txtDbName.Text.Trim();
 
                     // Берем данные из текстовых полей
                     string host = txtHost.Text.Trim();
@@ -100,6 +99,7 @@ namespace Electrical_Store
             {
                 string mysqlPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe";
                 string host = txtHost.Text.Trim();
+                //string dbname = txtDbName.Text.Trim();
                 string user = txtUser.Text.Trim();
                 string password = txtPassword.Text.Trim();
 
