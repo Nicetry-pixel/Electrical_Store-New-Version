@@ -117,6 +117,7 @@
             this.Controls.Add(this.button4);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Margin = new System.Windows.Forms.Padding(2);
+            this.MaximumSize = new System.Drawing.Size(1024, 768);
             this.MinimumSize = new System.Drawing.Size(604, 332);
             this.Name = "BuyerForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

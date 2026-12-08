@@ -322,5 +322,10 @@ namespace Electrical_Store
                 }
             }
         }
+
+        private void panelUser_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

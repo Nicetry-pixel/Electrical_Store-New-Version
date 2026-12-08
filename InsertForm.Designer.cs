@@ -52,6 +52,7 @@
             this.cmbStockProduct = new System.Windows.Forms.ComboBox();
             this.lblStockProduct = new System.Windows.Forms.Label();
             this.panelOrder = new System.Windows.Forms.Panel();
+            this.maskedTextBox2 = new System.Windows.Forms.MaskedTextBox();
             this.txtOrdTotal = new System.Windows.Forms.TextBox();
             this.lblOrdTotal = new System.Windows.Forms.Label();
             this.cmbOrdStatus = new System.Windows.Forms.ComboBox();
@@ -63,7 +64,6 @@
             this.lblOrdNumber = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
-            this.maskedTextBox2 = new System.Windows.Forms.MaskedTextBox();
             this.panelUser.SuspendLayout();
             this.panelProduct.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).BeginInit();
@@ -91,7 +91,7 @@
             this.panelUser.Controls.Add(this.lblUserFIO);
             this.panelUser.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelUser.Location = new System.Drawing.Point(0, 0);
-            this.panelUser.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelUser.Margin = new System.Windows.Forms.Padding(2);
             this.panelUser.Name = "panelUser";
             this.panelUser.Size = new System.Drawing.Size(412, 309);
             this.panelUser.TabIndex = 5;
@@ -101,7 +101,7 @@
             // 
             this.checkBox1.AutoSize = true;
             this.checkBox1.Location = new System.Drawing.Point(135, 244);
-            this.checkBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.checkBox1.Margin = new System.Windows.Forms.Padding(2);
             this.checkBox1.Name = "checkBox1";
             this.checkBox1.Size = new System.Drawing.Size(68, 17);
             this.checkBox1.TabIndex = 0;
@@ -110,7 +110,7 @@
             // dateTimePicker1
             // 
             this.dateTimePicker1.Location = new System.Drawing.Point(135, 211);
-            this.dateTimePicker1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dateTimePicker1.Margin = new System.Windows.Forms.Padding(2);
             this.dateTimePicker1.Name = "dateTimePicker1";
             this.dateTimePicker1.Size = new System.Drawing.Size(151, 20);
             this.dateTimePicker1.TabIndex = 1;
@@ -129,7 +129,7 @@
             // 
             this.cmbUserRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbUserRole.Location = new System.Drawing.Point(135, 179);
-            this.cmbUserRole.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbUserRole.Margin = new System.Windows.Forms.Padding(2);
             this.cmbUserRole.Name = "cmbUserRole";
             this.cmbUserRole.Size = new System.Drawing.Size(151, 21);
             this.cmbUserRole.TabIndex = 3;
@@ -147,7 +147,7 @@
             // maskedTextBox1
             // 
             this.maskedTextBox1.Location = new System.Drawing.Point(135, 146);
-            this.maskedTextBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.maskedTextBox1.Margin = new System.Windows.Forms.Padding(2);
             this.maskedTextBox1.Mask = "+7 (999) 000-00-00";
             this.maskedTextBox1.Name = "maskedTextBox1";
             this.maskedTextBox1.Size = new System.Drawing.Size(151, 20);
@@ -166,7 +166,7 @@
             // txtUserEmail
             // 
             this.txtUserEmail.Location = new System.Drawing.Point(135, 114);
-            this.txtUserEmail.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtUserEmail.Margin = new System.Windows.Forms.Padding(2);
             this.txtUserEmail.Name = "txtUserEmail";
             this.txtUserEmail.Size = new System.Drawing.Size(151, 20);
             this.txtUserEmail.TabIndex = 7;
@@ -184,7 +184,7 @@
             // txtUserPass
             // 
             this.txtUserPass.Location = new System.Drawing.Point(135, 81);
-            this.txtUserPass.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtUserPass.Margin = new System.Windows.Forms.Padding(2);
             this.txtUserPass.Name = "txtUserPass";
             this.txtUserPass.Size = new System.Drawing.Size(151, 20);
             this.txtUserPass.TabIndex = 9;
@@ -202,7 +202,7 @@
             // txtUserLogin
             // 
             this.txtUserLogin.Location = new System.Drawing.Point(135, 49);
-            this.txtUserLogin.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtUserLogin.Margin = new System.Windows.Forms.Padding(2);
             this.txtUserLogin.Name = "txtUserLogin";
             this.txtUserLogin.Size = new System.Drawing.Size(151, 20);
             this.txtUserLogin.TabIndex = 11;
@@ -220,7 +220,7 @@
             // txtUserFIO
             // 
             this.txtUserFIO.Location = new System.Drawing.Point(135, 16);
-            this.txtUserFIO.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtUserFIO.Margin = new System.Windows.Forms.Padding(2);
             this.txtUserFIO.Name = "txtUserFIO";
             this.txtUserFIO.Size = new System.Drawing.Size(151, 20);
             this.txtUserFIO.TabIndex = 13;
@@ -254,7 +254,7 @@
             this.panelProduct.Controls.Add(this.lblProdSKU);
             this.panelProduct.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelProduct.Location = new System.Drawing.Point(0, 309);
-            this.panelProduct.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelProduct.Margin = new System.Windows.Forms.Padding(2);
             this.panelProduct.Name = "panelProduct";
             this.panelProduct.Size = new System.Drawing.Size(412, 309);
             this.panelProduct.TabIndex = 4;
@@ -266,7 +266,7 @@
             this.btnUploadPhoto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnUploadPhoto.ForeColor = System.Drawing.Color.White;
             this.btnUploadPhoto.Location = new System.Drawing.Point(270, 146);
-            this.btnUploadPhoto.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnUploadPhoto.Margin = new System.Windows.Forms.Padding(2);
             this.btnUploadPhoto.Name = "btnUploadPhoto";
             this.btnUploadPhoto.Size = new System.Drawing.Size(112, 24);
             this.btnUploadPhoto.TabIndex = 0;
@@ -277,7 +277,7 @@
             // 
             this.picProductPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.picProductPreview.Location = new System.Drawing.Point(270, 16);
-            this.picProductPreview.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.picProductPreview.Margin = new System.Windows.Forms.Padding(2);
             this.picProductPreview.Name = "picProductPreview";
             this.picProductPreview.Size = new System.Drawing.Size(113, 122);
             this.picProductPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -287,7 +287,7 @@
             // txtProdRetail
             // 
             this.txtProdRetail.Location = new System.Drawing.Point(105, 179);
-            this.txtProdRetail.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtProdRetail.Margin = new System.Windows.Forms.Padding(2);
             this.txtProdRetail.Name = "txtProdRetail";
             this.txtProdRetail.Size = new System.Drawing.Size(151, 20);
             this.txtProdRetail.TabIndex = 2;
@@ -305,7 +305,7 @@
             // txtProdPrice
             // 
             this.txtProdPrice.Location = new System.Drawing.Point(105, 146);
-            this.txtProdPrice.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtProdPrice.Margin = new System.Windows.Forms.Padding(2);
             this.txtProdPrice.Name = "txtProdPrice";
             this.txtProdPrice.Size = new System.Drawing.Size(151, 20);
             this.txtProdPrice.TabIndex = 4;
@@ -323,7 +323,7 @@
             // txtProdBrand
             // 
             this.txtProdBrand.Location = new System.Drawing.Point(105, 114);
-            this.txtProdBrand.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtProdBrand.Margin = new System.Windows.Forms.Padding(2);
             this.txtProdBrand.Name = "txtProdBrand";
             this.txtProdBrand.Size = new System.Drawing.Size(151, 20);
             this.txtProdBrand.TabIndex = 6;
@@ -342,7 +342,7 @@
             // 
             this.cmbProdCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbProdCategory.Location = new System.Drawing.Point(105, 81);
-            this.cmbProdCategory.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbProdCategory.Margin = new System.Windows.Forms.Padding(2);
             this.cmbProdCategory.Name = "cmbProdCategory";
             this.cmbProdCategory.Size = new System.Drawing.Size(151, 21);
             this.cmbProdCategory.TabIndex = 8;
@@ -360,7 +360,7 @@
             // txtProdName
             // 
             this.txtProdName.Location = new System.Drawing.Point(105, 49);
-            this.txtProdName.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtProdName.Margin = new System.Windows.Forms.Padding(2);
             this.txtProdName.Name = "txtProdName";
             this.txtProdName.Size = new System.Drawing.Size(151, 20);
             this.txtProdName.TabIndex = 10;
@@ -378,7 +378,7 @@
             // txtProdSKU
             // 
             this.txtProdSKU.Location = new System.Drawing.Point(105, 16);
-            this.txtProdSKU.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtProdSKU.Margin = new System.Windows.Forms.Padding(2);
             this.txtProdSKU.Name = "txtProdSKU";
             this.txtProdSKU.Size = new System.Drawing.Size(151, 20);
             this.txtProdSKU.TabIndex = 12;
@@ -406,7 +406,7 @@
             this.panelStock.Controls.Add(this.lblStockProduct);
             this.panelStock.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelStock.Location = new System.Drawing.Point(0, 618);
-            this.panelStock.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelStock.Margin = new System.Windows.Forms.Padding(2);
             this.panelStock.Name = "panelStock";
             this.panelStock.Size = new System.Drawing.Size(412, 244);
             this.panelStock.TabIndex = 3;
@@ -415,7 +415,7 @@
             // txtStockLoc
             // 
             this.txtStockLoc.Location = new System.Drawing.Point(135, 114);
-            this.txtStockLoc.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtStockLoc.Margin = new System.Windows.Forms.Padding(2);
             this.txtStockLoc.Name = "txtStockLoc";
             this.txtStockLoc.Size = new System.Drawing.Size(151, 20);
             this.txtStockLoc.TabIndex = 0;
@@ -433,7 +433,7 @@
             // txtStockMin
             // 
             this.txtStockMin.Location = new System.Drawing.Point(135, 81);
-            this.txtStockMin.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtStockMin.Margin = new System.Windows.Forms.Padding(2);
             this.txtStockMin.Name = "txtStockMin";
             this.txtStockMin.Size = new System.Drawing.Size(151, 20);
             this.txtStockMin.TabIndex = 2;
@@ -451,7 +451,7 @@
             // txtStockQty
             // 
             this.txtStockQty.Location = new System.Drawing.Point(135, 49);
-            this.txtStockQty.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtStockQty.Margin = new System.Windows.Forms.Padding(2);
             this.txtStockQty.Name = "txtStockQty";
             this.txtStockQty.Size = new System.Drawing.Size(151, 20);
             this.txtStockQty.TabIndex = 4;
@@ -470,7 +470,7 @@
             // 
             this.cmbStockProduct.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbStockProduct.Location = new System.Drawing.Point(135, 16);
-            this.cmbStockProduct.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbStockProduct.Margin = new System.Windows.Forms.Padding(2);
             this.cmbStockProduct.Name = "cmbStockProduct";
             this.cmbStockProduct.Size = new System.Drawing.Size(151, 21);
             this.cmbStockProduct.TabIndex = 6;
@@ -500,16 +500,25 @@
             this.panelOrder.Controls.Add(this.lblOrdNumber);
             this.panelOrder.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelOrder.Location = new System.Drawing.Point(0, 862);
-            this.panelOrder.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelOrder.Margin = new System.Windows.Forms.Padding(2);
             this.panelOrder.Name = "panelOrder";
             this.panelOrder.Size = new System.Drawing.Size(412, 309);
             this.panelOrder.TabIndex = 2;
             this.panelOrder.Visible = false;
             // 
+            // maskedTextBox2
+            // 
+            this.maskedTextBox2.Location = new System.Drawing.Point(120, 81);
+            this.maskedTextBox2.Margin = new System.Windows.Forms.Padding(2);
+            this.maskedTextBox2.Mask = "+7 (999) 000-00-00";
+            this.maskedTextBox2.Name = "maskedTextBox2";
+            this.maskedTextBox2.Size = new System.Drawing.Size(151, 20);
+            this.maskedTextBox2.TabIndex = 10;
+            // 
             // txtOrdTotal
             // 
             this.txtOrdTotal.Location = new System.Drawing.Point(120, 146);
-            this.txtOrdTotal.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtOrdTotal.Margin = new System.Windows.Forms.Padding(2);
             this.txtOrdTotal.Name = "txtOrdTotal";
             this.txtOrdTotal.Size = new System.Drawing.Size(151, 20);
             this.txtOrdTotal.TabIndex = 0;
@@ -528,7 +537,7 @@
             // 
             this.cmbOrdStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbOrdStatus.Location = new System.Drawing.Point(120, 114);
-            this.cmbOrdStatus.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbOrdStatus.Margin = new System.Windows.Forms.Padding(2);
             this.cmbOrdStatus.Name = "cmbOrdStatus";
             this.cmbOrdStatus.Size = new System.Drawing.Size(151, 21);
             this.cmbOrdStatus.TabIndex = 2;
@@ -556,7 +565,7 @@
             // txtOrdCust
             // 
             this.txtOrdCust.Location = new System.Drawing.Point(120, 49);
-            this.txtOrdCust.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtOrdCust.Margin = new System.Windows.Forms.Padding(2);
             this.txtOrdCust.Name = "txtOrdCust";
             this.txtOrdCust.Size = new System.Drawing.Size(151, 20);
             this.txtOrdCust.TabIndex = 6;
@@ -574,7 +583,7 @@
             // txtOrdNumber
             // 
             this.txtOrdNumber.Location = new System.Drawing.Point(120, 16);
-            this.txtOrdNumber.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtOrdNumber.Margin = new System.Windows.Forms.Padding(2);
             this.txtOrdNumber.Name = "txtOrdNumber";
             this.txtOrdNumber.Size = new System.Drawing.Size(151, 20);
             this.txtOrdNumber.TabIndex = 8;
@@ -596,7 +605,7 @@
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.ForeColor = System.Drawing.Color.White;
             this.btnSave.Location = new System.Drawing.Point(90, 285);
-            this.btnSave.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnSave.Margin = new System.Windows.Forms.Padding(2);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(90, 32);
             this.btnSave.TabIndex = 1;
@@ -611,22 +620,13 @@
             this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExit.ForeColor = System.Drawing.Color.White;
             this.btnExit.Location = new System.Drawing.Point(225, 285);
-            this.btnExit.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnExit.Margin = new System.Windows.Forms.Padding(2);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(90, 32);
             this.btnExit.TabIndex = 0;
             this.btnExit.Text = "Выход";
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
-            // 
-            // maskedTextBox2
-            // 
-            this.maskedTextBox2.Location = new System.Drawing.Point(120, 81);
-            this.maskedTextBox2.Margin = new System.Windows.Forms.Padding(2);
-            this.maskedTextBox2.Mask = "+7 (999) 000-00-00";
-            this.maskedTextBox2.Name = "maskedTextBox2";
-            this.maskedTextBox2.Size = new System.Drawing.Size(151, 20);
-            this.maskedTextBox2.TabIndex = 10;
             // 
             // InsertForm
             // 
@@ -641,7 +641,8 @@
             this.Controls.Add(this.panelProduct);
             this.Controls.Add(this.panelUser);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
+            this.MaximumSize = new System.Drawing.Size(1024, 768);
             this.MinimumSize = new System.Drawing.Size(379, 373);
             this.Name = "InsertForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

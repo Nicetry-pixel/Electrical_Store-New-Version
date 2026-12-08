@@ -52,6 +52,7 @@
             this.cmbStockProduct = new System.Windows.Forms.ComboBox();
             this.lblStockProduct = new System.Windows.Forms.Label();
             this.panelOrder = new System.Windows.Forms.Panel();
+            this.mskOrderPhone = new System.Windows.Forms.MaskedTextBox();
             this.txtOrdTotal = new System.Windows.Forms.TextBox();
             this.lblOrdTotal = new System.Windows.Forms.Label();
             this.cmbOrdStatus = new System.Windows.Forms.ComboBox();
@@ -63,7 +64,6 @@
             this.lblOrdNumber = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
-            this.mskOrderPhone = new System.Windows.Forms.MaskedTextBox();
             this.panelUser.SuspendLayout();
             this.panelProduct.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).BeginInit();
@@ -96,6 +96,7 @@
             this.panelUser.Size = new System.Drawing.Size(412, 309);
             this.panelUser.TabIndex = 5;
             this.panelUser.Visible = false;
+            this.panelUser.Paint += new System.Windows.Forms.PaintEventHandler(this.panelUser_Paint);
             // 
             // checkBox1
             // 
@@ -506,6 +507,15 @@
             this.panelOrder.TabIndex = 2;
             this.panelOrder.Visible = false;
             // 
+            // mskOrderPhone
+            // 
+            this.mskOrderPhone.Location = new System.Drawing.Point(120, 81);
+            this.mskOrderPhone.Margin = new System.Windows.Forms.Padding(2);
+            this.mskOrderPhone.Mask = "+7 (999) 000-00-00";
+            this.mskOrderPhone.Name = "mskOrderPhone";
+            this.mskOrderPhone.Size = new System.Drawing.Size(151, 20);
+            this.mskOrderPhone.TabIndex = 10;
+            // 
             // txtOrdTotal
             // 
             this.txtOrdTotal.Location = new System.Drawing.Point(120, 146);
@@ -619,15 +629,6 @@
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
             // 
-            // mskOrderPhone
-            // 
-            this.mskOrderPhone.Location = new System.Drawing.Point(120, 81);
-            this.mskOrderPhone.Margin = new System.Windows.Forms.Padding(2);
-            this.mskOrderPhone.Mask = "+7 (999) 000-00-00";
-            this.mskOrderPhone.Name = "mskOrderPhone";
-            this.mskOrderPhone.Size = new System.Drawing.Size(151, 20);
-            this.mskOrderPhone.TabIndex = 10;
-            // 
             // CreateForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -642,6 +643,7 @@
             this.Controls.Add(this.panelUser);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Margin = new System.Windows.Forms.Padding(2);
+            this.MaximumSize = new System.Drawing.Size(1024, 768);
             this.MinimumSize = new System.Drawing.Size(379, 373);
             this.Name = "CreateForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
