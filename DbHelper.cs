@@ -1,6 +1,7 @@
 ﻿using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Linq;
 using System.Text;
@@ -10,13 +11,22 @@ namespace Electrical_Store
 {
     internal class DbHelper
     {
-        // Укажите ваши данные для подключения
-        private static readonly string connectionString = "server=localhost;user=root;database=electrical store;password=root123;";
-        //private static readonly string connectionString = "server=localhost;user=root;database=electrical store;password=root;";
+        /// <summary>
+        /// Получает строку подключения из файла App.config.
+        /// </summary>
+        public static string GetConnectionString()
+        {
+            var settings = ConfigurationManager.ConnectionStrings["MyDbConnection"];
+            if (settings != null)
+                return settings.ConnectionString;
+
+            // Значение по умолчанию, если в конфиге ничего нет
+            return "server=localhost;user=root;database=electrical store;password=root;";
+        }
 
         public static MySqlConnection GetConnection()
         {
-            return new MySqlConnection(connectionString);
+            return new MySqlConnection(GetConnectionString());
         }
 
         public static DataTable ExecuteQuery(string query)

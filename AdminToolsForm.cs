@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
@@ -30,52 +31,36 @@ namespace Electrical_Store
             SaveFileDialog sfd = new SaveFileDialog
             {
                 Filter = "SQL дамп (*.sql)|*.sql",
-                FileName = "backup_electrical_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sql"
+                FileName = "backup_" + txtDbName.Text + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sql"
             };
 
             if (sfd.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
-                    // ВАЖНО: mysqldump.exe и mysql.exe должны лежать в папке bin/Debug рядом с вашим .exe
-                    string mysqldumpPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe";
-                    string dbName = txtDbName.Text.Trim();
+                    string mysqldumpPath = FindMySqlExecutable("mysqldump.exe");
+                    if (mysqldumpPath == null) { MessageBox.Show("Не найден mysqldump.exe"); return; }
 
-                    // Берем данные из текстовых полей
-                    string host = txtHost.Text.Trim();
-                    string user = txtUser.Text.Trim();
-                    string password = txtPassword.Text.Trim();
-
-                    // Добавлен --default-character-set=utf8mb4 (для русских букв)
-                    // Добавлен --routines --triggers (для полноты структуры)
-                    string arguments = $"--host={host} --user={user} --password={password} --databases \"{dbName}\" --default-character-set=utf8mb4 --result-file=\"{sfd.FileName}\"";
+                    string arguments = $"--host={txtHost.Text} --user={txtUser.Text} --password=\"{txtPassword.Text}\" --databases \"{txtDbName.Text}\" --default-character-set=utf8mb4 --result-file=\"{sfd.FileName}\"";
 
                     ProcessStartInfo psi = new ProcessStartInfo
                     {
                         FileName = mysqldumpPath,
                         Arguments = arguments,
                         WindowStyle = ProcessWindowStyle.Hidden,
-                        CreateNoWindow = true,
-                        UseShellExecute = false
+                        CreateNoWindow = true
                     };
 
                     using (Process process = Process.Start(psi))
                     {
                         process.WaitForExit();
                         if (process.ExitCode == 0)
-                        {
-                            MessageBox.Show($"Резервная копия успешно создана:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        }
+                            MessageBox.Show($"Бэкап успешно создан:\n{sfd.FileName}", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         else
-                        {
-                            MessageBox.Show("Ошибка при создании дампа. Проверьте логин, пароль или путь к mysqldump.exe.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
+                            MessageBox.Show("Ошибка при создании дампа.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Не удалось запустить mysqldump:\n" + ex.Message + "\nУбедитесь, что mysqldump.exe лежит в папке с программой.", "Критическая ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
             }
         }
 
@@ -84,27 +69,19 @@ namespace Electrical_Store
         /// </summary>
         private void btnRestore_Click(object sender, EventArgs e)
         {
-            OpenFileDialog ofd = new OpenFileDialog
-            {
-                Filter = "SQL дамп (*.sql)|*.sql",
-                Title = "Выберите файл резервной копии"
-            };
-
+            OpenFileDialog ofd = new OpenFileDialog { Filter = "SQL дамп (*.sql)|*.sql" };
             if (ofd.ShowDialog() != DialogResult.OK) return;
 
-            if (MessageBox.Show("ВНИМАНИЕ! Восстановление БД перезапишет текущие данные!\nВы уверены?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            if (MessageBox.Show("Восстановление перезапишет данные. Продолжить?", "Внимание", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
 
             try
             {
-                string mysqlPath = @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe";
-                string host = txtHost.Text.Trim();
-                //string dbname = txtDbName.Text.Trim();
-                string user = txtUser.Text.Trim();
-                string password = txtPassword.Text.Trim();
+                string mysqlPath = FindMySqlExecutable("mysql.exe");
+                if (mysqlPath == null) { MessageBox.Show("Не найден mysql.exe"); return; }
 
-                // ВАЖНО: Мы НЕ указываем имя базы данных в конце, так как оно уже есть в самом файле дампа.
-                string arguments = $"--host={host} --user={user} --password=\"{password}\" --default-character-set=utf8mb4 --binary-mode";
+                // Указываем БД, чтобы mysql.exe знал, куда импортировать
+                string arguments = $"--host={txtHost.Text} --user={txtUser.Text} --password=\"{txtPassword.Text}\" --default-character-set=utf8mb4 --binary-mode \"{txtDbName.Text}\"";
 
                 ProcessStartInfo psi = new ProcessStartInfo
                 {
@@ -115,56 +92,36 @@ namespace Electrical_Store
                     RedirectStandardInput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,
-                    // Указываем кодировку консоли, чтобы русские буквы читались нормально
                     StandardErrorEncoding = System.Text.Encoding.GetEncoding(866)
                 };
 
                 using (Process process = Process.Start(psi))
                 {
-                    // Передаем файл побайтово, чтобы не повредить картинки (BLOB)
-                    using (System.IO.FileStream fileStream = new System.IO.FileStream(ofd.FileName, System.IO.FileMode.Open, System.IO.FileAccess.Read))
-                    using (System.IO.Stream stdin = process.StandardInput.BaseStream)
+                    using (FileStream fileStream = new FileStream(ofd.FileName, FileMode.Open, FileAccess.Read))
+                    using (Stream stdin = process.StandardInput.BaseStream)
                     {
                         byte[] buffer = new byte[8192];
                         int bytesRead;
                         while ((bytesRead = fileStream.Read(buffer, 0, buffer.Length)) > 0)
-                        {
                             stdin.Write(buffer, 0, bytesRead);
-                        }
                         stdin.Close();
                     }
 
-                    // Читаем ошибки
                     string errorOutput = process.StandardError.ReadToEnd();
                     process.WaitForExit();
 
                     if (process.ExitCode == 0)
-                    {
-                        MessageBox.Show("База данных успешно восстановлена!\nПожалуйста, перезапустите приложение.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+                        MessageBox.Show("База данных успешно восстановлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     else
                     {
-                        // Убираем стандартное предупреждение о пароле, чтобы не пугать пользователя
                         if (errorOutput.Contains("Using a password on the command line interface can be insecure"))
-                        {
                             errorOutput = errorOutput.Replace("mysql: [Warning] Using a password on the command line interface can be insecure.", "").Trim();
-                        }
 
-                        if (string.IsNullOrWhiteSpace(errorOutput))
-                        {
-                            MessageBox.Show("Восстановление завершено (с предупреждениями).", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        }
-                        else
-                        {
-                            MessageBox.Show($"Ошибка восстановления:\n{errorOutput}", "Ошибка БД", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
+                        MessageBox.Show($"Ошибка восстановления:\n{errorOutput}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Не удалось запустить mysql.exe:\n" + ex.Message + "\nУбедитесь, что файл mysql.exe лежит в папке с программой.", "Критическая ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
         }
 
         private void btnExit_Click(object sender, EventArgs e)
@@ -172,6 +129,83 @@ namespace Electrical_Store
             AdminForm admin = new AdminForm();
             admin.Show();
             this.Close();
+        }
+
+        /// <summary>
+        /// Сохраняет новые настройки в App.config и активирует кнопку проверки.
+        /// </summary>
+        private void btnSaveDb_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string host = txtHost.Text.Trim();
+                string dbName = txtDbName.Text.Trim();
+                string user = txtUser.Text.Trim();
+                string password = txtPassword.Text.Trim();
+
+                if (string.IsNullOrEmpty(host) || string.IsNullOrEmpty(dbName))
+                {
+                    MessageBox.Show("Заполните хост и название базы данных!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Формируем новую строку подключения
+                string newConnectionString = $"server={host};user={user};database={dbName};password={password};";
+
+                // Записываем её в App.config
+                Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                config.ConnectionStrings.ConnectionStrings["MyDbConnection"].ConnectionString = newConnectionString;
+                config.Save(ConfigurationSaveMode.Modified);
+                ConfigurationManager.RefreshSection("connectionStrings");
+
+                MessageBox.Show("Настройки успешно сохранены! Теперь можно проверить подключение.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                // Активируем кнопку проверки
+                btnConDb.Enabled = true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при сохранении настроек:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Проверяет доступность базы данных с новыми параметрами.
+        /// </summary>
+        private void btnConDb_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                {
+                    conn.Open(); // Пытаемся открыть соединение
+                    MessageBox.Show("Подключение к базе данных успешно установлено!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось подключиться к базе данных:\n" + ex.Message, "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Универсальный поиск утилит (сначала в папке программы, потом в стандартных местах).
+        /// </summary>
+        private string FindMySqlExecutable(string exeName)
+        {
+            string localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, exeName);
+            if (File.Exists(localPath)) return localPath;
+
+            string[] possiblePaths = {
+                $@"C:\Program Files\MySQL\MySQL Server 8.0\bin\{exeName}",
+                $@"C:\Program Files\MySQL\MySQL Server 8.4\bin\{exeName}",
+                $@"C:\xampp\mysql\bin\{exeName}"
+            };
+
+            foreach (string path in possiblePaths)
+                if (File.Exists(path)) return path;
+
+            return exeName; 
         }
     }
 }

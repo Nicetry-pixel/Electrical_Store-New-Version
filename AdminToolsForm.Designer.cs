@@ -24,6 +24,8 @@
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.txtDbName = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
+            this.btnSaveDb = new System.Windows.Forms.Button();
+            this.btnConDb = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // labelTitle
@@ -57,7 +59,7 @@
             this.btnBackup.BackColor = System.Drawing.Color.Black;
             this.btnBackup.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
             this.btnBackup.ForeColor = System.Drawing.Color.White;
-            this.btnBackup.Location = new System.Drawing.Point(92, 237);
+            this.btnBackup.Location = new System.Drawing.Point(11, 237);
             this.btnBackup.Margin = new System.Windows.Forms.Padding(2);
             this.btnBackup.Name = "btnBackup";
             this.btnBackup.Size = new System.Drawing.Size(250, 45);
@@ -72,7 +74,7 @@
             this.btnRestore.BackColor = System.Drawing.Color.Black;
             this.btnRestore.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
             this.btnRestore.ForeColor = System.Drawing.Color.White;
-            this.btnRestore.Location = new System.Drawing.Point(92, 298);
+            this.btnRestore.Location = new System.Drawing.Point(11, 295);
             this.btnRestore.Margin = new System.Windows.Forms.Padding(2);
             this.btnRestore.Name = "btnRestore";
             this.btnRestore.Size = new System.Drawing.Size(250, 45);
@@ -87,7 +89,7 @@
             this.btnExit.BackColor = System.Drawing.Color.Black;
             this.btnExit.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
             this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(92, 359);
+            this.btnExit.Location = new System.Drawing.Point(11, 359);
             this.btnExit.Margin = new System.Windows.Forms.Padding(2);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(250, 46);
@@ -168,12 +170,44 @@
             this.label4.TabIndex = 11;
             this.label4.Text = "Название БД";
             // 
+            // btnSaveDb
+            // 
+            this.btnSaveDb.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnSaveDb.BackColor = System.Drawing.Color.Black;
+            this.btnSaveDb.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
+            this.btnSaveDb.ForeColor = System.Drawing.Color.White;
+            this.btnSaveDb.Location = new System.Drawing.Point(280, 237);
+            this.btnSaveDb.Margin = new System.Windows.Forms.Padding(2);
+            this.btnSaveDb.Name = "btnSaveDb";
+            this.btnSaveDb.Size = new System.Drawing.Size(143, 66);
+            this.btnSaveDb.TabIndex = 13;
+            this.btnSaveDb.Text = "Сохранить настройки БД";
+            this.btnSaveDb.UseVisualStyleBackColor = false;
+            this.btnSaveDb.Click += new System.EventHandler(this.btnSaveDb_Click);
+            // 
+            // btnConDb
+            // 
+            this.btnConDb.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnConDb.BackColor = System.Drawing.Color.Black;
+            this.btnConDb.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
+            this.btnConDb.ForeColor = System.Drawing.Color.White;
+            this.btnConDb.Location = new System.Drawing.Point(280, 319);
+            this.btnConDb.Margin = new System.Windows.Forms.Padding(2);
+            this.btnConDb.Name = "btnConDb";
+            this.btnConDb.Size = new System.Drawing.Size(143, 72);
+            this.btnConDb.TabIndex = 14;
+            this.btnConDb.Text = "Проверить подключение к БД";
+            this.btnConDb.UseVisualStyleBackColor = false;
+            this.btnConDb.Click += new System.EventHandler(this.btnConDb_Click);
+            // 
             // AdminToolsForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
             this.ClientSize = new System.Drawing.Size(434, 416);
+            this.Controls.Add(this.btnConDb);
+            this.Controls.Add(this.btnSaveDb);
             this.Controls.Add(this.txtDbName);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.txtPassword);
@@ -209,5 +243,7 @@
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.TextBox txtDbName;
         private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Button btnSaveDb;
+        private System.Windows.Forms.Button btnConDb;
     }
 }
