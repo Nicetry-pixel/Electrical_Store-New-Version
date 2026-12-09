@@ -44,7 +44,7 @@
             this.button3.BackColor = System.Drawing.Color.Black;
             this.button3.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button3.ForeColor = System.Drawing.Color.White;
-            this.button3.Location = new System.Drawing.Point(9, 146);
+            this.button3.Location = new System.Drawing.Point(9, 134);
             this.button3.Margin = new System.Windows.Forms.Padding(2);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(150, 32);
@@ -58,7 +58,7 @@
             this.button4.BackColor = System.Drawing.Color.Black;
             this.button4.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button4.ForeColor = System.Drawing.Color.White;
-            this.button4.Location = new System.Drawing.Point(9, 195);
+            this.button4.Location = new System.Drawing.Point(9, 185);
             this.button4.Margin = new System.Windows.Forms.Padding(2);
             this.button4.Name = "button4";
             this.button4.Size = new System.Drawing.Size(150, 32);
@@ -72,7 +72,7 @@
             this.button1.BackColor = System.Drawing.Color.Black;
             this.button1.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button1.ForeColor = System.Drawing.Color.White;
-            this.button1.Location = new System.Drawing.Point(9, 244);
+            this.button1.Location = new System.Drawing.Point(11, 230);
             this.button1.Margin = new System.Windows.Forms.Padding(2);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(150, 32);
@@ -100,7 +100,7 @@
             this.btnTools.BackColor = System.Drawing.Color.Black;
             this.btnTools.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnTools.ForeColor = System.Drawing.Color.White;
-            this.btnTools.Location = new System.Drawing.Point(9, 286);
+            this.btnTools.Location = new System.Drawing.Point(9, 276);
             this.btnTools.Margin = new System.Windows.Forms.Padding(2);
             this.btnTools.Name = "btnTools";
             this.btnTools.Size = new System.Drawing.Size(150, 32);

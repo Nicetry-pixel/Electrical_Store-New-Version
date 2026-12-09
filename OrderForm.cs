@@ -17,6 +17,14 @@ namespace Electrical_Store
         public OrderForm()
         {
             InitializeComponent();
+            this.dataGridView1.CellMouseDown += (s, e) => {
+                if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+                {
+                    dataGridView1.ClearSelection();
+                    dataGridView1.Rows[e.RowIndex].Selected = true;
+                }
+            };
+            this.dataGridView1.CellMouseDown += dataGridView1_CellMouseDown;
             this.dataGridView1.DataBindingComplete += (s, e) => { ApplyRowColors(); };
             this.FormClosing += OrderForm_FormClosing;
 
@@ -37,10 +45,11 @@ namespace Electrical_Store
             }
 
 
-            if (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3)
+            if (Session.CurrentUserRoleId == 4)
             {
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
+                if (удалитьЗаказToolStripMenuItem != null) удалитьЗаказToolStripMenuItem.Visible = false;
             }
 
             if (Session.CurrentUserRoleId == 2)
@@ -48,6 +57,12 @@ namespace Electrical_Store
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
                 if (btnReportExcel != null) btnReportExcel.Visible = false;
+                if (btnAdd != null) btnAdd.Visible = false;
+                if (btnEdit != null) btnEdit.Visible = false;
+            }
+
+            if (Session.CurrentUserRoleId == 1)
+            {
                 if (btnAdd != null) btnAdd.Visible = false;
                 if (btnEdit != null) btnEdit.Visible = false;
             }
@@ -74,6 +89,24 @@ namespace Electrical_Store
             //try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
 
             LoadOrders();
+        }
+
+        private void dataGridView1_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+            {
+                dataGridView1.ClearSelection();
+                dataGridView1.Rows[e.RowIndex].Selected = true;
+            }
+        }
+
+        private void cmViewDetails_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.SelectedRows.Count > 0)
+            {
+                int orderId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id"].Value);
+                new OrderDetailsForm(orderId).ShowDialog();
+            }
         }
 
         /// <summary>
@@ -361,20 +394,52 @@ namespace Electrical_Store
             LoadOrders();
         }
 
+        /// <summary>
+        /// Обрабатывает двойной клик по заказу для просмотра деталей (только для Администратора).
+        /// </summary>
         private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (Session.CurrentUserRoleId != 1) return;
+
             if (e.RowIndex >= 0 && dataGridView1.Rows[e.RowIndex].Cells["id"].Value != null)
             {
-                if (Session.CurrentUserRoleId != 1) return;
+                int orderId = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
 
-                string status = dataGridView1.Rows[e.RowIndex].Cells["status"].Value.ToString();
-                if (status == "delivered" || status == "cancelled") return;
+                OrderDetailsForm detailsForm = new OrderDetailsForm(orderId);
+                detailsForm.ShowDialog();
+            }
+        }
+        /// <summary>
+        /// Обрабатывает удаление заказа через контекстное меню (ПКМ).
+        /// </summary>
+        private void cmDeleteOrder_Click(object sender, EventArgs e)
+        {
+            if (Session.CurrentUserRoleId != 1) return;
 
-                int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
-                if (MessageBox.Show("Удалить заказ?", "Подтверждение", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (dataGridView1.SelectedRows.Count > 0)
+            {
+                int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id"].Value);
+                string orderNum = dataGridView1.SelectedRows[0].Cells["order_number"].Value.ToString();
+                string status = dataGridView1.SelectedRows[0].Cells["status"].Value.ToString();
+
+                if (status == "delivered" || status == "cancelled")
                 {
-                    try { DbHelper.ExecuteNonQuery($"DELETE FROM orders WHERE id = {id}"); LoadOrders(); }
-                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+                    MessageBox.Show("Завершенный или отмененный заказ нельзя удалить!", "Запрещено", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (MessageBox.Show($"Вы точно хотите удалить заказ №{orderNum}?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        DbHelper.ExecuteNonQuery($"DELETE FROM orders WHERE id = {id}");
+                        MessageBox.Show("Заказ удален!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        LoadOrders(); 
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Ошибка при удалении: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
             }
         }

@@ -52,6 +52,7 @@
             this.cmbStockProduct = new System.Windows.Forms.ComboBox();
             this.lblStockProduct = new System.Windows.Forms.Label();
             this.panelOrder = new System.Windows.Forms.Panel();
+            this.maskedTextBox3 = new System.Windows.Forms.MaskedTextBox();
             this.maskedTextBox2 = new System.Windows.Forms.MaskedTextBox();
             this.txtOrdTotal = new System.Windows.Forms.TextBox();
             this.lblOrdTotal = new System.Windows.Forms.Label();
@@ -60,10 +61,10 @@
             this.lblOrdPhone = new System.Windows.Forms.Label();
             this.txtOrdCust = new System.Windows.Forms.TextBox();
             this.lblOrdCust = new System.Windows.Forms.Label();
-            this.txtOrdNumber = new System.Windows.Forms.TextBox();
             this.lblOrdNumber = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
+            this.btnEditComposition = new System.Windows.Forms.Button();
             this.panelUser.SuspendLayout();
             this.panelProduct.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).BeginInit();
@@ -488,6 +489,8 @@
             // panelOrder
             // 
             this.panelOrder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
+            this.panelOrder.Controls.Add(this.btnEditComposition);
+            this.panelOrder.Controls.Add(this.maskedTextBox3);
             this.panelOrder.Controls.Add(this.maskedTextBox2);
             this.panelOrder.Controls.Add(this.txtOrdTotal);
             this.panelOrder.Controls.Add(this.lblOrdTotal);
@@ -496,7 +499,6 @@
             this.panelOrder.Controls.Add(this.lblOrdPhone);
             this.panelOrder.Controls.Add(this.txtOrdCust);
             this.panelOrder.Controls.Add(this.lblOrdCust);
-            this.panelOrder.Controls.Add(this.txtOrdNumber);
             this.panelOrder.Controls.Add(this.lblOrdNumber);
             this.panelOrder.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelOrder.Location = new System.Drawing.Point(0, 862);
@@ -505,6 +507,15 @@
             this.panelOrder.Size = new System.Drawing.Size(412, 309);
             this.panelOrder.TabIndex = 2;
             this.panelOrder.Visible = false;
+            // 
+            // maskedTextBox3
+            // 
+            this.maskedTextBox3.Location = new System.Drawing.Point(120, 16);
+            this.maskedTextBox3.Margin = new System.Windows.Forms.Padding(2);
+            this.maskedTextBox3.Mask = "ORD-2029-99999";
+            this.maskedTextBox3.Name = "maskedTextBox3";
+            this.maskedTextBox3.Size = new System.Drawing.Size(151, 20);
+            this.maskedTextBox3.TabIndex = 11;
             // 
             // maskedTextBox2
             // 
@@ -580,14 +591,6 @@
             this.lblOrdCust.TabIndex = 7;
             this.lblOrdCust.Text = "ФИО Клиента:";
             // 
-            // txtOrdNumber
-            // 
-            this.txtOrdNumber.Location = new System.Drawing.Point(120, 16);
-            this.txtOrdNumber.Margin = new System.Windows.Forms.Padding(2);
-            this.txtOrdNumber.Name = "txtOrdNumber";
-            this.txtOrdNumber.Size = new System.Drawing.Size(151, 20);
-            this.txtOrdNumber.TabIndex = 8;
-            // 
             // lblOrdNumber
             // 
             this.lblOrdNumber.AutoSize = true;
@@ -604,7 +607,7 @@
             this.btnSave.BackColor = System.Drawing.Color.Black;
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(90, 285);
+            this.btnSave.Location = new System.Drawing.Point(90, 312);
             this.btnSave.Margin = new System.Windows.Forms.Padding(2);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(90, 32);
@@ -619,7 +622,7 @@
             this.btnExit.BackColor = System.Drawing.Color.Black;
             this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(225, 285);
+            this.btnExit.Location = new System.Drawing.Point(225, 312);
             this.btnExit.Margin = new System.Windows.Forms.Padding(2);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(90, 32);
@@ -628,12 +631,27 @@
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
             // 
+            // btnEditComposition
+            // 
+            this.btnEditComposition.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEditComposition.BackColor = System.Drawing.Color.Black;
+            this.btnEditComposition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEditComposition.ForeColor = System.Drawing.Color.White;
+            this.btnEditComposition.Location = new System.Drawing.Point(311, 94);
+            this.btnEditComposition.Margin = new System.Windows.Forms.Padding(2);
+            this.btnEditComposition.Name = "btnEditComposition";
+            this.btnEditComposition.Size = new System.Drawing.Size(90, 41);
+            this.btnEditComposition.TabIndex = 14;
+            this.btnEditComposition.Text = "Изменить состав";
+            this.btnEditComposition.UseVisualStyleBackColor = false;
+            this.btnEditComposition.Click += new System.EventHandler(this.btnEditComposition_Click);
+            // 
             // InsertForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
-            this.ClientSize = new System.Drawing.Size(412, 334);
+            this.ClientSize = new System.Drawing.Size(412, 361);
             this.Controls.Add(this.btnExit);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.panelOrder);
@@ -642,7 +660,7 @@
             this.Controls.Add(this.panelUser);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Margin = new System.Windows.Forms.Padding(2);
-            this.MaximumSize = new System.Drawing.Size(1024, 768);
+            this.MaximumSize = new System.Drawing.Size(500, 400);
             this.MinimumSize = new System.Drawing.Size(379, 373);
             this.Name = "InsertForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -679,10 +697,12 @@
         private System.Windows.Forms.TextBox txtStockQty, txtStockMin, txtStockLoc;
 
         private System.Windows.Forms.Label lblOrdNumber, lblOrdCust, lblOrdPhone, lblOrdStatus, lblOrdTotal;
-        private System.Windows.Forms.TextBox txtOrdNumber, txtOrdCust, txtOrdTotal;
+        private System.Windows.Forms.TextBox txtOrdCust, txtOrdTotal;
         private System.Windows.Forms.ComboBox cmbOrdStatus;
 
         private System.Windows.Forms.Button btnSave, btnExit;
         private System.Windows.Forms.MaskedTextBox maskedTextBox2;
+        private System.Windows.Forms.MaskedTextBox maskedTextBox3;
+        private System.Windows.Forms.Button btnEditComposition;
     }
 }

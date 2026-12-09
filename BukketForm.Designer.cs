@@ -25,6 +25,8 @@
             this.buttonRemove = new System.Windows.Forms.Button();
             this.buttonCheckout = new System.Windows.Forms.Button();
             this.button1 = new System.Windows.Forms.Button();
+            this.label5 = new System.Windows.Forms.Label();
+            this.txtPhone = new System.Windows.Forms.MaskedTextBox();
             ((System.ComponentModel.ISupportInitialize)(this.numQuantity)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCart)).BeginInit();
             this.SuspendLayout();
@@ -108,13 +110,13 @@
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvCart.DefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvCart.Location = new System.Drawing.Point(8, 73);
+            this.dgvCart.Location = new System.Drawing.Point(8, 99);
             this.dgvCart.Margin = new System.Windows.Forms.Padding(2);
             this.dgvCart.MultiSelect = false;
             this.dgvCart.Name = "dgvCart";
             this.dgvCart.ReadOnly = true;
             this.dgvCart.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCart.Size = new System.Drawing.Size(720, 325);
+            this.dgvCart.Size = new System.Drawing.Size(720, 350);
             this.dgvCart.TabIndex = 4;
             // 
             // label1
@@ -122,7 +124,7 @@
             this.label1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Verdana", 14F, System.Drawing.FontStyle.Bold);
-            this.label1.Location = new System.Drawing.Point(8, 414);
+            this.label1.Location = new System.Drawing.Point(8, 457);
             this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(188, 23);
@@ -168,7 +170,7 @@
             this.buttonRemove.BackColor = System.Drawing.Color.Black;
             this.buttonRemove.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
             this.buttonRemove.ForeColor = System.Drawing.Color.White;
-            this.buttonRemove.Location = new System.Drawing.Point(293, 410);
+            this.buttonRemove.Location = new System.Drawing.Point(293, 453);
             this.buttonRemove.Margin = new System.Windows.Forms.Padding(2);
             this.buttonRemove.Name = "buttonRemove";
             this.buttonRemove.Size = new System.Drawing.Size(172, 43);
@@ -183,7 +185,7 @@
             this.buttonCheckout.BackColor = System.Drawing.Color.Black;
             this.buttonCheckout.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
             this.buttonCheckout.ForeColor = System.Drawing.Color.White;
-            this.buttonCheckout.Location = new System.Drawing.Point(472, 410);
+            this.buttonCheckout.Location = new System.Drawing.Point(472, 453);
             this.buttonCheckout.Margin = new System.Windows.Forms.Padding(2);
             this.buttonCheckout.Name = "buttonCheckout";
             this.buttonCheckout.Size = new System.Drawing.Size(140, 43);
@@ -198,7 +200,7 @@
             this.button1.BackColor = System.Drawing.Color.Black;
             this.button1.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
             this.button1.ForeColor = System.Drawing.Color.White;
-            this.button1.Location = new System.Drawing.Point(616, 410);
+            this.button1.Location = new System.Drawing.Point(616, 453);
             this.button1.Margin = new System.Windows.Forms.Padding(2);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(112, 43);
@@ -207,12 +209,35 @@
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
+            this.label5.Location = new System.Drawing.Point(8, 69);
+            this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(218, 17);
+            this.label5.TabIndex = 13;
+            this.label5.Text = "Номер телефона клиента:";
+            // 
+            // txtPhone
+            // 
+            this.txtPhone.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.txtPhone.Location = new System.Drawing.Point(241, 68);
+            this.txtPhone.Margin = new System.Windows.Forms.Padding(2);
+            this.txtPhone.Mask = "+7 (999) 000-00-00";
+            this.txtPhone.Name = "txtPhone";
+            this.txtPhone.Size = new System.Drawing.Size(139, 23);
+            this.txtPhone.TabIndex = 14;
+            // 
             // BukketForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
-            this.ClientSize = new System.Drawing.Size(738, 456);
+            this.ClientSize = new System.Drawing.Size(738, 499);
+            this.Controls.Add(this.txtPhone);
+            this.Controls.Add(this.label5);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.buttonCheckout);
             this.Controls.Add(this.buttonRemove);
@@ -246,5 +271,7 @@
         private System.Windows.Forms.DataGridView dgvCart;
         private System.Windows.Forms.Label label1, label2, label3, label4;
         private System.Windows.Forms.Button buttonRemove, buttonCheckout, button1;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.MaskedTextBox txtPhone;
     }
 }

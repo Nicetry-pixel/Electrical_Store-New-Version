@@ -1,8 +1,10 @@
-﻿using System;
+﻿using MySql.Data.MySqlClient;
+using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Windows.Forms;
-using MySql.Data.MySqlClient;
+using System.Drawing;
 
 namespace Electrical_Store
 {
@@ -15,6 +17,7 @@ namespace Electrical_Store
             public int Quantity { get; set; }
             public decimal Price { get; set; }
             public decimal Total => Quantity * Price;
+            public byte[] ImageBytes { get; set; }
         }
 
         private List<CartItem> cart = new List<CartItem>();
@@ -53,7 +56,7 @@ namespace Electrical_Store
         {
             try
             {
-                string query = "SELECT id, name, retail_price FROM products";
+                string query = "SELECT id, name, retail_price, image_path FROM products";
                 DataTable dt = DbHelper.ExecuteQuery(query);
                 cmbProducts.DataSource = dt;
                 cmbProducts.DisplayMember = "name";
@@ -77,6 +80,8 @@ namespace Electrical_Store
             string name = row["name"].ToString();
             decimal price = Convert.ToDecimal(row["retail_price"]);
             int qty = (int)numQuantity.Value;
+            byte[] imgBytes = row["image_path"] != DBNull.Value ? (byte[])row["image_path"] : null;
+            cart.Add(new CartItem { ProductId = id, ProductName = name, Quantity = qty, Price = price, ImageBytes = imgBytes });
 
             var existing = cart.Find(c => c.ProductId == id);
             if (existing != null)
@@ -98,6 +103,30 @@ namespace Electrical_Store
         {
             dgvCart.DataSource = null;
             dgvCart.DataSource = cart;
+
+            if (dgvCart.Columns["ProductId"] != null) dgvCart.Columns["ProductId"].Visible = false;
+            if (dgvCart.Columns["ProductName"] != null) dgvCart.Columns["ProductName"].HeaderText = "Товар";
+            if (dgvCart.Columns["Quantity"] != null) dgvCart.Columns["Quantity"].HeaderText = "Кол-во";
+            if (dgvCart.Columns["Price"] != null) { dgvCart.Columns["Price"].HeaderText = "Цена"; dgvCart.Columns["Price"].DefaultCellStyle.Format = "F2"; }
+            if (dgvCart.Columns["Total"] != null) { dgvCart.Columns["Total"].HeaderText = "Сумма"; dgvCart.Columns["Total"].DefaultCellStyle.Format = "F2"; }
+
+            if (!dgvCart.Columns.Contains("Фото"))
+            {
+                DataGridViewImageColumn imgCol = new DataGridViewImageColumn();
+                imgCol.Name = "Фото"; imgCol.HeaderText = "Фото";
+                imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom; imgCol.Width = 60;
+                dgvCart.Columns.Add(imgCol);
+            }
+
+            foreach (DataGridViewRow row in dgvCart.Rows)
+            {
+                var item = (BukketForm.CartItem)row.DataBoundItem;
+                if (item.ImageBytes != null && item.ImageBytes.Length > 0)
+                {
+                    using (var ms = new MemoryStream(item.ImageBytes))
+                        row.Cells["Фото"].Value = Image.FromStream(ms);
+                }
+            }
 
             decimal total = 0;
             foreach (var item in cart) total += item.Total;
@@ -122,6 +151,10 @@ namespace Electrical_Store
         /// </summary>
         private void buttonCheckout_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtClientName.Text) || txtPhone.Text.Contains("_"))
+            {
+                MessageBox.Show("Введите ФИО и полный номер телефона клиента!"); return;
+            }
             if (cart.Count == 0)
             {
                 MessageBox.Show("Корзина пуста!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -138,7 +171,7 @@ namespace Electrical_Store
 
             try
             {
-                string orderNumber = "ORD-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+                string orderNumber = "ORD-2026-" + DateTime.Now.ToString("yyyyMMddHHmmss");
                 decimal total = 0;
                 foreach (var item in cart) total += item.Total;
 
@@ -162,12 +195,13 @@ namespace Electrical_Store
                 {
                     conn.Open();
 
-                    string queryOrder = @"INSERT INTO orders (order_number, customer_name, seller_id, status, total_amount, discount_amount) 
-                                          VALUES (@num, @client, @seller, 'new', @total, @discount)";
+                    string queryOrder = @"INSERT INTO orders (order_number, customer_name, customer_phone, seller_id, status, total_amount, discount_amount) 
+                      VALUES (@num, @client, @phone, @seller, 'new', @total, @discount)";
                     using (var cmd = new MySqlCommand(queryOrder, conn))
                     {
                         cmd.Parameters.AddWithValue("@num", orderNumber);
                         cmd.Parameters.AddWithValue("@client", clientName);
+                        cmd.Parameters.AddWithValue("@phone", txtPhone.Text);
                         cmd.Parameters.AddWithValue("@seller", sellerId);
                         cmd.Parameters.AddWithValue("@total", total);
                         cmd.Parameters.AddWithValue("@discount", discountAmount);

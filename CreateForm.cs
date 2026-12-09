@@ -1,8 +1,9 @@
-﻿using System;
+﻿using MySql.Data.MySqlClient;
+using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
@@ -10,6 +11,8 @@ namespace Electrical_Store
     {
         private string _entityType;
         private byte[] _productImageBytes = null;
+
+        private List<BukketForm.CartItem> _currentOrderItems = new List<BukketForm.CartItem>();
 
         public CreateForm(string entityType)
         {
@@ -135,6 +138,16 @@ namespace Electrical_Store
             }
         }
 
+        private void btnEditComposition_Click(object sender, EventArgs e)
+        {
+            OrderCompositionForm compForm = new OrderCompositionForm(_currentOrderItems);
+            if (compForm.ShowDialog() == DialogResult.OK)
+            {
+                _currentOrderItems = compForm.Items;
+                txtOrdTotal.Text = compForm.FinalTotal.ToString("F2");
+            }
+        }
+
         /// <summary>
         /// Обрабатывает нажатие кнопки сохранения: проверяет данные и выполняет INSERT запрос в БД.
         /// </summary>
@@ -228,24 +241,85 @@ namespace Electrical_Store
                 }
                 else if (_entityType == "Order")
                 {
-                    if (string.IsNullOrWhiteSpace(txtOrdNumber.Text) || string.IsNullOrWhiteSpace(txtOrdCust.Text))
+                    if (string.IsNullOrWhiteSpace(maskedTextBox3.Text) || string.IsNullOrWhiteSpace(txtOrdCust.Text))
                     {
-                        MessageBox.Show("Заполните номер заказа и ФИО клиента!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Заполните номер заказа и ФИО клиента!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
                     }
-                    if (!decimal.TryParse(txtOrdTotal.Text, out decimal total))
+                    if (_currentOrderItems == null || _currentOrderItems.Count == 0)
                     {
-                        MessageBox.Show("Введите корректную сумму!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Добавьте хотя бы один товар в состав заказа!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
                     }
 
-                    string safeCust = txtOrdCust.Text.Replace("'", "''");
-                    string query = $@"INSERT INTO orders (order_number, customer_name, customer_phone, status, total_amount, seller_id) 
-                                      VALUES ('{txtOrdNumber.Text}', '{safeCust}', '{maskedTextBox1.Text}', '{cmbOrdStatus.Text}', {total.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 1)";
-                    DbHelper.ExecuteNonQuery(query);
+                    decimal totalSum = 0;
+                    foreach (var item in _currentOrderItems) totalSum += item.Total;
+
+                    decimal discountPercent = 0;
+                    if (totalSum >= 10000) discountPercent = 20;
+                    else if (totalSum >= 5000) discountPercent = 10;
+                    else if (totalSum >= 2000) discountPercent = 5;
+                    decimal discountAmount = totalSum * (discountPercent / 100);
+
+                    string safeCust = txtOrdCust.Text.Trim().Replace("'", "''");
+                    string status = cmbOrdStatus.Text;
+                    string phone = mskOrderPhone.Text;
+                    string orderNum = maskedTextBox3.Text.Trim();
+
+                    int sellerId = Session.CurrentUserId;
+                    if (sellerId == 0) sellerId = 1; 
+
+                    using (var conn = DbHelper.GetConnection())
+                    {
+                        conn.Open();
+
+                        // --- ШАГ А: Сохраняем сам заказ ---
+                        string queryOrder = @"INSERT INTO orders (order_number, customer_name, customer_phone, seller_id, status, total_amount, discount_amount) 
+                              VALUES (@num, @cust, @phone, @seller, @status, @total, @discount)";
+
+                        using (var cmd = new MySqlCommand(queryOrder, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@num", orderNum);
+                            cmd.Parameters.AddWithValue("@cust", safeCust);
+                            cmd.Parameters.AddWithValue("@phone", phone);
+                            cmd.Parameters.AddWithValue("@seller", sellerId);
+                            cmd.Parameters.AddWithValue("@status", status);
+                            cmd.Parameters.AddWithValue("@total", totalSum);
+                            cmd.Parameters.AddWithValue("@discount", discountAmount);
+                            cmd.ExecuteNonQuery();
+                        }
+                        long newOrderId = 0;
+                        using (var cmdId = new MySqlCommand("SELECT LAST_INSERT_ID()", conn))
+                        {
+                            newOrderId = Convert.ToInt64(cmdId.ExecuteScalar());
+                        }
+                        string queryItem = @"INSERT INTO order_items (order_id, product_id, quantity, unit_price, total_price) 
+                             VALUES (@orderId, @productId, @qty, @price, @total)";
+
+                        foreach (var item in _currentOrderItems)
+                        {
+                            using (var cmdItem = new MySqlCommand(queryItem, conn))
+                            {
+                                cmdItem.Parameters.AddWithValue("@orderId", newOrderId);
+                                cmdItem.Parameters.AddWithValue("@productId", item.ProductId);
+                                cmdItem.Parameters.AddWithValue("@qty", item.Quantity);
+                                cmdItem.Parameters.AddWithValue("@price", item.Price);
+                                cmdItem.Parameters.AddWithValue("@total", item.Total);
+                                cmdItem.ExecuteNonQuery();
+                            }
+                        }
+                        if (cmbOrdStatus.Text == "cancelled")
+                        {
+                            decimal amountToPay = totalSum - discountAmount;
+
+                            CheakForm checkForm = new CheakForm(safeCust, orderNum, _currentOrderItems, amountToPay);
+                            checkForm.ShowDialog();
+                        }
+                        MessageBox.Show("Запись успешно добавлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();
+                    }
                 }
-
-                MessageBox.Show("Запись успешно добавлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.DialogResult = DialogResult.OK;
-                this.Close();
             }
             catch (Exception ex)
             {

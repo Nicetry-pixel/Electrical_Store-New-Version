@@ -16,6 +16,12 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
+            try
+            {
+                DbHelper.ExecuteNonQuery($"UPDATE orders SET status = 'delivered' WHERE order_number = '{_checkNumber}'");
+            }
+            catch { }
+
             _clientName = clientName;
             _checkNumber = checkNumber;
             _items = items;

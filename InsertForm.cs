@@ -1,8 +1,9 @@
-﻿using System;
+﻿using MySql.Data.MySqlClient;
+using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
@@ -103,6 +104,10 @@ namespace Electrical_Store
                 this.Text = "Редактирование заказа";
                 cmbOrdStatus.Items.Clear();
                 cmbOrdStatus.Items.AddRange(new object[] { "new", "processing", "shipped", "delivered", "cancelled" });
+                if (cmbOrdStatus.Text == "delivered" || cmbOrdStatus.Text == "cancelled")
+                {
+                    btnEditComposition.Enabled = false;
+                }
                 LoadOrderData();
             }
         }
@@ -227,11 +232,48 @@ namespace Electrical_Store
                     foreach (Control c in panelOrder.Controls) c.Enabled = false;
                 }
 
-                txtOrdNumber.Text = r["order_number"].ToString();
+                maskedTextBox3.Text = r["order_number"].ToString();
                 txtOrdCust.Text = r["customer_name"].ToString();
                 maskedTextBox2.Text = r["customer_phone"].ToString();
                 cmbOrdStatus.Text = r["status"].ToString();
                 txtOrdTotal.Text = r["total_amount"].ToString();
+            }
+        }
+
+        private void btnEditComposition_Click(object sender, EventArgs e)
+        {
+            DataTable dtItems = DbHelper.ExecuteQuery($"SELECT oi.product_id, p.name, oi.quantity, oi.unit_price, p.image_path FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = {_id}");
+            List<BukketForm.CartItem> currentItems = new List<BukketForm.CartItem>();
+
+            foreach (DataRow r in dtItems.Rows)
+            {
+                currentItems.Add(new BukketForm.CartItem
+                {
+                    ProductId = Convert.ToInt32(r["product_id"]),
+                    ProductName = r["name"].ToString(),
+                    Quantity = Convert.ToInt32(r["quantity"]),
+                    Price = Convert.ToDecimal(r["unit_price"]),
+                    ImageBytes = r["image_path"] != DBNull.Value ? (byte[])r["image_path"] : null
+                });
+            }
+
+            OrderCompositionForm compForm = new OrderCompositionForm(currentItems);
+            if (compForm.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DbHelper.ExecuteNonQuery($"DELETE FROM order_items WHERE order_id = {_id}");
+                    foreach (var item in compForm.Items)
+                    {
+                        DbHelper.ExecuteNonQuery($@"INSERT INTO order_items (order_id, product_id, quantity, unit_price, total_price) 
+                                          VALUES ({_id}, {item.ProductId}, {item.Quantity}, {item.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {item.Total.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
+                    }
+                    DbHelper.ExecuteNonQuery($"UPDATE orders SET total_amount = {compForm.FinalTotal.ToString(System.Globalization.CultureInfo.InvariantCulture)}, discount_amount = {compForm.FinalDiscount.ToString(System.Globalization.CultureInfo.InvariantCulture)} WHERE id = {_id}");
+
+                    txtOrdTotal.Text = compForm.FinalTotal.ToString("F2");
+                    MessageBox.Show("Состав заказа обновлен!");
+                }
+                catch (Exception ex) { MessageBox.Show("Ошибка обновления: " + ex.Message); }
             }
         }
 
@@ -332,7 +374,7 @@ namespace Electrical_Store
                     string safeCust = txtOrdCust.Text.Replace("'", "''");
 
                     string query = $@"UPDATE orders SET 
-                                        order_number='{txtOrdNumber.Text}', 
+                                        order_number='{maskedTextBox3.Text}', 
                                         customer_name='{safeCust}', 
                                         customer_phone='{maskedTextBox2.Text}', 
                                         status='{cmbOrdStatus.Text}', 

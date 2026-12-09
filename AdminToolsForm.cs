@@ -72,7 +72,7 @@ namespace Electrical_Store
             OpenFileDialog ofd = new OpenFileDialog { Filter = "SQL дамп (*.sql)|*.sql" };
             if (ofd.ShowDialog() != DialogResult.OK) return;
 
-            if (MessageBox.Show("Восстановление перезапишет данные. Продолжить?", "Внимание", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show("Восстановление перезапишет данные. Продолжить?", "Внимание", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
 
             try
@@ -80,8 +80,7 @@ namespace Electrical_Store
                 string mysqlPath = FindMySqlExecutable("mysql.exe");
                 if (mysqlPath == null) { MessageBox.Show("Не найден mysql.exe"); return; }
 
-                // Указываем БД, чтобы mysql.exe знал, куда импортировать
-                string arguments = $"--host={txtHost.Text} --user={txtUser.Text} --password=\"{txtPassword.Text}\" --default-character-set=utf8mb4 --binary-mode \"{txtDbName.Text}\"";
+                string arguments = $"--host={txtHost.Text} --user={txtUser.Text} --password=\"{txtPassword.Text}\" --default-character-set=utf8mb4 --binary-mode";
 
                 ProcessStartInfo psi = new ProcessStartInfo
                 {
@@ -92,36 +91,54 @@ namespace Electrical_Store
                     RedirectStandardInput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,
-                    StandardErrorEncoding = System.Text.Encoding.GetEncoding(866)
+                    StandardErrorEncoding = System.Text.Encoding.GetEncoding(866) // Для русских ошибок
                 };
 
                 using (Process process = Process.Start(psi))
                 {
-                    using (FileStream fileStream = new FileStream(ofd.FileName, FileMode.Open, FileAccess.Read))
-                    using (Stream stdin = process.StandardInput.BaseStream)
+                    string errorOutput = "";
+                    process.ErrorDataReceived += (s, ev) => { if (ev.Data != null) errorOutput += ev.Data + "\n"; };
+                    process.BeginErrorReadLine();
+
+                    try
                     {
-                        byte[] buffer = new byte[8192];
-                        int bytesRead;
-                        while ((bytesRead = fileStream.Read(buffer, 0, buffer.Length)) > 0)
-                            stdin.Write(buffer, 0, bytesRead);
-                        stdin.Close();
+                        using (FileStream fileStream = new FileStream(ofd.FileName, FileMode.Open, FileAccess.Read))
+                        using (Stream stdin = process.StandardInput.BaseStream)
+                        {
+                            byte[] buffer = new byte[8192];
+                            int bytesRead;
+                            while ((bytesRead = fileStream.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                stdin.Write(buffer, 0, bytesRead);
+                                stdin.Flush();
+                            }
+                            stdin.Close();
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        throw new Exception("Соединение с MySQL было прервано. Проверьте правильность введенного пароля или наличие базы.");
                     }
 
-                    string errorOutput = process.StandardError.ReadToEnd();
                     process.WaitForExit();
 
                     if (process.ExitCode == 0)
-                        MessageBox.Show("База данных успешно восстановлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    {
+                        MessageBox.Show("База данных успешно восстановлена!\nЕсли программа не видит данные, перезапустите её.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                     else
                     {
                         if (errorOutput.Contains("Using a password on the command line interface can be insecure"))
                             errorOutput = errorOutput.Replace("mysql: [Warning] Using a password on the command line interface can be insecure.", "").Trim();
 
-                        MessageBox.Show($"Ошибка восстановления:\n{errorOutput}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show($"Ошибка восстановления:\n{errorOutput}", "Ошибка MySQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
-            catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось восстановить БД:\n" + ex.Message, "Критическая ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnExit_Click(object sender, EventArgs e)
@@ -149,10 +166,8 @@ namespace Electrical_Store
                     return;
                 }
 
-                // Формируем новую строку подключения
                 string newConnectionString = $"server={host};user={user};database={dbName};password={password};";
 
-                // Записываем её в App.config
                 Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
                 config.ConnectionStrings.ConnectionStrings["MyDbConnection"].ConnectionString = newConnectionString;
                 config.Save(ConfigurationSaveMode.Modified);
@@ -160,7 +175,6 @@ namespace Electrical_Store
 
                 MessageBox.Show("Настройки успешно сохранены! Теперь можно проверить подключение.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Активируем кнопку проверки
                 btnConDb.Enabled = true;
             }
             catch (Exception ex)
