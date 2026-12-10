@@ -11,6 +11,7 @@
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AdminToolsForm));
             this.labelTitle = new System.Windows.Forms.Label();
             this.labelInfo = new System.Windows.Forms.Label();
             this.btnBackup = new System.Windows.Forms.Button();
@@ -222,9 +223,12 @@
             this.Controls.Add(this.labelInfo);
             this.Controls.Add(this.labelTitle);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(2);
             this.MaximizeBox = false;
+            this.MaximumSize = new System.Drawing.Size(450, 455);
             this.MinimizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(450, 455);
             this.Name = "AdminToolsForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Системные утилиты";
