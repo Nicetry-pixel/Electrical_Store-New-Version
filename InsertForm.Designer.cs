@@ -11,6 +11,7 @@
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(InsertForm));
             this.panelUser = new System.Windows.Forms.Panel();
             this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.dateTimePicker1 = new System.Windows.Forms.DateTimePicker();
@@ -52,6 +53,7 @@
             this.cmbStockProduct = new System.Windows.Forms.ComboBox();
             this.lblStockProduct = new System.Windows.Forms.Label();
             this.panelOrder = new System.Windows.Forms.Panel();
+            this.btnEditComposition = new System.Windows.Forms.Button();
             this.maskedTextBox3 = new System.Windows.Forms.MaskedTextBox();
             this.maskedTextBox2 = new System.Windows.Forms.MaskedTextBox();
             this.txtOrdTotal = new System.Windows.Forms.TextBox();
@@ -64,7 +66,6 @@
             this.lblOrdNumber = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
-            this.btnEditComposition = new System.Windows.Forms.Button();
             this.panelUser.SuspendLayout();
             this.panelProduct.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picProductPreview)).BeginInit();
@@ -508,6 +509,21 @@
             this.panelOrder.TabIndex = 2;
             this.panelOrder.Visible = false;
             // 
+            // btnEditComposition
+            // 
+            this.btnEditComposition.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEditComposition.BackColor = System.Drawing.Color.Black;
+            this.btnEditComposition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEditComposition.ForeColor = System.Drawing.Color.White;
+            this.btnEditComposition.Location = new System.Drawing.Point(311, 94);
+            this.btnEditComposition.Margin = new System.Windows.Forms.Padding(2);
+            this.btnEditComposition.Name = "btnEditComposition";
+            this.btnEditComposition.Size = new System.Drawing.Size(90, 41);
+            this.btnEditComposition.TabIndex = 14;
+            this.btnEditComposition.Text = "Изменить состав";
+            this.btnEditComposition.UseVisualStyleBackColor = false;
+            this.btnEditComposition.Click += new System.EventHandler(this.btnEditComposition_Click);
+            // 
             // maskedTextBox3
             // 
             this.maskedTextBox3.Location = new System.Drawing.Point(120, 16);
@@ -631,21 +647,6 @@
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
             // 
-            // btnEditComposition
-            // 
-            this.btnEditComposition.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnEditComposition.BackColor = System.Drawing.Color.Black;
-            this.btnEditComposition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnEditComposition.ForeColor = System.Drawing.Color.White;
-            this.btnEditComposition.Location = new System.Drawing.Point(311, 94);
-            this.btnEditComposition.Margin = new System.Windows.Forms.Padding(2);
-            this.btnEditComposition.Name = "btnEditComposition";
-            this.btnEditComposition.Size = new System.Drawing.Size(90, 41);
-            this.btnEditComposition.TabIndex = 14;
-            this.btnEditComposition.Text = "Изменить состав";
-            this.btnEditComposition.UseVisualStyleBackColor = false;
-            this.btnEditComposition.Click += new System.EventHandler(this.btnEditComposition_Click);
-            // 
             // InsertForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -659,6 +660,7 @@
             this.Controls.Add(this.panelProduct);
             this.Controls.Add(this.panelUser);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(2);
             this.MaximumSize = new System.Drawing.Size(500, 400);
             this.MinimumSize = new System.Drawing.Size(379, 373);

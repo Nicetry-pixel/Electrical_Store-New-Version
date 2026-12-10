@@ -34,8 +34,6 @@
             // 
             // cmbProducts
             // 
-            this.cmbProducts.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
             this.cmbProducts.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbProducts.Font = new System.Drawing.Font("Verdana", 10F);
             this.cmbProducts.Location = new System.Drawing.Point(60, 10);
@@ -49,6 +47,7 @@
             this.numQuantity.Font = new System.Drawing.Font("Verdana", 10F);
             this.numQuantity.Location = new System.Drawing.Point(431, 10);
             this.numQuantity.Margin = new System.Windows.Forms.Padding(2);
+            this.numQuantity.MaximumSize = new System.Drawing.Size(50, 0);
             this.numQuantity.Minimum = new decimal(new int[] {
             1,
             0,
@@ -111,13 +110,14 @@
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvCart.DefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvCart.Location = new System.Drawing.Point(8, 99);
+            this.dgvCart.Location = new System.Drawing.Point(12, 99);
             this.dgvCart.Margin = new System.Windows.Forms.Padding(2);
+            this.dgvCart.MaximumSize = new System.Drawing.Size(1024, 500);
             this.dgvCart.MultiSelect = false;
             this.dgvCart.Name = "dgvCart";
             this.dgvCart.ReadOnly = true;
             this.dgvCart.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCart.Size = new System.Drawing.Size(720, 350);
+            this.dgvCart.Size = new System.Drawing.Size(725, 350);
             this.dgvCart.TabIndex = 4;
             // 
             // label1
@@ -254,7 +254,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(2);
-            this.MaximumSize = new System.Drawing.Size(754, 538);
+            this.MaximumSize = new System.Drawing.Size(1024, 768);
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(754, 538);
             this.Name = "BukketForm";

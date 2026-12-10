@@ -9,7 +9,6 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
-            this.FormClosing += MechendaizerForm_FormClosing;
         }
 
         /// <summary>

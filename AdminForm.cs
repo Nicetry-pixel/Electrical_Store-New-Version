@@ -19,7 +19,6 @@ namespace Electrical_Store
         /// </summary>
         private void AdminForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            // Если пользователь нажал на крестик (а не мы закрыли форму программно при переходе)
             if (e.CloseReason == CloseReason.UserClosing)
             {
                 SessionManager.StopTracking();

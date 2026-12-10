@@ -28,13 +28,15 @@
             // 
             // button2
             // 
+            this.button2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.button2.BackColor = System.Drawing.Color.Black;
-            this.button2.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button2.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button2.ForeColor = System.Drawing.Color.White;
-            this.button2.Location = new System.Drawing.Point(9, 98);
+            this.button2.Location = new System.Drawing.Point(9, 89);
             this.button2.Margin = new System.Windows.Forms.Padding(2);
+            this.button2.MaximumSize = new System.Drawing.Size(195, 64);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(150, 32);
+            this.button2.Size = new System.Drawing.Size(195, 64);
             this.button2.TabIndex = 8;
             this.button2.Text = "Пользователи";
             this.button2.UseVisualStyleBackColor = false;
@@ -42,13 +44,15 @@
             // 
             // button3
             // 
+            this.button3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.button3.BackColor = System.Drawing.Color.Black;
-            this.button3.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button3.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button3.ForeColor = System.Drawing.Color.White;
-            this.button3.Location = new System.Drawing.Point(9, 134);
+            this.button3.Location = new System.Drawing.Point(9, 181);
             this.button3.Margin = new System.Windows.Forms.Padding(2);
+            this.button3.MaximumSize = new System.Drawing.Size(195, 64);
             this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(150, 32);
+            this.button3.Size = new System.Drawing.Size(195, 64);
             this.button3.TabIndex = 7;
             this.button3.Text = "Товары";
             this.button3.UseVisualStyleBackColor = false;
@@ -56,13 +60,15 @@
             // 
             // button4
             // 
+            this.button4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.button4.BackColor = System.Drawing.Color.Black;
-            this.button4.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button4.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button4.ForeColor = System.Drawing.Color.White;
-            this.button4.Location = new System.Drawing.Point(9, 185);
+            this.button4.Location = new System.Drawing.Point(9, 289);
             this.button4.Margin = new System.Windows.Forms.Padding(2);
+            this.button4.MaximumSize = new System.Drawing.Size(195, 64);
             this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(150, 32);
+            this.button4.Size = new System.Drawing.Size(195, 64);
             this.button4.TabIndex = 6;
             this.button4.Text = "Заказы";
             this.button4.UseVisualStyleBackColor = false;
@@ -70,13 +76,15 @@
             // 
             // button1
             // 
+            this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.button1.BackColor = System.Drawing.Color.Black;
-            this.button1.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button1.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button1.ForeColor = System.Drawing.Color.White;
-            this.button1.Location = new System.Drawing.Point(11, 230);
+            this.button1.Location = new System.Drawing.Point(9, 391);
             this.button1.Margin = new System.Windows.Forms.Padding(2);
+            this.button1.MaximumSize = new System.Drawing.Size(195, 64);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(150, 32);
+            this.button1.Size = new System.Drawing.Size(195, 64);
             this.button1.TabIndex = 5;
             this.button1.Text = "Склад";
             this.button1.UseVisualStyleBackColor = false;
@@ -84,13 +92,15 @@
             // 
             // button5
             // 
+            this.button5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.button5.BackColor = System.Drawing.Color.Black;
-            this.button5.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button5.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button5.ForeColor = System.Drawing.Color.White;
-            this.button5.Location = new System.Drawing.Point(9, 358);
+            this.button5.Location = new System.Drawing.Point(9, 654);
             this.button5.Margin = new System.Windows.Forms.Padding(2);
+            this.button5.MaximumSize = new System.Drawing.Size(300, 64);
             this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(150, 32);
+            this.button5.Size = new System.Drawing.Size(195, 64);
             this.button5.TabIndex = 3;
             this.button5.Text = "Выйти";
             this.button5.UseVisualStyleBackColor = false;
@@ -98,15 +108,17 @@
             // 
             // btnTools
             // 
+            this.btnTools.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.btnTools.BackColor = System.Drawing.Color.Black;
-            this.btnTools.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.btnTools.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnTools.ForeColor = System.Drawing.Color.White;
-            this.btnTools.Location = new System.Drawing.Point(9, 276);
+            this.btnTools.Location = new System.Drawing.Point(9, 485);
             this.btnTools.Margin = new System.Windows.Forms.Padding(2);
+            this.btnTools.MaximumSize = new System.Drawing.Size(195, 64);
             this.btnTools.Name = "btnTools";
-            this.btnTools.Size = new System.Drawing.Size(150, 32);
+            this.btnTools.Size = new System.Drawing.Size(195, 64);
             this.btnTools.TabIndex = 4;
-            this.btnTools.Text = "Спец.возможности";
+            this.btnTools.Text = "Спец.\r\nвозможности";
             this.btnTools.UseVisualStyleBackColor = false;
             this.btnTools.Click += new System.EventHandler(this.btnTools_Click);
             // 
@@ -134,27 +146,28 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pictureBox1.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.pictureBox1.Image = global::Electrical_Store.Properties.Resources.magazin_elektriki_bez_belogo_fona;
-            this.pictureBox1.Location = new System.Drawing.Point(163, 230);
+            this.pictureBox1.Location = new System.Drawing.Point(220, 89);
             this.pictureBox1.Margin = new System.Windows.Forms.Padding(2);
+            this.pictureBox1.MaximumSize = new System.Drawing.Size(777, 629);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(684, 160);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.Size = new System.Drawing.Size(777, 629);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.pictureBox1.TabIndex = 0;
             this.pictureBox1.TabStop = false;
             // 
             // button6
             // 
+            this.button6.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.button6.BackColor = System.Drawing.Color.Black;
-            this.button6.Font = new System.Drawing.Font("Verdana", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.button6.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button6.ForeColor = System.Drawing.Color.White;
-            this.button6.Location = new System.Drawing.Point(9, 322);
+            this.button6.Location = new System.Drawing.Point(9, 567);
             this.button6.Margin = new System.Windows.Forms.Padding(2);
+            this.button6.MaximumSize = new System.Drawing.Size(195, 64);
             this.button6.Name = "button6";
-            this.button6.Size = new System.Drawing.Size(150, 32);
+            this.button6.Size = new System.Drawing.Size(195, 64);
             this.button6.TabIndex = 9;
             this.button6.Text = "Справочники";
             this.button6.UseVisualStyleBackColor = false;
@@ -165,7 +178,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
-            this.ClientSize = new System.Drawing.Size(867, 406);
+            this.ClientSize = new System.Drawing.Size(1008, 729);
             this.Controls.Add(this.button6);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.label2);
@@ -179,8 +192,8 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(2);
-            this.MaximumSize = new System.Drawing.Size(883, 445);
-            this.MinimumSize = new System.Drawing.Size(883, 445);
+            this.MaximumSize = new System.Drawing.Size(1024, 768);
+            this.MinimumSize = new System.Drawing.Size(1024, 768);
             this.Name = "AdminForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Меню Администратора";

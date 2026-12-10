@@ -105,6 +105,8 @@ namespace Electrical_Store
             dgvCart.DataSource = cart;
 
             if (dgvCart.Columns["ProductId"] != null) dgvCart.Columns["ProductId"].Visible = false;
+            if (dgvCart.Columns["ImageBytes"] != null) dgvCart.Columns["ImageBytes"].Visible = false; 
+
             if (dgvCart.Columns["ProductName"] != null) dgvCart.Columns["ProductName"].HeaderText = "Товар";
             if (dgvCart.Columns["Quantity"] != null) dgvCart.Columns["Quantity"].HeaderText = "Кол-во";
             if (dgvCart.Columns["Price"] != null) { dgvCart.Columns["Price"].HeaderText = "Цена"; dgvCart.Columns["Price"].DefaultCellStyle.Format = "F2"; }
@@ -113,8 +115,10 @@ namespace Electrical_Store
             if (!dgvCart.Columns.Contains("Фото"))
             {
                 DataGridViewImageColumn imgCol = new DataGridViewImageColumn();
-                imgCol.Name = "Фото"; imgCol.HeaderText = "Фото";
-                imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom; imgCol.Width = 60;
+                imgCol.Name = "Фото";
+                imgCol.HeaderText = "Фото";
+                imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom;
+                imgCol.Width = 80;
                 dgvCart.Columns.Add(imgCol);
             }
 
@@ -123,8 +127,10 @@ namespace Electrical_Store
                 var item = (BukketForm.CartItem)row.DataBoundItem;
                 if (item.ImageBytes != null && item.ImageBytes.Length > 0)
                 {
-                    using (var ms = new MemoryStream(item.ImageBytes))
+                    using (var ms = new System.IO.MemoryStream(item.ImageBytes))
+                    {
                         row.Cells["Фото"].Value = Image.FromStream(ms);
+                    }
                 }
             }
 

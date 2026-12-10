@@ -20,6 +20,9 @@ namespace Electrical_Store
             if (e.CloseReason == CloseReason.UserClosing)
             {
                 SessionManager.StopTracking();
+                LoginForm login = new LoginForm();
+                login.Show();
+                this.Hide();
             }
         }
 
@@ -58,6 +61,11 @@ namespace Electrical_Store
             SessionManager.StopTracking();
             new LoginForm().Show();
             this.Hide();
+        }
+
+        private void BuyerForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

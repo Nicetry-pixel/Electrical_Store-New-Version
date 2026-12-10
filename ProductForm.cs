@@ -30,26 +30,43 @@ namespace Electrical_Store
             cmbSort.Items.AddRange(new object[] { "По названию (А-Я)", "По названию (Я-А)", "Цена (по убыв.)", "Цена (по возр.)" });
             cmbSort.SelectedIndex = 0;
 
-            DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
-            cmbCategoryFilter.DataSource = dtCat;
-            cmbCategoryFilter.DisplayMember = "name";
-            cmbCategoryFilter.ValueMember = "id";
+            try
+            {
+                DataTable dtCat = DbHelper.ExecuteQuery("SELECT id, name FROM categories");
+
+                DataRow row = dtCat.NewRow();
+                row["id"] = 0;
+                row["name"] = "Все товары";
+
+                dtCat.Rows.InsertAt(row, 0);
+
+                cmbCategoryFilter.DataSource = dtCat;
+                cmbCategoryFilter.DisplayMember = "name";
+                cmbCategoryFilter.ValueMember = "id";
+                cmbCategoryFilter.SelectedIndex = 0;
+
+                cmbCategoryFilter.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadProducts(); };
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки фильтра: " + ex.Message);
+            }
 
             this.FormClosing += ProductForm_FormClosing;
 
             if (!_canEdit)
             {
-                if (button1 != null) button1.Visible = false; // Добавить
-                if (button2 != null) button2.Visible = false; // Изменить
+                if (button1 != null) button1.Visible = false; 
+                if (button2 != null) button2.Visible = false; 
             }
 
-            if (Session.CurrentUserRoleId == 1) // Админ
+            if (Session.CurrentUserRoleId == 1) 
             {
-                if (button5 != null) button5.Visible = false; // Корзина
+                if (button5 != null) button5.Visible = false;
                 if (button1 != null) button1.Visible = false;
                 if (button2 != null) button2.Visible = false;
             }
-            else if (Session.CurrentUserRoleId == 4 || Session.CurrentUserRoleId == 3) // Продавец/Клиент
+            else if (Session.CurrentUserRoleId == 4) 
             {
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
@@ -67,10 +84,6 @@ namespace Electrical_Store
 
             if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadProducts(); } };
             if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadProducts(); } };
-
-            //try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
-            //try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
-            //try { this.btnReportExcel.Click += new EventHandler(this.btnReportExcel_Click); } catch { }
 
             LoadProducts();
         }
@@ -104,19 +117,56 @@ namespace Electrical_Store
         {
             try
             {
-                string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%'";
-                if (cmbCategoryFilter != null && cmbCategoryFilter.SelectedIndex > 0)
+                string whereClause = "";
+
+                if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    whereClause += (whereClause == "" ? "WHERE " : " AND ") + $"p.category_id = {cmbCategoryFilter.SelectedValue}";
+                    whereClause += $"AND (p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%') ";
+                }
+
+                if (cmbCategoryFilter.SelectedItem != null)
+                {
+                    if (cmbCategoryFilter.SelectedItem is DataRowView rowView)
+                    {
+                        int categoryId = Convert.ToInt32(rowView["id"]);
+                        if (categoryId > 0) 
+                        {
+                            whereClause += $"AND (p.category_id = {categoryId}) ";
+                        }
+                    }
+                    else
+                    {
+                        int categoryId = Convert.ToInt32(cmbCategoryFilter.SelectedValue);
+                        if (categoryId > 0)
+                        {
+                            whereClause += $"AND (p.category_id = {categoryId}) ";
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(whereClause))
+                {
+                    whereClause = "WHERE " + whereClause.Substring(4);
                 }
 
                 string orderBy = "ORDER BY p.name ASC";
-                if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.retail_price DESC";
-                if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price ASC";
+                if (cmbSort != null)
+                {
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price DESC";
+                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY p.retail_price ASC";
+                }
 
+                DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM products p {whereClause}");
+                totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
+
+                int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT p.id, p.sku, p.name, c.name as category, p.brand, p.retail_price, p.warranty_months, p.image_path 
-                  FROM products p LEFT JOIN categories c ON p.category_id = c.id 
-                  {whereClause} {orderBy} LIMIT {pageSize} OFFSET {(currentPage - 1) * pageSize}";
+                          FROM products p 
+                          LEFT JOIN categories c ON p.category_id = c.id 
+                          {whereClause} 
+                          {orderBy} 
+                          LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
                 flowLayoutPanel1.Controls.Clear();
@@ -355,6 +405,17 @@ namespace Electrical_Store
             {
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
+            }
+        }
+
+        /// <summary>
+        /// Блокирует ввод цифр в строку поиска.
+        /// </summary>
+        private void txtSearch_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
             }
         }
     }

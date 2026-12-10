@@ -22,8 +22,9 @@ namespace Electrical_Store
             cmbSort.Items.Clear();
             cmbSort.Items.AddRange(new object[] { "По названию (А-Я)", "По количеству (убыв.)", "По количеству (возр.)" });
             cmbSort.SelectedIndex = 0;
+            this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadStock(); };
 
-            if (Session.CurrentUserRoleId != 1 && Session.CurrentUserRoleId != 4)
+            if (Session.CurrentUserRoleId != 2 && Session.CurrentUserRoleId != 4)
             {
                 if (btnExportCsv != null) btnExportCsv.Visible = false;
                 if (btnImportCsv != null) btnImportCsv.Visible = false;
@@ -50,7 +51,31 @@ namespace Electrical_Store
 
             LoadStock();
         }
+        /// <summary>
+        /// Блокирует ввод цифр в строку поиска.
+        /// </summary>
+        private void txtSearch_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (char.IsControl(e.KeyChar)) return;
 
+            if (char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if ((e.KeyChar >= 'a' && e.KeyChar <= 'z') ||
+                (e.KeyChar >= 'A' && e.KeyChar <= 'Z'))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (!((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё' || e.KeyChar == ' ' || e.KeyChar == '-'))
+            {
+                e.Handled = true;
+            }
+        }
         /// <summary>
         /// Обеспечивает корректный возврат в меню при закрытии формы через крестик.
         /// </summary>
@@ -82,12 +107,11 @@ namespace Electrical_Store
             {
                 string whereClause = string.IsNullOrEmpty(searchTerm) ? "" : $"WHERE p.name LIKE '%{searchTerm}%' OR s.location LIKE '%{searchTerm}%'";
 
-                string orderBy = "ORDER BY p.name ASC"; // По умолчанию
+                string orderBy = "ORDER BY p.name ASC"; 
                 try
                 {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY s.quantity DESC";
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY s.quantity ASC";
+                    if(cmbSort.SelectedIndex == 1) orderBy = "ORDER BY s.quantity DESC";
+                    else if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY s.quantity ASC";
                 }
                 catch { }
 
