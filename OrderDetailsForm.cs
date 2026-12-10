@@ -11,7 +11,7 @@ namespace Electrical_Store
         public OrderDetailsForm(int orderId)
         {
             InitializeComponent();
-
+            ConfigureDataGridViewSecurity(dgvDetails);
             string query = $@"SELECT p.sku, p.name, c.name AS category, p.brand, p.retail_price, p.image_path
                               FROM order_items oi 
                               JOIN products p ON oi.product_id = p.id 
@@ -44,6 +44,37 @@ namespace Electrical_Store
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Полностью блокирует прямое взаимодействие пользователя с таблицей.
+        /// </summary>
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
+        {
+            dgv.ReadOnly = true;
+
+            dgv.AllowUserToAddRows = false;
+
+            dgv.AllowUserToDeleteRows = false;
+
+            dgv.AllowUserToOrderColumns = false;
+
+            dgv.AllowUserToResizeColumns = false;
+
+            dgv.AllowUserToResizeRows = false;
+
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
         }
 
         private void btnClose_Click(object sender, EventArgs e) => this.Close();

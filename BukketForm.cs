@@ -25,6 +25,7 @@ namespace Electrical_Store
         public BukketForm()
         {
             InitializeComponent();
+            ConfigureDataGridViewSecurity(dgvCart);
             this.FormClosing += BukketForm_FormClosing;
 
             this.txtClientName.TextChanged += (s, e) => {
@@ -36,6 +37,37 @@ namespace Electrical_Store
 
             LoadProductsToCombo();
             UpdateGrid();
+        }
+
+        /// <summary>
+        /// Полностью блокирует прямое взаимодействие пользователя с таблицей.
+        /// </summary>
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
+        {
+            dgv.ReadOnly = true;
+
+            dgv.AllowUserToAddRows = false;
+
+            dgv.AllowUserToDeleteRows = false;
+
+            dgv.AllowUserToOrderColumns = false;
+
+            dgv.AllowUserToResizeColumns = false;
+
+            dgv.AllowUserToResizeRows = false;
+
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
         }
 
         /// <summary>

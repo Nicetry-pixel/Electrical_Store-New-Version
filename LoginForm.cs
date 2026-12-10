@@ -58,7 +58,7 @@ namespace Electrical_Store
             if (login == "admin" && password == "admin")
             {
                 Session.CurrentUserRoleId = 1; // Запоминаем, что это Админ
-                Session.CurrentUserId = 1; 
+                Session.CurrentUserId = 1;
 
                 try
                 {
@@ -107,50 +107,51 @@ namespace Electrical_Store
                     return;
                 }
             }
-
-            string hashedInputPassword = HashHelper.HashPassword(password);
-
-            string query = $"SELECT id, role_id, password FROM users WHERE login = '{login}' AND is_active = 1";
-            DataTable dt = DbHelper.ExecuteQuery(query);
-
-            if (dt.Rows.Count > 0)
+            try
             {
-                string dbPasswordHash = dt.Rows[0]["password"].ToString();
+                string query = $"SELECT id, role_id, password FROM users WHERE login = '{login}' AND is_active = 1";
+                DataTable dt = DbHelper.ExecuteQuery(query);
 
-                if (hashedInputPassword == dbPasswordHash)
+                if (dt.Rows.Count > 0)
                 {
-                    int roleId = Convert.ToInt32(dt.Rows[0]["role_id"]);
-                    Session.CurrentUserRoleId = roleId;
-                    Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
-                    SessionManager.StartTracking();
+                    string dbPasswordHash = dt.Rows[0]["password"].ToString();
+                    string hashedInputPassword = HashHelper.HashPassword(password);
 
-                    if (roleId == 1) { new AdminForm().Show(); }
-                    else if (roleId == 2) { new MechendaizerForm().Show(); }
-                    else if (roleId == 4 || roleId == 3) { new BuyerForm().Show(); }
-                    else { new AdminForm().Show(); }
+                    if (hashedInputPassword == dbPasswordHash)
+                    {
+                        int roleId = Convert.ToInt32(dt.Rows[0]["role_id"]);
+                        Session.CurrentUserRoleId = roleId;
+                        Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
+                        SessionManager.StartTracking();
 
-                    this.Hide();
+                        if (roleId == 1) { new AdminForm().Show(); }
+                        else if (roleId == 2) { new MechendaizerForm().Show(); }
+                        else if (roleId == 4 || roleId == 3) { new BuyerForm().Show(); }
+                        else { new AdminForm().Show(); }
+
+                        this.Hide();
+                    }
+                    else
+                    {
+                        failedAttempts++;
+                        if (failedAttempts == 1) { MessageBox.Show("Неверный логин или пароль. Введите капчу."); ShowCaptcha(); }
+                        else { TriggerBlock(); }
+                    }
                 }
                 else
                 {
                     failedAttempts++;
-                    if (failedAttempts == 1)
-                    {
-                        MessageBox.Show("Неверный логин или пароль. Введите капчу.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        ShowCaptcha();
-                    }
+                    if (failedAttempts == 1) { MessageBox.Show("Неверный логин или пароль. Введите капчу."); ShowCaptcha(); }
                     else { TriggerBlock(); }
                 }
             }
-            else
+            catch (Exception ex)
             {
-                failedAttempts++;
-                if (failedAttempts == 1)
-                {
-                    MessageBox.Show("Неверный логин или пароль. Введите капчу.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    ShowCaptcha();
-                }
-                else { TriggerBlock(); }
+                MessageBox.Show(
+                    "ОШИБКА ПОДКЛЮЧЕНИЯ К БАЗЕ ДАННЫХ!\n\n" +
+                    "Скорее всего, Администратор еще не настроил приложение.\n" +
+                    "Техническая информация: " + ex.Message,
+                    "Ошибка конфигурации", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

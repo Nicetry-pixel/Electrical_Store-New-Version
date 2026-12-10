@@ -12,7 +12,7 @@ namespace Electrical_Store
         public DictForm()
         {
             InitializeComponent();
-
+            ConfigureDataGridViewSecurity(dataGridView1);
             this.FormClosing += (s, e) =>
             {
                 if (e.CloseReason == CloseReason.UserClosing) new AdminForm().Show();
@@ -35,18 +35,93 @@ namespace Electrical_Store
             LoadDictionary();
         }
 
+        private void TranslateColumns()
+        {
+            if (dataGridView1.Columns.Count == 0) return;
+
+            if (currentTable == "categories")
+            {
+                if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
+                if (dataGridView1.Columns["name"] != null) dataGridView1.Columns["name"].HeaderText = "Название";
+                if (dataGridView1.Columns["parent_id"] != null) dataGridView1.Columns["parent_id"].HeaderText = "Родительская категория";
+                if (dataGridView1.Columns["description"] != null) dataGridView1.Columns["description"].HeaderText = "Описание";
+                if (dataGridView1.Columns["created_at"] != null) dataGridView1.Columns["created_at"].HeaderText = "Дата создания";
+            }
+            else if (currentTable == "roles")
+            {
+                if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
+                if (dataGridView1.Columns["name"] != null) dataGridView1.Columns["name"].HeaderText = "Название роли";
+            }
+            else if (currentTable == "suppliers")
+            {
+                if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
+                if (dataGridView1.Columns["company_name"] != null) dataGridView1.Columns["company_name"].HeaderText = "Компания";
+                if (dataGridView1.Columns["contact_person"] != null) dataGridView1.Columns["contact_person"].HeaderText = "Контактное лицо";
+                if (dataGridView1.Columns["phone"] != null) dataGridView1.Columns["phone"].HeaderText = "Телефон";
+                if (dataGridView1.Columns["email"] != null) dataGridView1.Columns["email"].HeaderText = "Email";
+                if (dataGridView1.Columns["address"] != null) dataGridView1.Columns["address"].HeaderText = "Адрес";
+                if (dataGridView1.Columns["inn"] != null) dataGridView1.Columns["inn"].HeaderText = "ИНН";
+                if (dataGridView1.Columns["kpp"] != null) dataGridView1.Columns["kpp"].HeaderText = "КПП";
+                if (dataGridView1.Columns["payment_terms"] != null) dataGridView1.Columns["payment_terms"].HeaderText = "Условия оплаты";
+                if (dataGridView1.Columns["delivery_terms"] != null) dataGridView1.Columns["delivery_terms"].HeaderText = "Условия доставки";
+                if (dataGridView1.Columns["is_active"] != null) dataGridView1.Columns["is_active"].HeaderText = "Активен";
+                if (dataGridView1.Columns["created_at"] != null) dataGridView1.Columns["created_at"].HeaderText = "Дата создания";
+                if (dataGridView1.Columns["updated_at"] != null) dataGridView1.Columns["updated_at"].HeaderText = "Дата обновления";
+            }
+        }
+
+        /// <summary>
+        /// Полностью блокирует прямое взаимодействие пользователя с таблицей.
+        /// </summary>
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
+        {
+            dgv.ReadOnly = true;
+
+            dgv.AllowUserToAddRows = false;
+
+            dgv.AllowUserToDeleteRows = false;
+
+            dgv.AllowUserToOrderColumns = false;
+
+            dgv.AllowUserToResizeColumns = false;
+
+            dgv.AllowUserToResizeRows = false;
+
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
+        }
+
         private void LoadDictionary()
         {
             try
             {
+                dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+                dataGridView1.SuspendLayout();
+
                 dataGridView1.DataSource = DbHelper.ExecuteQuery($"SELECT * FROM {currentTable}");
-                if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
+
+                TranslateColumns();
+
+                dataGridView1.ResumeLayout();
+                dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             }
-            catch (Exception ex) { MessageBox.Show("Ошибка загрузки: " + ex.Message); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void категорииToolStripMenuItem_Click(object sender, EventArgs e) { currentTable = "categories"; LoadDictionary(); }
-        private void ролиToolStripMenuItem_Click(object sender, EventArgs e) { currentTable = "roles"; LoadDictionary(); }
         private void поставщикиToolStripMenuItem_Click(object sender, EventArgs e) { currentTable = "suppliers"; LoadDictionary(); }
 
         private void btnAdd_Click(object sender, EventArgs e)

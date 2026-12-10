@@ -16,14 +16,21 @@ namespace Electrical_Store
         public UserForm()
         {
             InitializeComponent();
-            this.FormClosing += UserForm_FormClosing;
 
-            comboBox1.Items.AddRange(new object[] { "5", "10", "20", "50" });
-            comboBox1.SelectedItem = "10";
-            comboBox1.SelectedIndexChanged += (s, e) => {
-                if (int.TryParse(comboBox1.SelectedItem.ToString(), out int size))
+            ConfigureDataGridViewSecurity(dataGridView1);
+
+            comboBox1.Items.Clear();
+            comboBox1.Items.AddRange(new object[] { "10", "20", "50", "100" });
+
+            comboBox1.SelectedIndex = 0;
+
+            comboBox1.SelectedIndexChanged += (s, e) =>
+            {
+                if (int.TryParse(comboBox1.Text, out int newSize))
                 {
-                    pageSize = size; currentPage = 1; LoadUsers();
+                    pageSize = newSize;  
+                    currentPage = 1;    
+                    LoadUsers();        
                 }
             };
 
@@ -35,52 +42,74 @@ namespace Electrical_Store
             };
 
             if (this.cmbSort != null)
+            {
                 this.cmbSort.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadUsers(); };
+            }
 
             if (buttonPrev != null) buttonPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadUsers(); } };
             if (buttonNext != null) buttonNext.Click += (s, e) => { if (currentPage < (int)Math.Ceiling((double)totalRecords / pageSize)) { currentPage++; LoadUsers(); } };
 
-            //try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
-            //try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
+            try { this.btnExportCsv.Click += new EventHandler(this.btnExportCsv_Click); } catch { }
+            try { this.btnImportCsv.Click += new EventHandler(this.btnImportCsv_Click); } catch { }
 
             LoadUsers();
         }
 
         /// <summary>
-        /// Обеспечивает корректный возврат в меню администратора при закрытии формы через крестик.
+        /// Полностью блокирует прямое редактирование и удаление строк в таблице.
         /// </summary>
-        private void UserForm_FormClosing(object sender, FormClosingEventArgs e)
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
         {
-            if (e.CloseReason == CloseReason.UserClosing)
+            dgv.ReadOnly = true;
+            dgv.AllowUserToAddRows = false;
+            dgv.AllowUserToDeleteRows = false;
+            dgv.AllowUserToOrderColumns = false;
+            dgv.AllowUserToResizeColumns = false;
+            dgv.AllowUserToResizeRows = false;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
             {
-                new AdminForm().ShowDialog();
-            }
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
         }
 
         /// <summary>
-        /// Загружает список пользователей с учетом поиска, сортировки и пагинации, а также применяет форматирование.
+        /// Загружает список пользователей с учетом поиска, сортировки и пагинации.
         /// </summary>
         private void LoadUsers()
         {
             try
             {
+                // Отключаем авто-расчет ширины (защита от краша)
+                dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+                dataGridView1.SuspendLayout();
+
+                // 1. Формируем условие поиска
                 string whereClause = "";
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
                     whereClause = $"WHERE u.full_name LIKE '%{searchTerm}%' OR u.login LIKE '%{searchTerm}%'";
                 }
 
-                string orderBy = "ORDER BY u.full_name ASC";
-                try
+                // 2. Формируем сортировку
+                string orderBy = "ORDER BY u.full_name ASC"; // По умолчанию А-Я
+                if (cmbSort != null)
                 {
-                    if (cmbSort != null && cmbSort.SelectedIndex == 1) orderBy = "ORDER BY u.full_name DESC";
-                    if (cmbSort != null && cmbSort.SelectedIndex == 2) orderBy = "ORDER BY u.is_active DESC";
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY u.full_name DESC"; // Я-А
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY u.is_active DESC"; // Активные
                 }
-                catch { }
 
+                // 3. Считаем общее количество
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM users u {whereClause}");
                 totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
 
+                // 4. Получаем данные с пагинацией
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT u.id, u.login, u.full_name, u.email, u.phone, r.name as role_name, u.is_active 
                                   FROM users u 
@@ -91,6 +120,7 @@ namespace Electrical_Store
 
                 dataGridView1.DataSource = DbHelper.ExecuteQuery(query);
 
+                // 5. Настройка заголовков
                 if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
                 if (dataGridView1.Columns["login"] != null) dataGridView1.Columns["login"].HeaderText = "Логин";
                 if (dataGridView1.Columns["full_name"] != null) dataGridView1.Columns["full_name"].HeaderText = "ФИО";
@@ -99,19 +129,24 @@ namespace Electrical_Store
                 if (dataGridView1.Columns["role_name"] != null) dataGridView1.Columns["role_name"].HeaderText = "Роль";
                 if (dataGridView1.Columns["is_active"] != null) dataGridView1.Columns["is_active"].HeaderText = "Активен";
 
+                // 6. Форматирование (маскировка)
                 dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
                 dataGridView1.CellFormatting += DataGridView1_CellFormatting;
 
-                if (label1 != null) label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
+                // 7. Включаем авто-ширину обратно
+                dataGridView1.ResumeLayout();
+                dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+                UpdatePageButtons();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка при загрузке пользователей: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ошибка загрузки пользователей: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         /// <summary>
-        /// Маскирует персональные данные (ФИО и телефон) и выделяет цветом неактивные учетные записи.
+        /// Маскирует персональные данные и подсвечивает неактивные аккаунты.
         /// </summary>
         private void DataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
@@ -128,6 +163,25 @@ namespace Electrical_Store
                 if (e.Value.ToString() == "0" || e.Value.ToString() == "False")
                     e.CellStyle.BackColor = Color.LightCoral;
             }
+        }
+
+        /// <summary>
+        /// Обновляет доступность кнопок и текст пагинации.
+        /// </summary>
+        private void UpdatePageButtons()
+        {
+            int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+            if (totalPages == 0) totalPages = 1;
+
+            if (label1 != null)
+                label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {totalPages}";
+
+            try
+            {
+                buttonPrev.Enabled = currentPage > 1;
+                buttonNext.Enabled = currentPage < totalPages;
+            }
+            catch { }
         }
 
         /// <summary>
@@ -162,17 +216,7 @@ namespace Electrical_Store
         }
 
         /// <summary>
-        /// Возвращает в меню администратора.
-        /// </summary>
-        private void buttonExit_Click(object sender, EventArgs e)
-        {
-            AdminForm admin = new AdminForm();
-            admin.Show();
-            this.Hide();
-        }
-
-        /// <summary>
-        /// Обрабатывает удаление пользователя по двойному клику с проверкой на наличие связанных заказов.
+        /// Обрабатывает удаление пользователя с проверками безопасности.
         /// </summary>
         private void dataGridView1_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -180,6 +224,13 @@ namespace Electrical_Store
             {
                 int id = Convert.ToInt32(dataGridView1.Rows[e.RowIndex].Cells["id"].Value);
                 string fullName = dataGridView1.Rows[e.RowIndex].Cells["full_name"].Value.ToString();
+
+                // Защита: нельзя удалить главного администратора (ID = 1)
+                if (id == 1)
+                {
+                    MessageBox.Show("Нельзя удалить главного администратора системы!", "Запрещено", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                    return;
+                }
 
                 if (MessageBox.Show($"Вы точно хотите удалить пользователя:\n{fullName}?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
                 {
@@ -201,7 +252,16 @@ namespace Electrical_Store
         }
 
         /// <summary>
-        /// Экспортирует список пользователей в файл CSV и сообщает путь к нему.
+        /// Возвращает в меню администратора.
+        /// </summary>
+        private void buttonExit_Click(object sender, EventArgs e)
+        {
+            new AdminForm().Show();
+            this.Close();
+        }
+
+        /// <summary>
+        /// Экспорт списка пользователей в CSV.
         /// </summary>
         private void btnExportCsv_Click(object sender, EventArgs e)
         {
@@ -213,11 +273,14 @@ namespace Electrical_Store
                 {
                     using (StreamWriter sw = new StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
                     {
-                        for (int i = 0; i < dataGridView1.Columns.Count; i++) sw.Write(dataGridView1.Columns[i].HeaderText + (i == dataGridView1.Columns.Count - 1 ? "" : ";"));
+                        for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                            sw.Write(dataGridView1.Columns[i].HeaderText + (i == dataGridView1.Columns.Count - 1 ? "" : ";"));
                         sw.WriteLine();
+
                         foreach (DataGridViewRow row in dataGridView1.Rows)
                         {
-                            for (int i = 0; i < dataGridView1.Columns.Count; i++) sw.Write((row.Cells[i].Value?.ToString() ?? "") + (i == dataGridView1.Columns.Count - 1 ? "" : ";"));
+                            for (int i = 0; i < dataGridView1.Columns.Count; i++)
+                                sw.Write((row.Cells[i].Value?.ToString() ?? "") + (i == dataGridView1.Columns.Count - 1 ? "" : ";"));
                             sw.WriteLine();
                         }
                     }
@@ -228,7 +291,7 @@ namespace Electrical_Store
         }
 
         /// <summary>
-        /// Импортирует пользователей из файла CSV.
+        /// Импорт пользователей из CSV.
         /// </summary>
         private void btnImportCsv_Click(object sender, EventArgs e)
         {
@@ -239,13 +302,19 @@ namespace Electrical_Store
                 {
                     string[] lines = File.ReadAllLines(ofd.FileName);
                     int success = 0;
-                    for (int i = 1; i < lines.Length; i++)
+                    for (int i = 1; i < lines.Length; i++) // Пропускаем заголовок
                     {
                         string[] p = lines[i].Split(';');
-                        if (p.Length >= 5)
+                        if (p.Length >= 4)
                         {
-                            string query = $@"INSERT INTO users (login, full_name, email, phone, role_id, password) 
-                                    VALUES ('{p[1]}', '{p[2]}', '{p[3]}', '{p[4]}', 3, 'default123')";
+                            string login = p[0].Replace("'", "''");
+                            string fullName = p[1].Replace("'", "''");
+                            string email = p[2].Replace("'", "''");
+                            string phone = p[3].Replace("'", "''");
+
+                            // По умолчанию ставим роль "Клиент" (3) и пароль "12345678"
+                            string query = $@"INSERT IGNORE INTO users (login, full_name, email, phone, role_id, password) 
+                                              VALUES ('{login}', '{fullName}', '{email}', '{phone}', 3, '12345678')";
                             DbHelper.ExecuteNonQuery(query);
                             success++;
                         }
@@ -257,22 +326,13 @@ namespace Electrical_Store
             }
         }
 
-        private void удалитьToolStripMenuItem_Click(object sender, EventArgs e)
+        private void txtSearch_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (dataGridView1.SelectedRows.Count > 0)
+            if (char.IsDigit(e.KeyChar))
             {
-                int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id"].Value);
-                if (MessageBox.Show("Удалить?", "Подтверждение", MessageBoxButtons.YesNo) == DialogResult.Yes)
-                {
-                    try { DbHelper.ExecuteNonQuery($"DELETE FROM users WHERE id = {id}"); LoadUsers(); }
-                    catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
-                }
+                e.Handled = true;
+                return;
             }
-        }
-
-        private void UserForm_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

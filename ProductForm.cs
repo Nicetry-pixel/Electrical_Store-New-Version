@@ -124,24 +124,9 @@ namespace Electrical_Store
                     whereClause += $"AND (p.name LIKE '%{searchTerm}%' OR p.sku LIKE '%{searchTerm}%') ";
                 }
 
-                if (cmbCategoryFilter.SelectedItem != null)
+                if (cmbCategoryFilter != null && cmbCategoryFilter.SelectedItem != null && cmbCategoryFilter.SelectedIndex > 0)
                 {
-                    if (cmbCategoryFilter.SelectedItem is DataRowView rowView)
-                    {
-                        int categoryId = Convert.ToInt32(rowView["id"]);
-                        if (categoryId > 0) 
-                        {
-                            whereClause += $"AND (p.category_id = {categoryId}) ";
-                        }
-                    }
-                    else
-                    {
-                        int categoryId = Convert.ToInt32(cmbCategoryFilter.SelectedValue);
-                        if (categoryId > 0)
-                        {
-                            whereClause += $"AND (p.category_id = {categoryId}) ";
-                        }
-                    }
+                    whereClause += $"AND (p.category_id = {cmbCategoryFilter.SelectedValue}) ";
                 }
 
                 if (!string.IsNullOrEmpty(whereClause))
@@ -153,8 +138,8 @@ namespace Electrical_Store
                 if (cmbSort != null)
                 {
                     if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY p.name DESC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price DESC";
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY p.retail_price ASC";
+                    else if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY p.retail_price DESC";
+                    else if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY p.retail_price ASC";
                 }
 
                 DataTable dtCount = DbHelper.ExecuteQuery($"SELECT COUNT(*) FROM products p {whereClause}");
@@ -169,7 +154,9 @@ namespace Electrical_Store
                           LIMIT {pageSize} OFFSET {offset}";
 
                 DataTable dt = DbHelper.ExecuteQuery(query);
+
                 flowLayoutPanel1.Controls.Clear();
+                flowLayoutPanel1.SuspendLayout();
 
                 foreach (DataRow row in dt.Rows)
                 {
@@ -185,11 +172,14 @@ namespace Electrical_Store
                     );
                 }
 
-                if (label1 != null) label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
+                flowLayoutPanel1.ResumeLayout();
+
+                if (label1 != null)
+                    label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки товаров: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ошибка при загрузке товаров: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -277,14 +267,21 @@ namespace Electrical_Store
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
-            if (new CreateForm("Product").ShowDialog() == DialogResult.OK) { currentPage = 1; LoadProducts(); }
+            if (new CreateForm("Product").ShowDialog() == DialogResult.OK) 
+            { 
+              currentPage = 1; 
+              LoadProducts(); 
+            }
         }
 
         private void buttonEdit_Click(object sender, EventArgs e)
         {
             if (_selectedProductId != -1)
             {
-                if (new InsertForm("Product", _selectedProductId).ShowDialog() == DialogResult.OK) LoadProducts();
+                if (new InsertForm("Product", _selectedProductId).ShowDialog() == DialogResult.OK)
+                {
+                    LoadProducts();
+                }
             }
             else MessageBox.Show("Пожалуйста, выберите карточку товара (кликните по ней).", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

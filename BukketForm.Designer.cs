@@ -67,6 +67,7 @@
             this.txtClientName.Font = new System.Drawing.Font("Verdana", 10F);
             this.txtClientName.Location = new System.Drawing.Point(130, 38);
             this.txtClientName.Margin = new System.Windows.Forms.Padding(2);
+            this.txtClientName.MaxLength = 255;
             this.txtClientName.Name = "txtClientName";
             this.txtClientName.Size = new System.Drawing.Size(301, 24);
             this.txtClientName.TabIndex = 5;

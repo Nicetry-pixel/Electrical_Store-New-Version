@@ -12,8 +12,8 @@ namespace Electrical_Store
 
         // Поля для всех справочников
         private TextBox txtName, txtContact, txtPhone, txtEmail, txtAddress, txtInn, txtKpp, txtPay, txtDel;
-        private TextBox txtDescription; // Для категорий
-        private ComboBox cmbParentId;   // Для категорий
+        private TextBox txtDescription; 
+        private ComboBox cmbParentId;   
         private CheckBox chkActive;
 
         public DictItemForm(string tableName, int id = 0)
@@ -23,7 +23,7 @@ namespace Electrical_Store
             _id = id;
 
             this.Text = _id == 0 ? "Добавление записи" : "Редактирование записи";
-            this.Size = new Size(520, 600); // Сделали форму чуть выше
+            this.Size = new Size(520, 600); 
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(210, 230, 250);
 

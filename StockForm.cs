@@ -17,6 +17,7 @@ namespace Electrical_Store
         public StockForm()
         {
             InitializeComponent();
+            ConfigureDataGridViewSecurity(dataGridView1);
             this.FormClosing += StockForm_FormClosing;
 
             cmbSort.Items.Clear();
@@ -76,6 +77,38 @@ namespace Electrical_Store
                 e.Handled = true;
             }
         }
+
+        /// <summary>
+        /// Полностью блокирует прямое взаимодействие пользователя с таблицей.
+        /// </summary>
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
+        {
+            dgv.ReadOnly = true;
+
+            dgv.AllowUserToAddRows = false;
+
+            dgv.AllowUserToDeleteRows = false;
+
+            dgv.AllowUserToOrderColumns = false;
+
+            dgv.AllowUserToResizeColumns = false;
+
+            dgv.AllowUserToResizeRows = false;
+
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
+        }
+
         /// <summary>
         /// Обеспечивает корректный возврат в меню при закрытии формы через крестик.
         /// </summary>

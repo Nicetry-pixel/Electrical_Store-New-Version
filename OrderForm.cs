@@ -17,6 +17,7 @@ namespace Electrical_Store
         public OrderForm()
         {
             InitializeComponent();
+            ConfigureDataGridViewSecurity(dataGridView1);
             this.dataGridView1.CellMouseDown += (s, e) => {
                 if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
                 {
@@ -27,6 +28,23 @@ namespace Electrical_Store
             this.dataGridView1.CellMouseDown += dataGridView1_CellMouseDown;
             this.dataGridView1.DataBindingComplete += (s, e) => { ApplyRowColors(); };
             this.FormClosing += OrderForm_FormClosing;
+
+            if (cmbPageSize != null)
+            {
+                cmbPageSize.Items.Clear();
+                cmbPageSize.Items.AddRange(new object[] { "10", "20", "50", "100" });
+                cmbPageSize.SelectedIndex = 0; 
+
+                cmbPageSize.SelectedIndexChanged += (s, e) =>
+                {
+                    if (int.TryParse(cmbPageSize.Text, out int newSize))
+                    {
+                        pageSize = newSize;  
+                        currentPage = 1;     
+                        LoadOrders();        
+                    }
+                };
+            }
 
             if (cmbFilter != null)
             {
@@ -91,6 +109,37 @@ namespace Electrical_Store
             LoadOrders();
         }
 
+        /// <summary>
+        /// Полностью блокирует прямое взаимодействие пользователя с таблицей.
+        /// </summary>
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
+        {
+            dgv.ReadOnly = true;
+
+            dgv.AllowUserToAddRows = false;
+
+            dgv.AllowUserToDeleteRows = false;
+
+            dgv.AllowUserToOrderColumns = false;
+
+            dgv.AllowUserToResizeColumns = false;
+
+            dgv.AllowUserToResizeRows = false;
+
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
+        }
+
         private void dataGridView1_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
@@ -140,47 +189,69 @@ namespace Electrical_Store
             {
                 string whereClause = "";
                 if (!string.IsNullOrEmpty(searchTerm))
+                {
                     whereClause += $"AND (o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%') ";
+                }
 
                 if (cmbFilter != null && cmbFilter.SelectedIndex > 0)
+                {
                     whereClause += $"AND (o.status = '{cmbFilter.Text}') ";
+                }
 
                 if (!string.IsNullOrEmpty(whereClause))
+                {
                     whereClause = "WHERE " + whereClause.Substring(4);
+                }
 
-                string orderBy = "ORDER BY o.created_at DESC";
-                if (cmbSort != null && cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.total_amount DESC";
-                else if (cmbSort != null && cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount ASC";
+                string orderBy = "ORDER BY o.created_at DESC"; 
+                if (cmbSort != null)
+                {
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
+                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
+                }
+
+                string countQuery = $"SELECT COUNT(*) FROM orders o {whereClause}";
+                DataTable dtCount = DbHelper.ExecuteQuery(countQuery);
+
+                if (dtCount != null && dtCount.Rows.Count > 0)
+                    totalRecords = Convert.ToInt32(dtCount.Rows[0][0]);
+                else
+                    totalRecords = 0;
 
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT o.id, o.order_number, o.customer_name, o.customer_phone, 
-                         o.status, o.total_amount, u.full_name as seller_name 
-                  FROM orders o 
-                  LEFT JOIN users u ON o.seller_id = u.id 
-                  {whereClause}
-                  {orderBy} 
-                  LIMIT {pageSize} OFFSET {offset}";
+                                 o.status, o.total_amount, u.full_name as seller_name 
+                          FROM orders o 
+                          LEFT JOIN users u ON o.seller_id = u.id 
+                          {whereClause}
+                          {orderBy}
+                          LIMIT {pageSize} OFFSET {offset}";
 
                 dataGridView1.DataSource = DbHelper.ExecuteQuery(query);
 
                 if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
-                if (dataGridView1.Columns["order_number"] != null) dataGridView1.Columns["order_number"].HeaderText = "Номер";
+                if (dataGridView1.Columns["order_number"] != null) dataGridView1.Columns["order_number"].HeaderText = "Номер заказа";
                 if (dataGridView1.Columns["customer_name"] != null) dataGridView1.Columns["customer_name"].HeaderText = "Клиент";
                 if (dataGridView1.Columns["customer_phone"] != null) dataGridView1.Columns["customer_phone"].HeaderText = "Телефон";
                 if (dataGridView1.Columns["status"] != null) dataGridView1.Columns["status"].HeaderText = "Статус";
                 if (dataGridView1.Columns["total_amount"] != null) dataGridView1.Columns["total_amount"].HeaderText = "Сумма";
                 if (dataGridView1.Columns["seller_name"] != null) dataGridView1.Columns["seller_name"].HeaderText = "Продавец";
 
-                dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
-                dataGridView1.CellFormatting += DataGridView1_CellFormatting;
-
                 ApplyRowColors();
 
-                if (label1 != null) label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize))}";
+                int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+                if (totalPages == 0) totalPages = 1;
+
+                if (label1 != null)
+                    label1.Text = $"Всего записей: {totalRecords} | Стр. {currentPage} из {totalPages}";
+
+                if (btnPrev != null) btnPrev.Enabled = currentPage > 1;
+                if (btnNext != null) btnNext.Enabled = currentPage < totalPages;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка при загрузке заказов: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ошибка загрузки заказов: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -210,9 +281,22 @@ namespace Electrical_Store
 
             if (dataGridView1.Columns["customer_name"] != null && e.ColumnIndex == dataGridView1.Columns["customer_name"].Index)
                 e.Value = Utils.MaskName(e.Value.ToString());
-
             if (dataGridView1.Columns["customer_phone"] != null && e.ColumnIndex == dataGridView1.Columns["customer_phone"].Index)
                 e.Value = Utils.MaskPhone(e.Value.ToString());
+
+            if (dataGridView1.Columns["status"] != null && e.ColumnIndex == dataGridView1.Columns["status"].Index)
+            {
+                string engStatus = e.Value.ToString();
+                switch (engStatus)
+                {
+                    case "new": e.Value = "Новый"; break;
+                    case "processing": e.Value = "В обработке"; break;
+                    case "shipped": e.Value = "Отправлен"; break;
+                    case "delivered": e.Value = "Доставлен"; break;
+                    case "cancelled": e.Value = "Отменен"; break;
+                    default: e.Value = engStatus; break;
+                }
+            }
         }
 
         /// <summary>

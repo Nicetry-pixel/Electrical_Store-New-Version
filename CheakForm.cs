@@ -15,6 +15,7 @@ namespace Electrical_Store
         public CheakForm(string clientName, string checkNumber, List<BukketForm.CartItem> items, decimal total)
         {
             InitializeComponent();
+            ConfigureDataGridViewSecurity(dataGridView1);
 
             try
             {
@@ -35,6 +36,37 @@ namespace Electrical_Store
 
             dataGridView1.DataSource = items;
             FormatGrid();
+        }
+
+        /// <summary>
+        /// Полностью блокирует прямое взаимодействие пользователя с таблицей.
+        /// </summary>
+        private void ConfigureDataGridViewSecurity(DataGridView dgv)
+        {
+            dgv.ReadOnly = true;
+
+            dgv.AllowUserToAddRows = false;
+
+            dgv.AllowUserToDeleteRows = false;
+
+            dgv.AllowUserToOrderColumns = false;
+
+            dgv.AllowUserToResizeColumns = false;
+
+            dgv.AllowUserToResizeRows = false;
+
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Delete)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
         }
 
         /// <summary>
