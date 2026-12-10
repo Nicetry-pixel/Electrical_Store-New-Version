@@ -49,9 +49,8 @@ namespace Electrical_Store
             if (cmbFilter != null)
             {
                 cmbFilter.Items.Clear();
-                cmbFilter.Items.AddRange(new object[] { "Все заказы", "new", "processing", "shipped", "delivered", "cancelled" });
+                cmbFilter.Items.AddRange(new object[] { "Все заказы", "Новый", "В обработке", "Отправлен", "Доставлен", "Отменен" });
                 cmbFilter.SelectedIndex = 0;
-                cmbFilter.SelectedIndexChanged += (s, e) => { currentPage = 1; LoadOrders(); };
             }
 
             if (cmbSort != null)
@@ -209,6 +208,20 @@ namespace Electrical_Store
                     if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
                     if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
                     if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
+                }
+
+                if (cmbFilter.SelectedIndex > 0)
+                {
+                    string engStatus = "";
+                    switch (cmbFilter.Text)
+                    {
+                        case "Новый": engStatus = "new"; break;
+                        case "В обработке": engStatus = "processing"; break;
+                        case "Отправлен": engStatus = "shipped"; break;
+                        case "Доставлен": engStatus = "delivered"; break;
+                        case "Отменен": engStatus = "cancelled"; break;
+                    }
+                    whereClause += $"AND (o.status = '{engStatus}') ";
                 }
 
                 string countQuery = $"SELECT COUNT(*) FROM orders o {whereClause}";

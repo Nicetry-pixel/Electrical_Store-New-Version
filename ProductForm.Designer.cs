@@ -27,6 +27,7 @@
             this.button3 = new System.Windows.Forms.Button();
             this.cmbCategoryFilter = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // flowLayoutPanel1
@@ -36,17 +37,18 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.flowLayoutPanel1.AutoScroll = true;
             this.flowLayoutPanel1.BackColor = System.Drawing.Color.White;
-            this.flowLayoutPanel1.Location = new System.Drawing.Point(9, 49);
+            this.flowLayoutPanel1.Location = new System.Drawing.Point(9, 84);
             this.flowLayoutPanel1.Margin = new System.Windows.Forms.Padding(2);
             this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-            this.flowLayoutPanel1.Size = new System.Drawing.Size(990, 390);
+            this.flowLayoutPanel1.Size = new System.Drawing.Size(990, 355);
             this.flowLayoutPanel1.TabIndex = 0;
             // 
             // txtSearch
             // 
             this.txtSearch.Font = new System.Drawing.Font("Verdana", 12F);
-            this.txtSearch.Location = new System.Drawing.Point(9, 16);
+            this.txtSearch.Location = new System.Drawing.Point(12, 44);
             this.txtSearch.Margin = new System.Windows.Forms.Padding(2);
+            this.txtSearch.MaxLength = 255;
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(324, 27);
             this.txtSearch.TabIndex = 11;
@@ -55,8 +57,9 @@
             // cmbSort
             // 
             this.cmbSort.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.cmbSort.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbSort.Font = new System.Drawing.Font("Verdana", 12F);
-            this.cmbSort.Location = new System.Drawing.Point(358, 16);
+            this.cmbSort.Location = new System.Drawing.Point(355, 45);
             this.cmbSort.Margin = new System.Windows.Forms.Padding(2);
             this.cmbSort.Name = "cmbSort";
             this.cmbSort.Size = new System.Drawing.Size(196, 26);
@@ -210,8 +213,9 @@
             // cmbCategoryFilter
             // 
             this.cmbCategoryFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cmbCategoryFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbCategoryFilter.Font = new System.Drawing.Font("Verdana", 12F);
-            this.cmbCategoryFilter.Location = new System.Drawing.Point(790, 17);
+            this.cmbCategoryFilter.Location = new System.Drawing.Point(790, 45);
             this.cmbCategoryFilter.Margin = new System.Windows.Forms.Padding(2);
             this.cmbCategoryFilter.Name = "cmbCategoryFilter";
             this.cmbCategoryFilter.Size = new System.Drawing.Size(207, 26);
@@ -228,12 +232,24 @@
             this.label2.TabIndex = 13;
             this.label2.Text = "Сортировка и Фильтрация";
             // 
+            // label3
+            // 
+            this.label3.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.label3.AutoSize = true;
+            this.label3.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label3.Location = new System.Drawing.Point(140, 9);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(58, 18);
+            this.label3.TabIndex = 14;
+            this.label3.Text = "Поиск";
+            // 
             // ProductForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
             this.ClientSize = new System.Drawing.Size(1008, 537);
+            this.Controls.Add(this.label3);
             this.Controls.Add(this.cmbSort);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.cmbCategoryFilter);
@@ -269,5 +285,6 @@
         private System.Windows.Forms.Button buttonPrev, buttonNext, button1, button2, button5, btnExportCsv, btnImportCsv, btnReportExcel, button3;
         private System.Windows.Forms.ComboBox cmbCategoryFilter;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label3;
     }
 }

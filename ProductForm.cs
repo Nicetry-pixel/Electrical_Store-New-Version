@@ -197,9 +197,9 @@ namespace Electrical_Store
             }
             else
             {
-                pic.BackColor = Color.LightGray;
+                pic.Image = Properties.Resources.path;
+                pic.SizeMode = PictureBoxSizeMode.Zoom;
             }
-            card.Controls.Add(pic);
 
             Label lblPrice = new Label { Text = $"{price:N0} ₽", Font = new Font("Verdana", 14F, FontStyle.Bold), ForeColor = Color.Red, Location = new Point(10, 170), AutoSize = true };
             card.Controls.Add(lblPrice);

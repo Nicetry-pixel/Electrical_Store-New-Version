@@ -169,6 +169,7 @@
             // 
             this.txtUserEmail.Location = new System.Drawing.Point(135, 114);
             this.txtUserEmail.Margin = new System.Windows.Forms.Padding(2);
+            this.txtUserEmail.MaxLength = 100;
             this.txtUserEmail.Name = "txtUserEmail";
             this.txtUserEmail.Size = new System.Drawing.Size(151, 20);
             this.txtUserEmail.TabIndex = 7;
@@ -187,6 +188,7 @@
             // 
             this.txtUserPass.Location = new System.Drawing.Point(135, 81);
             this.txtUserPass.Margin = new System.Windows.Forms.Padding(2);
+            this.txtUserPass.MaxLength = 255;
             this.txtUserPass.Name = "txtUserPass";
             this.txtUserPass.Size = new System.Drawing.Size(151, 20);
             this.txtUserPass.TabIndex = 9;
@@ -205,6 +207,7 @@
             // 
             this.txtUserLogin.Location = new System.Drawing.Point(135, 49);
             this.txtUserLogin.Margin = new System.Windows.Forms.Padding(2);
+            this.txtUserLogin.MaxLength = 50;
             this.txtUserLogin.Name = "txtUserLogin";
             this.txtUserLogin.Size = new System.Drawing.Size(151, 20);
             this.txtUserLogin.TabIndex = 11;
@@ -223,6 +226,7 @@
             // 
             this.txtUserFIO.Location = new System.Drawing.Point(135, 16);
             this.txtUserFIO.Margin = new System.Windows.Forms.Padding(2);
+            this.txtUserFIO.MaxLength = 150;
             this.txtUserFIO.Name = "txtUserFIO";
             this.txtUserFIO.Size = new System.Drawing.Size(151, 20);
             this.txtUserFIO.TabIndex = 13;
@@ -623,7 +627,7 @@
             this.btnSave.BackColor = System.Drawing.Color.Black;
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(90, 312);
+            this.btnSave.Location = new System.Drawing.Point(90, 285);
             this.btnSave.Margin = new System.Windows.Forms.Padding(2);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(90, 32);
@@ -638,7 +642,7 @@
             this.btnExit.BackColor = System.Drawing.Color.Black;
             this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(225, 312);
+            this.btnExit.Location = new System.Drawing.Point(225, 285);
             this.btnExit.Margin = new System.Windows.Forms.Padding(2);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(90, 32);
@@ -652,7 +656,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
-            this.ClientSize = new System.Drawing.Size(412, 361);
+            this.ClientSize = new System.Drawing.Size(412, 334);
             this.Controls.Add(this.btnExit);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.panelOrder);

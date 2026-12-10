@@ -120,6 +120,8 @@
             this.dgvCart.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvCart.Size = new System.Drawing.Size(725, 350);
             this.dgvCart.TabIndex = 4;
+            this.dgvCart.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCart_CellContentClick);
+            this.dgvCart.CellContentDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCart_CellContentDoubleClick);
             // 
             // label1
             // 

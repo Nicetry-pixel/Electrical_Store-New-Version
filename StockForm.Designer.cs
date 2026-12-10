@@ -26,6 +26,7 @@
             this.buttonExit = new System.Windows.Forms.Button();
             this.label3 = new System.Windows.Forms.Label();
             this.cmbSort = new System.Windows.Forms.ComboBox();
+            this.label4 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -64,13 +65,12 @@
             // 
             // txtSearch
             // 
-            this.txtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
             this.txtSearch.Font = new System.Drawing.Font("Verdana", 12F);
-            this.txtSearch.Location = new System.Drawing.Point(9, 16);
+            this.txtSearch.Location = new System.Drawing.Point(73, 16);
             this.txtSearch.Margin = new System.Windows.Forms.Padding(2);
+            this.txtSearch.MaxLength = 200;
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(571, 27);
+            this.txtSearch.Size = new System.Drawing.Size(507, 27);
             this.txtSearch.TabIndex = 8;
             this.txtSearch.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtSearch_KeyPress);
             // 
@@ -200,6 +200,7 @@
             // cmbSort
             // 
             this.cmbSort.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.cmbSort.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbSort.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.cmbSort.FormattingEnabled = true;
             this.cmbSort.Location = new System.Drawing.Point(120, 418);
@@ -207,12 +208,24 @@
             this.cmbSort.Size = new System.Drawing.Size(227, 26);
             this.cmbSort.TabIndex = 10;
             // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label4.Location = new System.Drawing.Point(11, 16);
+            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(58, 18);
+            this.label4.TabIndex = 11;
+            this.label4.Text = "Поиск";
+            // 
             // StockForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(230)))), ((int)(((byte)(250)))));
             this.ClientSize = new System.Drawing.Size(588, 513);
+            this.Controls.Add(this.label4);
             this.Controls.Add(this.cmbSort);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.buttonExit);
@@ -244,5 +257,6 @@
         private System.Windows.Forms.Button buttonPrev, buttonNext, btnExportCsv, btnImportCsv, btnReportExcel, buttonExit;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.ComboBox cmbSort;
+        private System.Windows.Forms.Label label4;
     }
 }
