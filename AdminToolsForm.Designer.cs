@@ -133,7 +133,6 @@
             // 
             this.txtHost.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.txtHost.Location = new System.Drawing.Point(149, 74);
-            this.txtHost.MaxLength = 255;
             this.txtHost.Name = "txtHost";
             this.txtHost.Size = new System.Drawing.Size(273, 27);
             this.txtHost.TabIndex = 8;
@@ -142,7 +141,6 @@
             // 
             this.txtUser.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.txtUser.Location = new System.Drawing.Point(149, 158);
-            this.txtUser.MaxLength = 255;
             this.txtUser.Name = "txtUser";
             this.txtUser.Size = new System.Drawing.Size(273, 27);
             this.txtUser.TabIndex = 9;
@@ -151,7 +149,6 @@
             // 
             this.txtPassword.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.txtPassword.Location = new System.Drawing.Point(149, 205);
-            this.txtPassword.MaxLength = 255;
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(273, 27);
             this.txtPassword.TabIndex = 10;
@@ -160,7 +157,6 @@
             // 
             this.txtDbName.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.txtDbName.Location = new System.Drawing.Point(149, 116);
-            this.txtDbName.MaxLength = 255;
             this.txtDbName.Name = "txtDbName";
             this.txtDbName.Size = new System.Drawing.Size(273, 27);
             this.txtDbName.TabIndex = 12;

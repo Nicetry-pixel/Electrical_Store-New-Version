@@ -112,20 +112,17 @@ namespace Electrical_Store
             string name = row["name"].ToString();
             decimal price = Convert.ToDecimal(row["retail_price"]);
             int qty = (int)numQuantity.Value;
-            byte[] img = row["image_path"] != DBNull.Value ? (byte[])row["image_path"] : null;
+            byte[] imgBytes = row["image_path"] != DBNull.Value ? (byte[])row["image_path"] : null;
+            cart.Add(new CartItem { ProductId = id, ProductName = name, Quantity = qty, Price = price, ImageBytes = imgBytes });
 
-            // Ищем товар в корзине по ID
             var existing = cart.Find(c => c.ProductId == id);
-
             if (existing != null)
             {
-                // Если нашли - увеличиваем количество
                 existing.Quantity += qty;
             }
             else
             {
-                // Если нет - создаем новую запись
-                cart.Add(new CartItem { ProductId = id, ProductName = name, Quantity = qty, Price = price, ImageBytes = img });
+                cart.Add(new CartItem { ProductId = id, ProductName = name, Quantity = qty, Price = price });
             }
 
             UpdateGrid();
@@ -140,6 +137,7 @@ namespace Electrical_Store
             dgvCart.DataSource = cart;
 
             if (dgvCart.Columns["ProductId"] != null) dgvCart.Columns["ProductId"].Visible = false;
+            if (dgvCart.Columns["ImageBytes"] != null) dgvCart.Columns["ImageBytes"].Visible = false; 
 
             if (dgvCart.Columns["ProductName"] != null) dgvCart.Columns["ProductName"].HeaderText = "Товар";
             if (dgvCart.Columns["Quantity"] != null) dgvCart.Columns["Quantity"].HeaderText = "Кол-во";
@@ -163,7 +161,7 @@ namespace Electrical_Store
                 {
                     using (var ms = new System.IO.MemoryStream(item.ImageBytes))
                     {
-                        row.Cells["Фото"].Value = Properties.Resources.path;
+                        row.Cells["Фото"].Value = Image.FromStream(ms);
                     }
                 }
             }
@@ -178,15 +176,11 @@ namespace Electrical_Store
         /// </summary>
         private void buttonRemove_Click(object sender, EventArgs e)
         {
-            if (dgvCart.SelectedRows.Count > 0 && dgvCart.SelectedRows[0].DataBoundItem != null)
+            if (dgvCart.SelectedRows.Count > 0)
             {
                 CartItem item = (CartItem)dgvCart.SelectedRows[0].DataBoundItem;
                 cart.Remove(item);
                 UpdateGrid();
-            }
-            else
-            {
-                MessageBox.Show("Выберите товар для удаления!", "Внимание");
             }
         }
 
@@ -298,16 +292,6 @@ namespace Electrical_Store
         {
             this.DialogResult = DialogResult.Cancel;
             this.Close();
-        }
-
-        private void dgvCart_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0) return;
-        }
-
-        private void dgvCart_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0) return;
         }
     }
 }

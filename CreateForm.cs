@@ -17,16 +17,6 @@ namespace Electrical_Store
         public CreateForm(string entityType)
         {
             InitializeComponent();
-
-            this.cmbProdCategory.SelectedIndexChanged += (s, e) =>
-            {
-                if (cmbProdCategory.Text.Contains("Генератор")) txtProdSKU.Text = "GEN-";
-                else if (cmbProdCategory.Text.Contains("Кабель")) txtProdSKU.Text = "CBL-";
-                else if (cmbProdCategory.Text.Contains("Лампа")) txtProdSKU.Text = "LED-";
-                else if (cmbProdCategory.Text.Contains("Стабилизатор")) txtProdSKU.Text = "STB-";
-                else txtProdSKU.Text = "ART-";
-            };
-
             _entityType = entityType;
 
             this.txtStockLoc.TextChanged += (s, e) => {
@@ -142,7 +132,7 @@ namespace Electrical_Store
         /// </summary>
         private void CreateForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (e.CloseReason == CloseReason.UserClosing && this.DialogResult != DialogResult.OK)
+            if (e.CloseReason == CloseReason.UserClosing)
             {
                 this.DialogResult = DialogResult.Cancel;
             }
@@ -167,20 +157,38 @@ namespace Electrical_Store
             {
                 if (_entityType == "User")
                 {
-                    // Проверка на заполнение маски телефона
-                    if (!maskedTextBox1.MaskCompleted)
+                    if (dateTimePicker1.Value.Date > DateTime.Now.Date)
                     {
-                        MessageBox.Show("Введите номер телефона полностью!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
+                        MessageBox.Show("Дата приема на работу не может быть в будущем!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
-                    if (txtUserLogin.Text.Length < 4 || txtUserPass.Text.Length < 8)
+                    if (string.IsNullOrWhiteSpace(txtUserFIO.Text) || string.IsNullOrWhiteSpace(txtUserLogin.Text))
                     {
-                        MessageBox.Show("Логин от 4 символов, пароль от 8!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
+                        MessageBox.Show("Поля 'ФИО' и 'Логин' обязательны!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+                    if (txtUserLogin.Text.Length < 4 || txtUserLogin.Text.Length > 32)
+                    {
+                        MessageBox.Show("Логин должен быть от 4 до 32 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+                    if (txtUserPass.Text.Length < 8 || txtUserPass.Text.Length > 64)
+                    {
+                        MessageBox.Show("Пароль должен быть от 8 до 64 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+                    if (maskedTextBox1.Text.Contains("_"))
+                    {
+                        MessageBox.Show("Введите номер телефона полностью!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                    }
+                    if (cmbUserRole.SelectedValue == null)
+                    {
+                        MessageBox.Show("Выберите роль!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
 
-                    string query = $@"INSERT INTO users (login, password, full_name, email, phone, role_id) 
-                              VALUES ('{txtUserLogin.Text}', '{txtUserPass.Text}', '{txtUserFIO.Text}', '{txtUserEmail.Text}', '{maskedTextBox1.Text}', {cmbUserRole.SelectedValue})";
+                    int isActive = checkBox1.Checked ? 1 : 0;
+                    string hireDate = dateTimePicker1.Value.ToString("yyyy-MM-dd");
+                    string safeFIO = txtUserFIO.Text.Replace("'", "''");
+                    string hashedPassword = HashHelper.HashPassword(txtUserPass.Text);
+
+                    string query = $@"INSERT INTO users (login, password, full_name, email, phone, role_id, hire_date, is_active) 
+                    VALUES ('{txtUserLogin.Text}', '{hashedPassword}', '{safeFIO}', '{txtUserEmail.Text}', '{maskedTextBox1.Text}', {cmbUserRole.SelectedValue}, '{hireDate}', {isActive})";
                     DbHelper.ExecuteNonQuery(query);
                 }
                 else if (_entityType == "Product")
@@ -191,14 +199,31 @@ namespace Electrical_Store
                     }
                     if (!decimal.TryParse(txtProdPrice.Text, out decimal pPrice) || !decimal.TryParse(txtProdRetail.Text, out decimal rPrice))
                     {
-                        MessageBox.Show("Введите корректные цены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+                        MessageBox.Show("Введите корректные числа в цены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                     }
 
-                    string query = $@"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price, created_by) 
-                              VALUES ('{txtProdSKU.Text}', '{txtProdName.Text}', {cmbProdCategory.SelectedValue}, '{txtProdBrand.Text}', {pPrice}, {rPrice}, {Session.CurrentUserId})";
-                    DbHelper.ExecuteNonQuery(query);
-                }
+                    string safeName = txtProdName.Text.Replace("'", "''");
+                    string safeBrand = txtProdBrand.Text.Replace("'", "''");
 
+                    string query = @"INSERT INTO products (sku, name, category_id, brand, purchase_price, retail_price, image_path) 
+                                     VALUES (@sku, @name, @cat, @brand, @price, @retail, @image)";
+
+                    using (var conn = DbHelper.GetConnection())
+                    {
+                        conn.Open();
+                        using (var cmd = new MySqlCommand(query, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@sku", txtProdSKU.Text);
+                            cmd.Parameters.AddWithValue("@name", safeName);
+                            cmd.Parameters.AddWithValue("@cat", cmbProdCategory.SelectedValue);
+                            cmd.Parameters.AddWithValue("@brand", safeBrand);
+                            cmd.Parameters.AddWithValue("@price", pPrice);
+                            cmd.Parameters.AddWithValue("@retail", rPrice);
+                            cmd.Parameters.AddWithValue("@image", _productImageBytes != null ? (object)_productImageBytes : DBNull.Value);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                }
                 else if (_entityType == "Stock")
                 {
                     if (cmbStockProduct.SelectedValue == null)
@@ -248,6 +273,7 @@ namespace Electrical_Store
                     {
                         conn.Open();
 
+                        // --- ШАГ А: Сохраняем сам заказ ---
                         string queryOrder = @"INSERT INTO orders (order_number, customer_name, customer_phone, seller_id, status, total_amount, discount_amount) 
                               VALUES (@num, @cust, @phone, @seller, @status, @total, @discount)";
 

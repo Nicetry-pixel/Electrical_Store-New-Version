@@ -32,7 +32,6 @@
             this.textBox1.Font = new System.Drawing.Font("Verdana", 14F);
             this.textBox1.Location = new System.Drawing.Point(22, 49);
             this.textBox1.Margin = new System.Windows.Forms.Padding(2);
-            this.textBox1.MaxLength = 50;
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(264, 30);
             this.textBox1.TabIndex = 8;
@@ -42,7 +41,6 @@
             this.textBox2.Font = new System.Drawing.Font("Verdana", 14F);
             this.textBox2.Location = new System.Drawing.Point(22, 114);
             this.textBox2.Margin = new System.Windows.Forms.Padding(2);
-            this.textBox2.MaxLength = 255;
             this.textBox2.Name = "textBox2";
             this.textBox2.PasswordChar = '*';
             this.textBox2.Size = new System.Drawing.Size(264, 30);
@@ -53,7 +51,6 @@
             this.textBox3.Font = new System.Drawing.Font("Verdana", 14F);
             this.textBox3.Location = new System.Drawing.Point(22, 333);
             this.textBox3.Margin = new System.Windows.Forms.Padding(2);
-            this.textBox3.MaxLength = 50;
             this.textBox3.Name = "textBox3";
             this.textBox3.Size = new System.Drawing.Size(264, 30);
             this.textBox3.TabIndex = 2;

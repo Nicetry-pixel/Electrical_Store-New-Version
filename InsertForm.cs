@@ -16,16 +16,6 @@ namespace Electrical_Store
         public InsertForm(string entityType, int id)
         {
             InitializeComponent();
-
-            this.cmbProdCategory.SelectedIndexChanged += (s, e) =>
-            {
-                if (cmbProdCategory.Text.Contains("Генератор")) txtProdSKU.Text = "GEN-";
-                else if (cmbProdCategory.Text.Contains("Кабель")) txtProdSKU.Text = "CBL-";
-                else if (cmbProdCategory.Text.Contains("Лампа")) txtProdSKU.Text = "LED-";
-                else if (cmbProdCategory.Text.Contains("Стабилизатор")) txtProdSKU.Text = "STB-";
-                else txtProdSKU.Text = "ART-";
-            };
-
             _entityType = entityType;
             _id = id;
 
@@ -146,7 +136,7 @@ namespace Electrical_Store
         /// </summary>
         private void InsertForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (e.CloseReason == CloseReason.UserClosing && this.DialogResult != DialogResult.OK)
+            if (e.CloseReason == CloseReason.UserClosing)
             {
                 this.DialogResult = DialogResult.Cancel;
             }
