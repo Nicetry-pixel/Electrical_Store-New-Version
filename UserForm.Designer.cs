@@ -250,6 +250,7 @@
             this.категорииToolStripMenuItem.Name = "категорииToolStripMenuItem";
             this.категорииToolStripMenuItem.Size = new System.Drawing.Size(87, 22);
             this.категорииToolStripMenuItem.Text = "Удалить";
+            this.категорииToolStripMenuItem.Click += new System.EventHandler(this.категорииToolStripMenuItem_Click);
             // 
             // label2
             // 

@@ -81,7 +81,7 @@ namespace Electrical_Store
                 }
                 catch { /* Игнорируем ошибку, если БД нет */ }
                 new MechendaizerForm().Show();
-                this.Close(); return;
+                this.Hide(); return;
             }
             if ((login == "buyer" || login == "byuer") && (password == "buyer" || password == "byuer"))
             {
@@ -95,7 +95,7 @@ namespace Electrical_Store
                 }
                 catch { /* Игнорируем ошибку, если БД нет */ }
                 new BuyerForm().Show();
-                this.Close(); return;
+                this.Hide(); return;
             }
 
             // Проверка капчи

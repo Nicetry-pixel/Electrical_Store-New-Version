@@ -149,5 +149,15 @@ namespace Electrical_Store.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
+        
+        /// <summary>
+        ///   Поиск локализованного ресурса типа System.Byte[].
+        /// </summary>
+        internal static byte[] Магазин_электрики__сила_тока {
+            get {
+                object obj = ResourceManager.GetObject("Магазин-электрики_-сила-тока", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
     }
 }

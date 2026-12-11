@@ -188,8 +188,8 @@
       <DependentUpon>ProductForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
     <Compile Include="Session.cs" />
@@ -290,18 +290,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\magazin_elektriki_bez_belogo_fona.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Pic1.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Pic2.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Pic3.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Pic4.png" />
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="Microsoft.Office.Core">

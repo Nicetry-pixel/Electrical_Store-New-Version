@@ -334,5 +334,41 @@ namespace Electrical_Store
                 return;
             }
         }
+
+        private void категорииToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+            if (dataGridView1.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Пожалуйста, выберите пользователя для удаления.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id"].Value);
+            string fullName = dataGridView1.SelectedRows[0].Cells["full_name"].Value.ToString();
+            if (id == 1)
+            {
+                MessageBox.Show("Нельзя удалить главного администратора системы!", "Запрещено", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
+            if (MessageBox.Show($"Вы точно хотите удалить пользователя:\n{fullName}?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            {
+                try
+                {
+                    DbHelper.ExecuteNonQuery($"DELETE FROM users WHERE id = {id}");
+                    MessageBox.Show("Пользователь успешно удален!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    LoadUsers();
+                }
+                catch (Exception ex)
+                {
+                    if (ex.Message.Contains("foreign key") || ex.Message.Contains("Cannot delete"))
+                        MessageBox.Show("Невозможно удалить пользователя, так как у него есть связанные заказы.", "Запрещено", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                    else
+                        MessageBox.Show("Ошибка при удалении: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
     }
 }

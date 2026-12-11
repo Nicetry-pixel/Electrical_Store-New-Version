@@ -188,43 +188,92 @@ namespace Electrical_Store
         /// </summary>
         private void CreateProductCard(int id, string sku, string name, string category, string brand, decimal price, int warranty, byte[] imageBytes)
         {
-            Panel card = new Panel { Size = new Size(220, 350), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(10), Cursor = Cursors.Hand, Tag = id };
-            PictureBox pic = new PictureBox { Size = new Size(200, 150), Location = new Point(10, 10), SizeMode = PictureBoxSizeMode.Zoom };
+            // 1. Создаем саму карточку (Панель)
+            Panel card = new Panel
+            {
+                Size = new Size(220, 350),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Margin = new Padding(10),
+                Cursor = Cursors.Hand,
+                Tag = id
+            };
 
+            // 2. Создаем PictureBox для фото
+            PictureBox pic = new PictureBox
+            {
+                Size = new Size(200, 150),
+                Location = new Point(10, 10),
+                SizeMode = PictureBoxSizeMode.Zoom
+            };
+
+            // Проверяем, есть ли байты картинки, иначе ставим заглушку
             if (imageBytes != null && imageBytes.Length > 0)
             {
-                using (var ms = new MemoryStream(imageBytes)) { pic.Image = Image.FromStream(ms); }
+                using (var ms = new MemoryStream(imageBytes))
+                {
+                    pic.Image = Image.FromStream(ms);
+                }
             }
             else
             {
-                pic.BackColor = Color.LightGray;
+                pic.Image = Properties.Resources.path; // Заглушка "Скоро здесь будет фото"
             }
             card.Controls.Add(pic);
 
-            Label lblPrice = new Label { Text = $"{price:N0} ₽", Font = new Font("Verdana", 14F, FontStyle.Bold), ForeColor = Color.Red, Location = new Point(10, 170), AutoSize = true };
+            // 3. Цена (Красная, крупная)
+            Label lblPrice = new Label
+            {
+                Text = $"{price:N0} ₽",
+                Font = new Font("Verdana", 14F, FontStyle.Bold),
+                ForeColor = Color.Red,
+                Location = new Point(10, 170),
+                AutoSize = true
+            };
             card.Controls.Add(lblPrice);
 
-            Label lblName = new Label { Text = name, Font = new Font("Verdana", 9F, FontStyle.Regular), Location = new Point(10, 205), Size = new Size(200, 40) };
+            // 4. Название товара
+            Label lblName = new Label
+            {
+                Text = name,
+                Font = new Font("Verdana", 9F, FontStyle.Regular),
+                Location = new Point(10, 205),
+                Size = new Size(200, 40)
+            };
             card.Controls.Add(lblName);
 
-            Label lblInfo = new Label { Text = $"{brand} | Гарантия: {warranty} мес.", Font = new Font("Verdana", 8F), ForeColor = Color.Gray, Location = new Point(10, 250), AutoSize = true };
+            // 5. Бренд и Гарантия
+            Label lblInfo = new Label
+            {
+                Text = $"{brand} | Гарантия: {warranty} мес.",
+                Font = new Font("Verdana", 8F),
+                ForeColor = Color.Gray,
+                Location = new Point(10, 250),
+                AutoSize = true
+            };
             card.Controls.Add(lblInfo);
 
-            if (_canEdit || Session.CurrentUserRoleId == 1)
+            // 6. Контекстное меню (ПКМ) - ДОСТУПНО ТОЛЬКО ДЛЯ ТОВАРОВЕДА (_canEdit)
+            if (_canEdit)
             {
                 ContextMenuStrip menu = new ContextMenuStrip();
 
-                if (_canEdit)
-                {
-                    ToolStripMenuItem itemEdit = new ToolStripMenuItem("Изменить товар");
-                    itemEdit.Click += (s, e) => { if (new InsertForm("Product", id).ShowDialog() == DialogResult.OK) LoadProducts(); };
-                    menu.Items.Add(itemEdit);
-                }
+                // Пункт "Изменить"
+                ToolStripMenuItem itemEdit = new ToolStripMenuItem("Изменить товар");
+                itemEdit.Click += (s, e) => {
+                    if (new InsertForm("Product", id).ShowDialog() == DialogResult.OK)
+                        LoadProducts();
+                };
+                menu.Items.Add(itemEdit);
 
+                // Пункт "Удалить"
                 ToolStripMenuItem itemDelete = new ToolStripMenuItem("Удалить товар");
-                itemDelete.Click += (s, e) => DeleteProduct(id, name);
+                itemDelete.Click += (s, e) => {
+                    DeleteProduct(id, name);
+                };
                 menu.Items.Add(itemDelete);
 
+                // Привязываем меню ко всей карточке и ее элементам
                 card.ContextMenuStrip = menu;
                 pic.ContextMenuStrip = menu;
                 lblPrice.ContextMenuStrip = menu;
@@ -232,13 +281,36 @@ namespace Electrical_Store
                 lblInfo.ContextMenuStrip = menu;
             }
 
+            // 7. Логика выделения карточки (для работы кнопки "Изменить" на самой форме)
             EventHandler cardClick = (s, e) => {
+                // Снимаем выделение со старой карточки
                 if (_selectedCard != null) _selectedCard.BackColor = Color.White;
-                _selectedCard = card; _selectedCard.BackColor = Color.LightBlue;
+
+                // Подсвечиваем текущую
+                _selectedCard = card;
+                _selectedCard.BackColor = Color.LightBlue;
+
+                // Сохраняем ID выбранного товара
                 _selectedProductId = id;
             };
-            card.Click += cardClick; pic.Click += cardClick; lblName.Click += cardClick; lblPrice.Click += cardClick; lblInfo.Click += cardClick;
 
+            // Привязываем событие клика ко всем элементам внутри карточки
+            card.Click += cardClick;
+            pic.Click += cardClick;
+            lblName.Click += cardClick;
+            lblPrice.Click += cardClick;
+            lblInfo.Click += cardClick;
+
+            // 8. Двойной клик для быстрого перехода в редактирование (если есть права)
+            if (_canEdit)
+            {
+                card.DoubleClick += (s, e) => {
+                    if (new InsertForm("Product", id).ShowDialog() == DialogResult.OK)
+                        LoadProducts();
+                };
+            }
+
+            // 9. Добавляем готовую карточку на форму
             flowLayoutPanel1.Controls.Add(card);
         }
 
