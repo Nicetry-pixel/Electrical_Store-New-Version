@@ -29,6 +29,11 @@ namespace Electrical_Store
             this.dataGridView1.DataBindingComplete += (s, e) => { ApplyRowColors(); };
             this.FormClosing += OrderForm_FormClosing;
 
+            this.dataGridView1.CellFormatting += new DataGridViewCellFormattingEventHandler(this.DataGridView1_CellFormatting);
+
+            this.dataGridView1.DataBindingComplete += (s, e) => { ApplyRowColors(); };
+
+
             if (cmbPageSize != null)
             {
                 cmbPageSize.Items.Clear();
@@ -187,30 +192,15 @@ namespace Electrical_Store
             try
             {
                 string whereClause = "";
+
+                // 1. Поиск
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
                     whereClause += $"AND (o.order_number LIKE '%{searchTerm}%' OR o.customer_name LIKE '%{searchTerm}%') ";
                 }
 
+                // 2. Фильтр по статусу (ПЕРЕВОДИМ РУССКИЙ В АНГЛИЙСКИЙ)
                 if (cmbFilter != null && cmbFilter.SelectedIndex > 0)
-                {
-                    whereClause += $"AND (o.status = '{cmbFilter.Text}') ";
-                }
-
-                if (!string.IsNullOrEmpty(whereClause))
-                {
-                    whereClause = "WHERE " + whereClause.Substring(4);
-                }
-
-                string orderBy = "ORDER BY o.created_at DESC"; 
-                if (cmbSort != null)
-                {
-                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
-                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
-                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
-                }
-
-                if (cmbFilter.SelectedIndex > 0)
                 {
                     string engStatus = "";
                     switch (cmbFilter.Text)
@@ -221,9 +211,29 @@ namespace Electrical_Store
                         case "Доставлен": engStatus = "delivered"; break;
                         case "Отменен": engStatus = "cancelled"; break;
                     }
-                    whereClause += $"AND (o.status = '{engStatus}') ";
+
+                    if (!string.IsNullOrEmpty(engStatus))
+                    {
+                        whereClause += $"AND (o.status = '{engStatus}') ";
+                    }
                 }
 
+                // 3. Превращаем первое AND в WHERE
+                if (!string.IsNullOrEmpty(whereClause))
+                {
+                    whereClause = "WHERE " + whereClause.Substring(4);
+                }
+
+                // 4. Сортировка
+                string orderBy = "ORDER BY o.created_at DESC";
+                if (cmbSort != null)
+                {
+                    if (cmbSort.SelectedIndex == 1) orderBy = "ORDER BY o.created_at ASC";
+                    if (cmbSort.SelectedIndex == 2) orderBy = "ORDER BY o.total_amount DESC";
+                    if (cmbSort.SelectedIndex == 3) orderBy = "ORDER BY o.total_amount ASC";
+                }
+
+                // 5. Подсчет записей
                 string countQuery = $"SELECT COUNT(*) FROM orders o {whereClause}";
                 DataTable dtCount = DbHelper.ExecuteQuery(countQuery);
 
@@ -232,6 +242,7 @@ namespace Electrical_Store
                 else
                     totalRecords = 0;
 
+                // 6. Загрузка данных
                 int offset = (currentPage - 1) * pageSize;
                 string query = $@"SELECT o.id, o.order_number, o.customer_name, o.customer_phone, 
                                  o.status, o.total_amount, u.full_name as seller_name 
@@ -243,6 +254,7 @@ namespace Electrical_Store
 
                 dataGridView1.DataSource = DbHelper.ExecuteQuery(query);
 
+                // 7. Настройка заголовков
                 if (dataGridView1.Columns["id"] != null) dataGridView1.Columns["id"].Visible = false;
                 if (dataGridView1.Columns["order_number"] != null) dataGridView1.Columns["order_number"].HeaderText = "Номер заказа";
                 if (dataGridView1.Columns["customer_name"] != null) dataGridView1.Columns["customer_name"].HeaderText = "Клиент";
@@ -253,6 +265,7 @@ namespace Electrical_Store
 
                 ApplyRowColors();
 
+                // 8. Обновление пагинации
                 int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
                 if (totalPages == 0) totalPages = 1;
 
